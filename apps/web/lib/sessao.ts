@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
+import { segredoDeSessao } from "@contratacao/db/config-segura";
 import { usuario } from "@contratacao/db/schema";
 
 export interface Sessao {
@@ -15,10 +16,7 @@ const COOKIE = "sessao";
 const DURACAO_S = 8 * 60 * 60;
 
 function segredo() {
-  const s = process.env.AUTH_SECRET ?? "";
-  if (s.length >= 32 && !s.startsWith("troque")) return s;
-  if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET ausente ou fraco (mínimo 32 caracteres).");
-  return "segredo-de-desenvolvimento-inseguro-nao-usar-em-producao";
+  return segredoDeSessao();
 }
 
 const assinar = (corpo: string) => createHmac("sha256", segredo()).update(corpo).digest("base64url");

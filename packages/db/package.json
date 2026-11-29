@@ -7,7 +7,8 @@
     "./client": "./src/client.ts",
     "./schema": "./src/schema/index.ts",
     "./auditoria": "./src/auditoria.ts",
-    "./senha": "./src/senha.ts"
+    "./senha": "./src/senha.ts",
+    "./config-segura": "./src/config-segura.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",
