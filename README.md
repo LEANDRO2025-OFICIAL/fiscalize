@@ -1,4 +1,6 @@
-﻿# fiscalize — Open-source Brazilian public contract management & oversight
+<p align="center"><img src="docs/imagens/banner.png" alt="Fiscalize: fiscalização de contratos públicos com prova para o Tribunal de Contas" width="100%"></p>
+
+# fiscalize — Open-source Brazilian public contract management & oversight
 
 [![CI](https://github.com/LEANDRO2025-OFICIAL/fiscalize/actions/workflows/ci.yml/badge.svg)](https://github.com/LEANDRO2025-OFICIAL/fiscalize/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
@@ -19,6 +21,13 @@ Brazilian public contract oversight is one of the most audit-intensive activitie
 - **Evidence integrity** (SHA-256 checksums on every uploaded file).
 - **Row-Level Security** (PostgreSQL RLS) — each organization only sees its own data.
 - **PNCP integration** (read-only import of public contracts).
+
+## Screens / Telas
+
+<img src="docs/imagens/contratos.png" alt="Lista de contratos do órgão, com dados de demonstração" width="100%">
+<sub>Contratos do órgão, com dados de demonstração.</sub>
+
+<img src="docs/imagens/login.png" alt="Tela de entrada do Fiscalize" width="100%">
 
 ## Features / Funcionalidades
 
