@@ -7,7 +7,7 @@ services:
     plan: free
     region: virginia
     branch: main
-    autoDeploy: false            # deploy manual até o Leo aprovar o fluxo
+    autoDeploy: true             # publica a cada merge na main (merge exige aprovação do Leo)
     buildCommand: >-
       corepack enable && pnpm install --frozen-lockfile &&
       pnpm db:migrate && pnpm db:app-role &&
