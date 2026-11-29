@@ -44,7 +44,7 @@ export function FormMedicao({ contratoId, itens }: { contratoId: string; itens: 
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-borda text-left text-xs font-semibold uppercase tracking-wide text-texto-suave"><th className="py-2 pr-3">Item</th><th className="px-3 text-right">Saldo</th><th className="px-3 text-right">Unitário</th><th className="px-3">Medido no mês</th><th className="pl-3 text-right">Subtotal</th></tr></thead>
+          <thead><tr className="border-b border-borda text-left text-xs font-semibold text-texto-suave"><th className="py-2 pr-3">Item</th><th className="px-3 text-right">Saldo</th><th className="px-3 text-right">Unitário</th><th className="px-3">Medido no mês</th><th className="pl-3 text-right">Subtotal</th></tr></thead>
           <tbody className="divide-y divide-borda">
             {itens.map((i) => (
               <tr key={i.id}>

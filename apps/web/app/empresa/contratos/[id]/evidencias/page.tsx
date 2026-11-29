@@ -63,15 +63,15 @@ export default async function PaginaEmpresaEvidencias({
         <Cartao titulo="Resumo">
           <dl className="grid gap-4 sm:grid-cols-3 px-5 py-4 text-sm">
             <div>
-              <dt className="text-xs text-texto-suave uppercase">Valor global</dt>
+              <dt className="text-xs text-texto-suave">Valor global</dt>
               <dd className="tabular font-medium">{formatarMoeda(c.valorGlobal)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-texto-suave uppercase">Evidências</dt>
+              <dt className="text-xs text-texto-suave">Evidências</dt>
               <dd className="tabular font-medium">{evidencias.length}</dd>
             </div>
             <div>
-              <dt className="text-xs text-texto-suave uppercase">Última atualização</dt>
+              <dt className="text-xs text-texto-suave">Última atualização</dt>
               <dd className="text-texto-suave">
                 {evidencias.length > 0 ? formatarDataHora(evidencias[0]!.criadoEm) : "—"}
               </dd>

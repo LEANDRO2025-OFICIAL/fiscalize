@@ -67,7 +67,7 @@ export default async function PaginaObrigacoes() {
                   <td className="px-5 py-3 max-w-md truncate text-texto-suave">{o.descricao}</td>
                   <td className="tabular px-5 py-3 text-right">{o.prazoDias ?? "—"}</td>
                   <td className="tabular px-5 py-3">{o.dataLimite ? formatarData(o.dataLimite) : "—"}</td>
-                  <td className="px-5 py-3"><Link href={`/obrigacoes/${o.id}`} className="text-xs font-medium text-primario hover:underline">Ver →</Link></td>
+                  <td className="px-5 py-3"><Link href={`/obrigacoes/${o.id}`} className="text-xs font-medium text-primario hover:underline">Ver</Link></td>
                 </tr>
               ))}
             </Tabela>

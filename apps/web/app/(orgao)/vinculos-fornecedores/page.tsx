@@ -82,7 +82,7 @@ export default async function PaginaVinculosFornecedores() {
                     <td className="tabular px-5 py-3 text-right font-mono text-xs">{formatarCnpj(f?.cnpj ?? "")}</td>
                     <td className="px-5 py-3"><Selo tom={tomStatus[v.status] ?? "neutro"}>{v.status}</Selo></td>
                     <td className="tabular px-5 py-3">{formatarData(v.criadoEm)}</td>
-                    <td className="px-5 py-3"><Link href={`/vinculos-fornecedores/${v.id}`} className="text-xs font-medium text-primario hover:underline">Ver →</Link></td>
+                    <td className="px-5 py-3"><Link href={`/vinculos-fornecedores/${v.id}`} className="text-xs font-medium text-primario hover:underline">Ver</Link></td>
                   </tr>
                 );
               })}

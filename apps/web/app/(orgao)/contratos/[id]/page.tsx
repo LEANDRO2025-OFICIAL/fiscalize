@@ -145,7 +145,7 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
         </div>
       </Cartao>
 
-      <Cartao titulo="Execução orçamentária" className="mt-6" acao={<Link href={`/contratos/${c.id}/execucao`} className="text-xs font-semibold text-primario hover:underline">Ver funil →</Link>}>
+      <Cartao titulo="Execução orçamentária" className="mt-6" acao={<Link href={`/contratos/${c.id}/execucao`} className="text-xs font-semibold text-primario hover:underline">Ver funil</Link>}>
         <div className="grid gap-4 px-5 py-4 sm:grid-cols-3">
           <Link
             href={`/contratos/${c.id}/execucao`}

@@ -75,7 +75,7 @@ export default async function PaginaLicitacoes() {
                   <td className="tabular px-5 py-3 text-right">{l.valorEstimado ? formatarMoeda(l.valorEstimado) : "—"}</td>
                   <td className="px-5 py-3"><Selo tom={tomSituacao(l.situacao)}>{rotuloSituacao[l.situacao] ?? l.situacao}</Selo></td>
                   <td className="tabular px-5 py-3">{formatarData(l.dataEncerramento)}</td>
-                  <td className="px-5 py-3"><Link href={`/licitacoes/${l.id}`} className="text-xs font-medium text-primario hover:underline">Ver →</Link></td>
+                  <td className="px-5 py-3"><Link href={`/licitacoes/${l.id}`} className="text-xs font-medium text-primario hover:underline">Ver</Link></td>
                 </tr>
               ))}
             </Tabela>
