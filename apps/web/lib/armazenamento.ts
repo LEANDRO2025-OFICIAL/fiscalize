@@ -41,6 +41,8 @@ const s3 = new S3Client({
     secretAccessKey: valorOuPadraoLocal("S3_SECRET_ACCESS_KEY", "minioadmin"),
   },
   forcePathStyle: true,
+  // Neon Object Storage e outros S3 compatíveis rejeitam checksum opcional.
+  requestChecksumCalculation: "WHEN_REQUIRED",
 });
 
 const BUCKET = process.env.S3_BUCKET ?? "fiscalize";

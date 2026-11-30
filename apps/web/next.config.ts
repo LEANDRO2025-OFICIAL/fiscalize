@@ -6,13 +6,18 @@ import { resolve } from "node:path";
 const envRaiz = resolve(process.cwd(), "../../.env");
 if (existsSync(envRaiz)) process.loadEnvFile(envRaiz);
 
+// Origem do S3 (Neon Object Storage etc.) liberada no CSP para upload/visualização por URL assinada.
+const s3Origem = (() => {
+  try { return process.env.S3_ENDPOINT ? new URL(process.env.S3_ENDPOINT).origin : ""; } catch { return ""; }
+})();
+
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com",
+  `img-src 'self' data: blob: https://tiles.openfreemap.org https://s3.amazonaws.com ${s3Origem}`,
   "font-src 'self' data:",
-  "connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com",
+  `connect-src 'self' https://tiles.openfreemap.org https://s3.amazonaws.com ${s3Origem}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
