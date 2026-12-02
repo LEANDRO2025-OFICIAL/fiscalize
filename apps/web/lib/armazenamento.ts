@@ -1,3 +1,4 @@
+import { valorOuPadraoLocal } from "@contratacao/db/config-segura";
 import { createHash } from "node:crypto";
 import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -33,13 +34,15 @@ export function validarArquivo(nome: string, bytes: Buffer): Validacao {
 }
 
 const s3 = new S3Client({
-  endpoint: process.env.S3_ENDPOINT ?? "http://localhost:9000",
+  endpoint: valorOuPadraoLocal("S3_ENDPOINT", "http://localhost:9000"),
   region: process.env.S3_REGION ?? "us-east-1",
   credentials: {
-    accessKeyId: process.env.S3_ACCESS_KEY_ID ?? "minioadmin",
-    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "minioadmin",
+    accessKeyId: valorOuPadraoLocal("S3_ACCESS_KEY_ID", "minioadmin"),
+    secretAccessKey: valorOuPadraoLocal("S3_SECRET_ACCESS_KEY", "minioadmin"),
   },
   forcePathStyle: true,
+  // Neon Object Storage e outros S3 compatíveis rejeitam checksum opcional.
+  requestChecksumCalculation: "WHEN_REQUIRED",
 });
 
 const BUCKET = process.env.S3_BUCKET ?? "fiscalize";

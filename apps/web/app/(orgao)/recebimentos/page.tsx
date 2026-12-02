@@ -72,7 +72,7 @@ export default async function PaginaRecebimentos() {
                   <td className="px-5 py-3"><Selo tom={tomSituacao[x.situacao] ?? "neutro"}>{rotuloSituacao[x.situacao] ?? x.situacao}</Selo></td>
                   <td className="tabular px-5 py-3">{formatarData(x.data)}</td>
                   <td className="px-5 py-3 max-w-md truncate text-texto-suave">{x.parecer ?? "—"}</td>
-                  <td className="px-5 py-3"><Link href={`/recebimentos/${x.id}`} className="text-xs font-medium text-primario hover:underline">Ver →</Link></td>
+                  <td className="px-5 py-3"><Link href={`/recebimentos/${x.id}`} className="text-xs font-medium text-primario hover:underline">Ver</Link></td>
                 </tr>
               ))}
             </Tabela>

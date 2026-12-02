@@ -72,7 +72,7 @@ export function DesignarFiscal({ contratoId, fiscais, atualId }: { contratoId: s
 
   return (
     <form onSubmit={enviar} className="space-y-3 border-t border-borda px-5 py-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-texto-suave">Designar fiscal</p>
+      <p className="text-xs font-semibold text-texto-suave">Designar fiscal</p>
       <select aria-label="Fiscal" value={fiscalId} onChange={(e) => setFiscalId(e.target.value)} className={campo}>
         {fiscais.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
       </select>

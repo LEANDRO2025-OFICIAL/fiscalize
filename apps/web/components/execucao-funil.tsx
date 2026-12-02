@@ -328,15 +328,15 @@ export function ExecucaoFunil({
       >
         <div className="grid gap-3 px-5 py-4 sm:grid-cols-3 text-sm">
           <div className="rounded-lg border border-borda bg-superficie p-3">
-            <p className="text-xs text-texto-suave uppercase">Empenho confirmado</p>
+            <p className="text-xs text-texto-suave">Empenho confirmado</p>
             <p className="tabular text-lg font-semibold">{formatarMoeda(empenho)}</p>
           </div>
           <div className="rounded-lg border border-borda bg-superficie p-3">
-            <p className="text-xs text-texto-suave uppercase">Liquidação confirmada</p>
+            <p className="text-xs text-texto-suave">Liquidação confirmada</p>
             <p className="tabular text-lg font-semibold">{formatarMoeda(liquido)}</p>
           </div>
           <div className="rounded-lg border border-borda bg-superficie p-3">
-            <p className="text-xs text-texto-suave uppercase">Pagamento confirmado</p>
+            <p className="text-xs text-texto-suave">Pagamento confirmado</p>
             <p className="tabular text-lg font-semibold">{formatarMoeda(pago)}</p>
           </div>
         </div>

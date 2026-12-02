@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+**/.env*
+.git
+node_modules
+**/node_modules
+.next
+**/.next
+.armazenamento
+coverage
+*.log
+e2e

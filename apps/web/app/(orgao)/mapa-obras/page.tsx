@@ -91,15 +91,15 @@ export default function PaginaMapaObras() {
         <Cartao titulo="Resumo">
           <dl className="space-y-3 px-5 py-4 text-sm">
             <div>
-              <dt className="text-xs text-texto-suave uppercase">Obras mapeadas</dt>
+              <dt className="text-xs text-texto-suave">Obras mapeadas</dt>
               <dd className="tabular font-semibold text-primario">{obras.length}</dd>
             </div>
             <div>
-              <dt className="text-xs text-texto-suave uppercase">Valor total</dt>
+              <dt className="text-xs text-texto-suave">Valor total</dt>
               <dd className="tabular font-semibold">{formatarMoeda(obras.reduce((s, o) => s + Number(o.valorGlobal), 0))}</dd>
             </div>
             <div>
-              <dt className="text-xs text-texto-suave uppercase">Vigentes</dt>
+              <dt className="text-xs text-texto-suave">Vigentes</dt>
               <dd className="tabular font-semibold text-sucesso">{obras.filter((o) => o.situacao === "vigente").length}</dd>
             </div>
           </dl>
@@ -127,7 +127,7 @@ export default function PaginaMapaObras() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-borda bg-slate-50/70 text-left text-xs font-semibold uppercase tracking-wide text-texto-suave">
+              <tr className="border-b border-borda bg-slate-50/70 text-left text-xs font-semibold text-texto-suave">
                 <th className="px-5 py-3">Contrato</th>
                 <th className="px-5 py-3">Objeto</th>
                 <th className="px-5 py-3">Valor</th>

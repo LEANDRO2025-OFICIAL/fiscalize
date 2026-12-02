@@ -4,6 +4,7 @@ import { organizacao, usuario } from "@contratacao/db/schema";
 import { redirect } from "next/navigation";
 import { encerrarSessao, getSessao } from "@/lib/sessao";
 import { Navegacao } from "@/components/navegacao";
+import { MarcaFiscalize } from "@/components/marca";
 
 const papeis: Record<string, string> = {
   administrador: "Administrador",
@@ -29,18 +30,14 @@ export default async function LayoutOrgao({ children }: { children: React.ReactN
 
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-marinho py-5 text-white md:flex">
-        <div className="mb-8 flex items-center gap-3 px-6">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-primario text-sm font-bold">F</div>
-          <div className="leading-tight">
-            <p className="text-sm font-semibold">Fiscalize</p>
-            <p className="text-xs text-slate-400">Gestão e fiscalização</p>
-          </div>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marinho py-5 text-white md:flex">
+        <div className="mb-7 px-6">
+          <MarcaFiscalize claro subtitulo="Gestão e fiscalização" />
         </div>
         <Navegacao />
         <div className="mt-auto border-t border-white/10 px-6 pt-4 text-xs text-slate-400">
           <p className="font-medium text-slate-200">{org?.nome ?? "Órgão"}</p>
-          <p>Ambiente protegido · trilha SHA-256</p>
+          <p className="mt-0.5 flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-[#3fbf87]" aria-hidden />Trilha de auditoria íntegra</p>
         </div>
       </aside>
 
