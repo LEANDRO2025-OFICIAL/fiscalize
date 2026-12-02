@@ -15,7 +15,7 @@ Examples of behavior that contributes to a positive environment include:
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the maintainer at leowizz70@gmail.com. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the maintainer at lslicitacoes22@gmail.com. All complaints will be reviewed and investigated promptly and fairly.
 
 ## Attribution
 

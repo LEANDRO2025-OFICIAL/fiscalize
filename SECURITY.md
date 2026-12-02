@@ -10,7 +10,7 @@
 
 If you discover a security vulnerability in `fiscalize`, please report it responsibly:
 
-- **Email:** leowizz70@gmail.com
+- **Email:** lslicitacoes22@gmail.com
 - **Subject:** `[SECURITY] fiscalize — <short description>`
 
 Please do **not** open a public GitHub issue for security vulnerabilities. I will acknowledge your report within 72 hours and work on a fix as soon as possible. You will be credited in the release notes unless you prefer to remain anonymous.
