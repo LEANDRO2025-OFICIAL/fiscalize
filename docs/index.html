@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiscalize · Fiscalização de contratos públicos com prova</title>
+<meta name="description" content="Software para órgãos públicos fiscalizarem contratos pela Lei 14.133/2021: medições com saldo por item, glosa, evidências com SHA-256, trilha de auditoria encadeada e dossiê para o Tribunal de Contas.">
+<meta property="og:title" content="Fiscalize">
+<meta property="og:description" content="Fiscalização de contratos públicos com prova que se sustenta no Tribunal de Contas.">
+<meta property="og:image" content="site/painel.webp">
+<meta name="theme-color" content="#0d1b2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1b2e'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="site/fontes/serifa-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Serifa"; src: url("site/fontes/serifa-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("site/fontes/plex-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("site/fontes/plex-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("site/fontes/plex-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root {
+  --fundo: #f5f6f8; --papel: #fff; --tinta: #0f1a2a; --suave: #4d5b70; --fraco: #7a8699;
+  --linha: #dfe3ea; --marinho: #0d1b2e; --azul: #1e3a7b; --azul-escuro: #162d61; --azul-suave: #e7ecf6;
+  --verde: #1d7a4f; --verde-claro: #3fbf87;
+  --serifa: "Serifa", Georgia, serif; --sans: "Plex", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font-family: var(--sans); color: var(--tinta); background: var(--fundo); line-height: 1.6; font-size: 16px; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; border-radius: 4px; }
+.int { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--serifa); font-weight: 600; letter-spacing: -.015em; line-height: 1.12; }
+h2 { font-size: clamp(30px, 4vw, 42px); }
+.rot { font-size: 14px; font-weight: 600; color: var(--azul); margin-bottom: 14px; }
+.lead { font-size: 18px; color: var(--suave); max-width: 600px; margin-top: 18px; }
+
+/* Topo */
+.topo { position: sticky; top: 0; z-index: 30; background: rgba(245,246,248,.86); backdrop-filter: saturate(1.5) blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s, background .2s; }
+.topo.rolou { border-bottom-color: var(--linha); background: rgba(245,246,248,.95); }
+.topo .int { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 24px; }
+.marca { font-family: var(--serifa); font-weight: 600; font-size: 24px; letter-spacing: -.015em; text-decoration: none; }
+.topo nav { display: flex; align-items: center; gap: 28px; font-size: 15px; }
+.topo nav a.lk { text-decoration: none; color: var(--suave); transition: color .15s; }
+.topo nav a.lk:hover { color: var(--tinta); }
+.btn { display: inline-flex; align-items: center; gap: 8px; justify-content: center; font-weight: 600; font-size: 15px; padding: 12px 20px; border-radius: 8px; text-decoration: none; border: 1px solid transparent; transition: transform .2s, box-shadow .2s, background .2s, border-color .2s; white-space: nowrap; }
+.btn:active { transform: scale(.98); }
+.btn-pri { background: var(--azul); color: #fff; }
+.btn-pri:hover { background: var(--azul-escuro); transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(30,58,123,.6); }
+.btn-sec { background: var(--papel); border-color: var(--linha); color: var(--tinta); }
+.btn-sec:hover { border-color: var(--tinta); transform: translateY(-2px); }
+.btn svg { transition: transform .2s; }
+.btn:hover svg { transform: translateX(3px); }
+
+/* Hero */
+.hero { padding: 88px 0 0; overflow: hidden; }
+.hero h1 { font-size: clamp(40px, 6vw, 68px); max-width: 920px; }
+.hero .acoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.hero .fatos { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 36px; font-size: 14px; color: var(--suave); }
+.hero .fatos span { display: inline-flex; align-items: center; gap: 8px; }
+.hero .fatos span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--verde-claro); }
+.palco { margin-top: 64px; position: relative; }
+.janela { border-radius: 14px 14px 0 0; overflow: hidden; background: var(--papel); border: 1px solid var(--linha); border-bottom: 0; box-shadow: 0 40px 80px -40px rgba(13,27,46,.45), 0 0 0 1px rgba(13,27,46,.02); }
+.janela .barra { height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 14px; border-bottom: 1px solid var(--linha); background: #fafbfc; }
+.janela .barra i { width: 10px; height: 10px; border-radius: 50%; background: #dfe3ea; }
+.janela .barra span { margin-left: 12px; font-size: 12px; color: var(--fraco); }
+.legenda { font-size: 13px; color: var(--fraco); margin-top: 10px; }
+
+/* Seções */
+section.bloco { padding: 112px 0; }
+.borda { border-top: 1px solid var(--linha); }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+
+/* Problema */
+.numeros { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; border-top: 1px solid var(--linha); }
+.numeros div { padding: 28px 28px 0 0; }
+.numeros div + div { padding-left: 28px; border-left: 1px solid var(--linha); }
+.numeros strong { display: block; font-family: var(--serifa); font-size: 22px; font-weight: 600; line-height: 1.25; }
+.numeros p { color: var(--suave); font-size: 15px; margin-top: 8px; }
+
+/* Ciclo */
+.ciclo { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 56px; position: relative; counter-reset: c; }
+.ciclo::before { content: ""; position: absolute; top: 15px; left: 16px; right: 16px; height: 2px; background: var(--linha); }
+.ciclo::after { content: ""; position: absolute; top: 15px; left: 16px; height: 2px; background: var(--azul); width: 0; transition: width 1.6s cubic-bezier(.22,1,.36,1); }
+.ciclo.ver::after { width: calc(100% - 32px); }
+.ciclo li { position: relative; padding-right: 16px; counter-increment: c; }
+.ciclo li::before { content: counter(c); position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--papel); border: 2px solid var(--linha); font-size: 13px; font-weight: 600; color: var(--suave); transition: border-color .3s, background .3s, color .3s; transition-delay: calc(var(--i) * 230ms); }
+.ciclo.ver li::before { border-color: var(--azul); background: var(--azul); color: #fff; }
+.ciclo h3 { font-size: 19px; margin-top: 18px; }
+.ciclo p { font-size: 14px; color: var(--suave); margin-top: 6px; }
+
+/* Recursos */
+.recursos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 48px; }
+.recursos div { padding: 24px 0; border-top: 1px solid var(--linha); }
+.recursos dt { font-weight: 600; font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+.recursos dd { color: var(--suave); font-size: 15px; margin-top: 6px; }
+
+/* Prova */
+.cadeia { display: flex; flex-direction: column; gap: 0; margin-top: 36px; }
+.elo { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; position: relative; padding-bottom: 22px; }
+.elo:not(:last-child)::after { content: ""; position: absolute; left: 27px; top: 44px; bottom: 0; width: 2px; background: var(--linha); }
+.elo .seq { width: 56px; height: 44px; display: grid; place-items: center; border-radius: 8px; background: var(--marinho); color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.elo .dado { background: var(--papel); border: 1px solid var(--linha); border-radius: 10px; padding: 12px 16px; font-size: 14px; }
+.elo code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12.5px; color: var(--suave); display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.elo code b { color: var(--azul); font-weight: 600; }
+.figura { border-radius: 12px; overflow: hidden; border: 1px solid var(--linha); background: var(--papel); box-shadow: 0 30px 60px -36px rgba(13,27,46,.4); }
+
+/* Segurança */
+.escuro { background: var(--marinho); color: #e6ebf3; }
+.escuro .rot { color: var(--verde-claro); }
+.escuro h2 { color: #fff; }
+.escuro .lead { color: #aab6c8; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 32px; margin-top: 56px; }
+.seg div { border-top: 1px solid rgba(255,255,255,.14); padding-top: 22px; }
+.seg h3 { font-family: var(--sans); font-size: 16px; font-weight: 600; color: #fff; letter-spacing: 0; }
+.seg p { font-size: 14.5px; color: #aab6c8; margin-top: 8px; }
+
+/* Final */
+.final { text-align: left; }
+.final .caixa { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; }
+.final .acoes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+footer { border-top: 1px solid var(--linha); padding: 28px 0; font-size: 14px; color: var(--fraco); }
+footer .int { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer a { color: var(--suave); }
+
+/* Movimento */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .ent { animation: sobe .7s cubic-bezier(.22,1,.36,1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+  .palco .janela { animation: palco 1s cubic-bezier(.22,1,.36,1) .35s backwards; }
+  .rev { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--i, 0) * 80ms); }
+  .rev.ver { opacity: 1; transform: none; }
+  .figura img { transition: transform 1.2s cubic-bezier(.22,1,.36,1); }
+  .figura:hover img { transform: scale(1.015); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ciclo::after { width: calc(100% - 32px); transition: none; }
+  .ciclo li::before { border-color: var(--azul); background: var(--azul); color: #fff; transition: none; }
+}
+@keyframes sobe { from { opacity: 0; transform: translateY(18px); } }
+@keyframes palco { from { opacity: 0; transform: translateY(60px) scale(.98); } }
+
+@media (max-width: 900px) {
+  .topo nav a.lk { display: none; }
+  .duas, .final .caixa { grid-template-columns: 1fr; gap: 40px; }
+  .final .acoes { justify-content: flex-start; }
+  .recursos { grid-template-columns: 1fr 1fr; }
+  .seg { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .ciclo { grid-template-columns: 1fr; gap: 0; }
+  .ciclo::before, .ciclo::after { display: none; }
+  .ciclo li { display: grid; grid-template-columns: 32px 1fr; column-gap: 16px; padding: 0 0 22px; }
+  .ciclo li::before { grid-row: span 2; }
+  .ciclo h3 { margin-top: 3px; }
+  .ciclo p { grid-column: 2; }
+  .numeros { grid-template-columns: 1fr; }
+  .numeros div, .numeros div + div { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--linha); }
+  section.bloco { padding: 80px 0; }
+}
+@media (max-width: 560px) {
+  .int { padding: 0 16px; }
+  .hero { padding-top: 56px; }
+  .recursos, .seg { grid-template-columns: 1fr; }
+  .btn { min-height: 46px; }
+  .topo .btn { padding: 10px 14px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="int">
+    <a class="marca" href="#">Fiscalize</a>
+    <nav aria-label="Principal">
+      <a class="lk" href="#ciclo">Como funciona</a>
+      <a class="lk" href="#prova">Prova</a>
+      <a class="lk" href="#seguranca">Segurança</a>
+      <a class="lk" href="https://github.com/LEANDRO2025-OFICIAL/fiscalize">Código</a>
+      <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20Fiscalize">Pedir demonstração</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="int">
+      <p class="rot ent">Para órgãos públicos, sob a Lei nº 14.133/2021</p>
+      <h1 class="ent" style="--i:1">Fiscalização de contratos com prova que se sustenta no Tribunal de Contas.</h1>
+      <p class="lead ent" style="--i:2">Medições com saldo por item, glosas justificadas, evidências com hash e uma trilha de auditoria que denuncia qualquer alteração. No fim do contrato, o dossiê para o tribunal sai pronto.</p>
+      <div class="acoes ent" style="--i:3">
+        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20Fiscalize">Pedir demonstração
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="btn btn-sec" href="https://github.com/LEANDRO2025-OFICIAL/fiscalize">Ver o código no GitHub</a>
+      </div>
+      <div class="fatos ent" style="--i:4"><span>Dados isolados por órgão no banco</span><span>Segregação de funções na aprovação</span><span>Trilha de auditoria encadeada por hash</span></div>
+      <div class="palco">
+        <div class="janela">
+          <div class="barra"><i></i><i></i><i></i><span>Início do órgão, Secretaria Municipal de Obras</span></div>
+          <img src="site/painel.webp" width="1800" height="1000" alt="Painel do Fiscalize com contratos vigentes, valor sob fiscalização, medições aprovadas, alertas de vencimento e gráfico de valor medido por mês">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco borda">
+    <div class="int">
+      <p class="rot rev">O problema</p>
+      <h2 class="rev" style="--i:1">A fiscalização ainda vive em planilha, e o tribunal pede prova.</h2>
+      <div class="numeros">
+        <div class="rev" style="--i:1"><strong>A medição chega sem memória de cálculo.</strong><p>O fiscal aprova um valor sem saldo por item e descobre o estouro só no aditivo.</p></div>
+        <div class="rev" style="--i:2"><strong>A foto da obra não prova nada sozinha.</strong><p>Sem data, local e hash, uma evidência pode ser trocada sem que ninguém perceba.</p></div>
+        <div class="rev" style="--i:3"><strong>A prestação de contas é reconstruída.</strong><p>No fim do contrato, alguém junta e-mails e pastas para montar o processo do tribunal.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco borda" id="ciclo">
+    <div class="int">
+      <p class="rot rev">Como funciona</p>
+      <h2 class="rev" style="--i:1">O ciclo inteiro do contrato, num lugar só.</h2>
+      <ol class="ciclo" id="lista-ciclo">
+        <li style="--i:0"><h3>Contrato</h3><p>Cadastro manual ou importado do PNCP, com itens e quantidades.</p></li>
+        <li style="--i:1"><h3>Designação</h3><p>Fiscal e gestor designados, com segregação de funções.</p></li>
+        <li style="--i:2"><h3>Medição</h3><p>Valor por item, conferido contra o saldo contratado.</p></li>
+        <li style="--i:3"><h3>Glosa</h3><p>Desconto com motivo registrado e valor líquido calculado.</p></li>
+        <li style="--i:4"><h3>Recebimento</h3><p>Aprovação por quem não mediu e termo de recebimento.</p></li>
+        <li style="--i:5"><h3>Dossiê</h3><p>PDF para o Tribunal de Contas, com evidências e trilha.</p></li>
+      </ol>
+      <div class="figura rev" style="margin-top:64px">
+        <img src="site/medicoes.webp" width="1400" height="744" alt="Lista de medições com competência, valor bruto, glosa, valor líquido e situação" loading="lazy">
+      </div>
+      <p class="legenda">Tela de medições, com dados de demonstração.</p>
+    </div>
+  </section>
+
+  <section class="bloco borda" id="recursos">
+    <div class="int">
+      <p class="rot rev">Recursos</p>
+      <h2 class="rev" style="--i:1">O que o fiscal usa no dia a dia.</h2>
+      <dl class="recursos">
+        <div class="rev"><dt>Importação do PNCP</dt><dd>Busca os contratos do órgão pelo CNPJ e traz os dados públicos sem redigitação.</dd></div>
+        <div class="rev" style="--i:1"><dt>Saldo por item</dt><dd>Cada medição abate do item contratado. O sistema recusa medir além do saldo.</dd></div>
+        <div class="rev" style="--i:2"><dt>Evidências com hash</dt><dd>PDF, Word, TXT, PNG e JPG recebem SHA-256 no envio. Qualquer troca muda o hash.</dd></div>
+        <div class="rev"><dt>Ocorrências em campo</dt><dd>Registro com foto e geolocalização, ligado ao contrato e ao item.</dd></div>
+        <div class="rev" style="--i:1"><dt>Mapa de obras</dt><dd>As obras do órgão no mapa, com situação e medições de cada uma.</dd></div>
+        <div class="rev" style="--i:2"><dt>Portal do fornecedor</dt><dd>A empresa contratada acompanha os próprios contratos pelo CNPJ, só para leitura.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="bloco borda" id="prova">
+    <div class="int duas">
+      <div>
+        <p class="rot rev">Prova</p>
+        <h2 class="rev" style="--i:1">Uma trilha de auditoria que não aceita retoque.</h2>
+        <p class="lead rev" style="--i:2">Cada evento guarda o hash do evento anterior. Se alguém alterar um registro antigo, a corrente quebra a partir dali e a verificação aponta o ponto exato.</p>
+        <div class="cadeia">
+          <div class="elo rev" style="--i:2"><div class="seq">44</div><div class="dado">Medição registrada<code>anterior <b>a554358e3e3f…</b></code></div></div>
+          <div class="elo rev" style="--i:3"><div class="seq">45</div><div class="dado">Evidência anexada<code>anterior <b>9dd313b0a791…</b></code></div></div>
+          <div class="elo rev" style="--i:4"><div class="seq">46</div><div class="dado">Evidência anexada<code>anterior <b>4629e81e21a3…</b></code></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="figura rev" style="--i:2"><img src="site/trilha.webp" width="1400" height="746" alt="Trilha de auditoria com sequência, data, tipo de evento, entidade e hash de cada registro" loading="lazy"></div>
+        <p class="legenda">Trilha de auditoria, com dados de demonstração.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco escuro" id="seguranca">
+    <div class="int">
+      <p class="rot rev">Segurança</p>
+      <h2 class="rev" style="--i:1">Cada órgão enxerga só o que é seu, por regra do banco.</h2>
+      <p class="lead rev" style="--i:2">O isolamento não depende de um filtro no código: o próprio PostgreSQL recusa ler ou gravar linhas de outro órgão.</p>
+      <div class="seg">
+        <div class="rev"><h3>Isolamento no banco</h3><p>Row-Level Security do PostgreSQL em todas as tabelas de órgão, com testes automáticos de vazamento.</p></div>
+        <div class="rev" style="--i:1"><h3>Segregação de funções</h3><p>Quem lança a medição não a aprova. Perfis de fiscal, controle e administrador.</p></div>
+        <div class="rev" style="--i:2"><h3>Integridade</h3><p>SHA-256 em cada arquivo e em cada evento da trilha, com JSON canônico.</p></div>
+        <div class="rev" style="--i:3"><h3>LGPD</h3><p>Dados pessoais limitados ao necessário para a fiscalização, com acesso registrado.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco final">
+    <div class="int caixa">
+      <div>
+        <h2 class="rev">Veja o Fiscalize com os contratos do seu órgão.</h2>
+        <p class="lead rev" style="--i:1">Uma demonstração de 30 minutos, com importação direta do PNCP pelo CNPJ do órgão.</p>
+      </div>
+      <div class="acoes rev" style="--i:2">
+        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20Fiscalize">Pedir demonstração</a>
+        <a class="btn btn-sec" href="https://github.com/LEANDRO2025-OFICIAL/fiscalize">Código no GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="int">
+    <span>Fiscalize, da LS AGI Brasil.</span>
+    <span>Contato: <a href="mailto:lslicitacoes22@gmail.com">lslicitacoes22@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var topo = document.getElementById('topo');
+  addEventListener('scroll', function () { topo.classList.toggle('rolou', scrollY > 8); }, { passive: true });
+  var alvos = document.querySelectorAll('.rev, .ciclo');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    alvos.forEach(function (el) { el.classList.add('ver'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ver'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+  alvos.forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>

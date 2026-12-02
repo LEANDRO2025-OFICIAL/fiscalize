@@ -4,6 +4,7 @@ import { db } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { verificarSenha } from "@contratacao/db/senha";
 import { criarSessao } from "@/lib/sessao";
+import { MarcaFiscalize } from "@/components/marca";
 
 // Contagem de tentativas por e-mail (em memória: suficiente para uma instância; use Redis ao escalar).
 const tentativas = new Map<string, { falhas: number; proximo: number; ate: number }>();
@@ -48,24 +49,21 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="relative hidden flex-col justify-between bg-marinho p-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-lg bg-primario font-bold">F</div>
-          <span className="text-lg font-semibold">Fiscalize</span>
-        </div>
+        <MarcaFiscalize claro />
         <div>
-          <h1 className="max-w-md text-4xl font-semibold leading-tight tracking-tight">Fiscalização de contratos com prova que se sustenta no Tribunal de Contas.</h1>
+          <h1 className="max-w-md text-[2.5rem] leading-[1.12] tracking-[-0.02em]">Fiscalização de contratos com prova que se sustenta no Tribunal de Contas.</h1>
           <ul className="mt-8 space-y-3 text-slate-300">
-            <li className="flex gap-3"><span className="text-primario" aria-hidden>●</span>Evidências com hash SHA-256 e geolocalização</li>
-            <li className="flex gap-3"><span className="text-primario" aria-hidden>●</span>Memória de cálculo auditável em cada medição</li>
-            <li className="flex gap-3"><span className="text-primario" aria-hidden>●</span>Trilha encadeada: toda alteração é detectável</li>
+            <li className="flex gap-3"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#3fbf87]" aria-hidden />Evidências com hash SHA-256 e geolocalização</li>
+            <li className="flex gap-3"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#3fbf87]" aria-hidden />Memória de cálculo auditável em cada medição</li>
+            <li className="flex gap-3"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#3fbf87]" aria-hidden />Trilha encadeada: toda alteração é detectável</li>
           </ul>
         </div>
-        <p className="text-xs text-slate-400">Lei 14.133/2021 · LGPD · ambiente com isolamento por órgão</p>
+        <p className="text-xs text-slate-400">Conforme a Lei 14.133/2021 e a LGPD, com dados isolados por órgão.</p>
       </section>
 
       <section className="flex items-center justify-center bg-fundo p-8">
         <form action={autenticar} className="w-full max-w-sm">
-          <h2 className="text-2xl font-semibold tracking-tight">Entrar</h2>
+          <h2 className="font-serif text-[1.75rem] font-semibold tracking-[-0.01em]">Entrar</h2>
           <p className="mt-1 text-sm text-texto-suave">Acesse com o e-mail institucional e a senha.</p>
           {mensagem && <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-erro-suave px-3 py-2 text-sm text-erro">{mensagem}</p>}
           <label htmlFor="email" className="mt-6 block text-sm font-medium">E-mail</label>
@@ -73,7 +71,7 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
           <label htmlFor="senha" className="mt-4 block text-sm font-medium">Senha</label>
           <input id="senha" name="senha" type="password" required autoComplete="current-password" className={campo} />
           <button type="submit" className="mt-5 w-full rounded-lg bg-primario px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primario-escuro">Entrar</button>
-          {process.env.NODE_ENV !== "production" && <p className="mt-6 text-center text-xs text-texto-suave">Demonstração: fiscal@exemplo.gov.br · Demo@2026</p>}
+          {process.env.NODE_ENV !== "production" && <p className="mt-6 text-center text-xs text-texto-suave">Demonstração: fiscal@exemplo.gov.br, senha Demo@2026</p>}
         </form>
       </section>
     </main>

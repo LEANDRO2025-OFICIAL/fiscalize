@@ -1,24 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --color-fundo: #f4f6fa;
+  --color-fundo: #f5f6f8;
   --color-superficie: #ffffff;
   --color-borda: #e3e8ef;
   --color-borda-forte: #cbd5e1;
   --color-texto: #0f1b2d;
   --color-texto-suave: #5b6b82;
-  --color-marinho: #0b1f3a;
-  --color-marinho-2: #12294b;
-  --color-primario: #1d4ed8;
-  --color-primario-escuro: #1e40af;
-  --color-primario-suave: #e8efff;
+  --color-marinho: #0d1b2e;
+  --color-marinho-2: #15263f;
+  --color-primario: #1e3a7b;
+  --color-primario-escuro: #162d61;
+  --color-primario-suave: #e7ecf6;
+  --color-verificado: #1d7a4f;
   --color-sucesso: #047857;
   --color-sucesso-suave: #dcfce7;
   --color-alerta: #b45309;
   --color-alerta-suave: #fef3c7;
   --color-erro: #b91c1c;
   --color-erro-suave: #fee2e2;
-  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--fonte-sans), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--fonte-serifa), Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Code", Menlo, monospace;
   --radius-card: 0.75rem;
   --shadow-card: 0 1px 2px rgb(15 27 45 / 0.04), 0 1px 3px rgb(15 27 45 / 0.06);
@@ -28,3 +30,17 @@ html { -webkit-font-smoothing: antialiased; }
 body { background: var(--color-fundo); color: var(--color-texto); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; }
 :focus-visible { outline: 2px solid var(--color-primario); outline-offset: 2px; }
 .tabular { font-variant-numeric: tabular-nums; }
+
+/* Títulos de página em serifa: linguagem de documento oficial (parecer, dossiê, relatório). */
+main h1 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; }
+
+/* Respostas ao toque: botões sobem 1 px e afundam no clique; troca de tela com fade curto. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a[class*="bg-primario"]) { transition: background-color 150ms ease, border-color 150ms ease, box-shadow 200ms ease, transform 150ms ease; }
+  :where(button, a[class*="bg-primario"]):not(:disabled):hover { transform: translateY(-1px); }
+  :where(button, a[class*="bg-primario"]):not(:disabled):active { transform: translateY(0) scale(.98); transition-duration: 60ms; }
+  main { animation: entrar-tela 260ms ease-out backwards; }
+  @keyframes entrar-tela { from { opacity: 0; } }
+  nav a svg { transition: transform 200ms ease; }
+  nav a:hover svg { transform: scale(1.1); }
+}

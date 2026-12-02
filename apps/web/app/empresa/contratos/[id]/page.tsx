@@ -160,31 +160,31 @@ export default async function PaginaEmpresaContrato({
         <Cartao titulo="Aditivos, penalidades, ocorrências e execução" className="mt-6">
           <div className="grid gap-4 px-5 py-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-lg border border-borda px-4 py-3 text-sm">
-              <span className="block text-xs text-texto-suave uppercase">Aditivos contratuais</span>
+              <span className="block text-xs text-texto-suave">Aditivos contratuais</span>
               <span className="tabular font-semibold text-primario">{aditivos.length}</span>
               <p className="mt-1 text-xs text-texto-suave">
-                <Link href={`/empresa/contratos/${id}/aditivos`} className="text-primario hover:underline">Ver aditivos →</Link>
+                <Link href={`/empresa/contratos/${id}/aditivos`} className="text-primario hover:underline">Ver aditivos</Link>
               </p>
             </div>
             <div className="rounded-lg border border-borda px-4 py-3 text-sm">
-              <span className="block text-xs text-texto-suave uppercase">Penalidades</span>
+              <span className="block text-xs text-texto-suave">Penalidades</span>
               <span className="tabular font-semibold text-primario">{penalidades.length}</span>
               <p className="mt-1 text-xs text-texto-suave">
-                <Link href={`/empresa/contratos/${id}/penalidades`} className="text-primario hover:underline">Ver penalidades →</Link>
+                <Link href={`/empresa/contratos/${id}/penalidades`} className="text-primario hover:underline">Ver penalidades</Link>
               </p>
             </div>
             <div className="rounded-lg border border-borda px-4 py-3 text-sm">
-              <span className="block text-xs text-texto-suave uppercase">Ocorrências</span>
+              <span className="block text-xs text-texto-suave">Ocorrências</span>
               <span className="tabular font-semibold text-primario">{ocorrencias.length}</span>
               <p className="mt-1 text-xs text-texto-suave">
-                <Link href={`/empresa/contratos/${id}/ocorrencias`} className="text-primario hover:underline">Ver ocorrências →</Link>
+                <Link href={`/empresa/contratos/${id}/ocorrencias`} className="text-primario hover:underline">Ver ocorrências</Link>
               </p>
             </div>
             <div className="rounded-lg border border-borda px-4 py-3 text-sm">
-              <span className="block text-xs text-texto-suave uppercase">Execução orçamentária</span>
+              <span className="block text-xs text-texto-suave">Execução orçamentária</span>
               <span className="tabular font-semibold text-primario">{lancamentos.length}</span>
               <p className="mt-1 text-xs text-texto-suave">
-                <Link href={`/empresa/contratos/${id}/execucao`} className="text-primario hover:underline">Ver execução →</Link>
+                <Link href={`/empresa/contratos/${id}/execucao`} className="text-primario hover:underline">Ver execução</Link>
               </p>
             </div>
           </div>

@@ -69,7 +69,7 @@ export default async function PaginaEmpresaLicitacoes() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-borda bg-slate-50/70 text-left text-xs font-semibold uppercase tracking-wide text-texto-suave">
+                  <tr className="border-b border-borda bg-slate-50/70 text-left text-xs font-semibold text-texto-suave">
                     <th className="px-5 py-3">Número</th>
                     <th className="px-5 py-3">Modalidade</th>
                     <th className="px-5 py-3">Objeto</th>
@@ -90,7 +90,7 @@ export default async function PaginaEmpresaLicitacoes() {
                         <td className="tabular px-5 py-3 text-right">{l.valorEstimado ? formatarMoeda(l.valorEstimado) : "—"}</td>
                         <td className="px-5 py-3"><Selo tom={tom}>{rotuloSituacao[l.situacao] ?? l.situacao}</Selo></td>
                         <td className="tabular px-5 py-3">{formatarData(l.dataEncerramento)}</td>
-                        <td className="px-5 py-3"><Link href={`/empresa/licitacoes/${l.id}`} className="text-xs font-medium text-primario hover:underline">Ver →</Link></td>
+                        <td className="px-5 py-3"><Link href={`/empresa/licitacoes/${l.id}`} className="text-xs font-medium text-primario hover:underline">Ver</Link></td>
                       </tr>
                     );
                   })}

@@ -78,7 +78,7 @@ export default async function PaginaInicio() {
         <Cartao titulo="Atenção" className="mt-6">
           <ul className="divide-y divide-borda">
             {alertas.map((a, i) => (
-              <li key={i}><Link href={a.href} className="flex items-center justify-between px-5 py-3 text-sm hover:bg-slate-50"><span className="flex items-center gap-3"><Selo tom={a.tom}>{a.tom === "erro" ? "Urgente" : "Atenção"}</Selo>{a.texto}</span><span className="text-primario">Ver →</span></Link></li>
+              <li key={i}><Link href={a.href} className="flex items-center justify-between px-5 py-3 text-sm hover:bg-slate-50"><span className="flex items-center gap-3"><Selo tom={a.tom}>{a.tom === "erro" ? "Urgente" : "Atenção"}</Selo>{a.texto}</span><span className="text-primario">Ver</span></Link></li>
             ))}
           </ul>
         </Cartao>
@@ -90,7 +90,7 @@ export default async function PaginaInicio() {
         </Cartao>
         <Cartao titulo="Contratos por natureza" className="lg:col-span-2">
           <div className="p-5">
-            <Rosca centro="contratos" fatias={[{ rotulo: "Engenharia", valor: resumo?.eng ?? 0, cor: "#1d4ed8" }, { rotulo: "Serviço", valor: resumo?.serv ?? 0, cor: "#0ea5a4" }, { rotulo: "Bens", valor: resumo?.bens ?? 0, cor: "#f59e0b" }]} />
+            <Rosca centro="contratos" fatias={[{ rotulo: "Engenharia", valor: resumo?.eng ?? 0, cor: "#1e3a7b" }, { rotulo: "Serviço", valor: resumo?.serv ?? 0, cor: "#3f8fbf" }, { rotulo: "Bens", valor: resumo?.bens ?? 0, cor: "#c98a2b" }]} />
           </div>
         </Cartao>
       </div>

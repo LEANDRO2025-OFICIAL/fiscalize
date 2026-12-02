@@ -12,7 +12,7 @@ export function Barras({ dados, rotuloEixo }: { dados: { rotulo: string; valor: 
         const x = i * larg + larg * 0.2;
         return (
           <g key={d.rotulo}>
-            <rect x={x} y={base - h} width={larg * 0.6} height={Math.max(h, 2)} rx="5" fill="#1d4ed8" opacity={0.92}><title>{`${d.rotulo}: ${d.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}</title></rect>
+            <rect x={x} y={base - h} width={larg * 0.6} height={Math.max(h, 2)} rx="5" fill="#1e3a7b" opacity={0.92}><title>{`${d.rotulo}: ${d.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}</title></rect>
             <text x={x + larg * 0.3} y={base - h - 6} textAnchor="middle" fontSize="11" fill="#0f1b2d" fontWeight="600">{d.valor > 0 ? compacto(d.valor) : ""}</text>
             <text x={x + larg * 0.3} y={base + 20} textAnchor="middle" fontSize="11" fill="#5b6b82">{d.rotulo}</text>
           </g>
