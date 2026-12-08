@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, desc, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -25,6 +26,8 @@ export async function GET(_request: Request, { params }: Params) {
 
 // Toda penalidade nasce como "sugerida": a aprovação é uma decisão posterior, registrada em /penalidades/[id].
 export async function POST(request: Request, { params }: Params) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const { id: contratoId } = await params;
   const sessao = await getSessao();
   if (!PODE_GERIR.includes(sessao.papel)) {

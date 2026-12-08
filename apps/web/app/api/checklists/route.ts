@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -9,6 +10,8 @@ import { MODELOS } from "@/lib/checklist-modelos";
 const RESULTADOS = ["conforme", "nao_conforme", "na"];
 
 export async function POST(request: Request) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
   if (!["administrador", "controlador", "fiscal"].includes(sessao.papel)) return NextResponse.json({ erro: "Sem permissão." }, { status: 403 });

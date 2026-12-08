@@ -7,6 +7,7 @@
     "./client": "./src/client.ts",
     "./schema": "./src/schema/index.ts",
     "./auditoria": "./src/auditoria.ts",
+    "./hash-cadeia": "./src/hash-cadeia.ts",
     "./senha": "./src/senha.ts",
     "./config-segura": "./src/config-segura.ts"
   },

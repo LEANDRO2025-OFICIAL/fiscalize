@@ -1,18 +1,21 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq, desc } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { sessaoAtiva } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 
-const PODE_VER = ["administrador", "controlador"];
 
 type Params = { params: Promise<{ id: string }> };
 
 // DELETE - invalida uma sessão ativa (logout forçado)
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(request: Request, { params }: Params) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const { id } = await params;
   const sessao = await getSessao();
-  if (!PODE_VER.includes(sessao.papel)) {
+  // Revogar derruba o login de verdade: só administrador (controlador só vê).
+  if (sessao.papel !== "administrador") {
     return NextResponse.json({ erro: "Sem permissão para invalidar sessões." }, { status: 403 });
   }
   return comOrganizacao(sessao.organizacaoId, async (db) => {

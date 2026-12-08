@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -10,6 +11,8 @@ const PODE_IMPORTAR = ["administrador", "controlador"];
 // Sincroniza contratos do PNCP (somente leitura) para o banco local.
 // O PNCP é a fonte oficial de dados de contratação pública brasileira.
 export async function POST(request: Request) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     if (!PODE_IMPORTAR.includes(sessao.papel)) return NextResponse.json({ erro: "Sem permissão para importar do PNCP." }, { status: 403 });

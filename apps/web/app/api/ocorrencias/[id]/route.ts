@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -7,6 +8,8 @@ import { getSessao } from "@/lib/sessao";
 
 // Resolve uma ocorrência aberta, registrando o que foi feito.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const { id } = await params;
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {

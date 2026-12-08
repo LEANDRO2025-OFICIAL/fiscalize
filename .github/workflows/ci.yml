@@ -45,7 +45,7 @@ jobs:
           echo "DATABASE_URL=postgres://fiscalize_app:$PW@localhost:5432/contratacao_v2" >> "$GITHUB_ENV"
           pnpm db:migrate
           APP_DB_PASSWORD=$PW pnpm db:app-role
-          pnpm db:seed
+          NODE_ENV=test pnpm db:seed  # banco efêmero do CI: senha demo padrão permitida só aqui
       - name: Unit tests
         run: pnpm test
       - name: Build

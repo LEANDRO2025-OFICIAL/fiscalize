@@ -1,8 +1,9 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq, desc } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { eventoSeguranca, usuario } from "@contratacao/db/schema";
-import { getSessao } from "@/lib/sessao";
+import { getSessao, origemDaRequisicao } from "@/lib/sessao";
 
 const PODE_VER = ["administrador", "controlador"];
 const TIPOS = ["login_falha", "acesso_negado", "papel_alterado", "sessao_expirada", "token_invalido"];
@@ -34,15 +35,18 @@ export async function GET(_request: Request) {
   });
 }
 
-// POST - registra um novo evento de segurança
+// POST - registra um novo evento de segurança. Só administrador; ip vem da requisição e usuário da sessão, nunca do corpo.
 export async function POST(request: Request) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const sessao = await getSessao();
+  if (sessao.papel !== "administrador") return NextResponse.json({ erro: "Sem permissão." }, { status: 403 });
+  const { ip } = await origemDaRequisicao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const txt = (k: string, max: number) => String(b?.[k] ?? "").trim().slice(0, max);
     const tipo = txt("tipo", 50);
     const descricao = txt("descricao", 1000);
-    const ip = txt("ip", 100) || null;
     const severidade = txt("severidade", 20);
 
     if (!TIPOS.includes(tipo)) return NextResponse.json({ erro: "Tipo de evento inválido." }, { status: 422 });
