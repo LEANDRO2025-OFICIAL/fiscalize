@@ -1,1 +1,6 @@
-export * from "./medicao/calcular-medicao"; export * from "./designacao/designar-fiscal"; export * from "./contrato-vivo/calcular-vencimentos"; export * from "./execucao/execucao";
+export * from "./medicao/calcular-medicao"; export * from "./designacao/designar-fiscal"; export * from "./contrato-vivo/calcular-vencimentos"; export * from "./execucao/execucao";// Motores da suíte do órgão público (puros, por namespace para evitar colisão de nomes).
+// Origem: govtech-suite PR #5. A auditoria de editais vai para o LS Licitante (ls-busca-core).
+export * as planejamento from "./planejamento";
+export * as conciliacaoPncp from "./conciliacao-pncp";
+export * as monitorTce from "./monitor-tce";
+export * as esfinge from "./esfinge";
