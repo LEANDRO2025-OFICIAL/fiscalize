@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq, desc } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -9,7 +10,9 @@ const PODE_VER = ["administrador", "controlador"];
 type Params = { params: Promise<{ id: string }> };
 
 // DELETE - invalida uma sessão ativa (logout forçado)
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(request: Request, { params }: Params) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const { id } = await params;
   const sessao = await getSessao();
   if (!PODE_VER.includes(sessao.papel)) {

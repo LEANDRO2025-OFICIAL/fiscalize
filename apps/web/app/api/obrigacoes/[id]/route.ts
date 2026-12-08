@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -25,6 +26,8 @@ export async function GET(_request: Request, { params }: Params) {
 }
 
 export async function PATCH(request: Request, { params }: Params) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const { id } = await params;
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
@@ -58,7 +61,9 @@ export async function PATCH(request: Request, { params }: Params) {
   });
 }
 
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(request: Request, { params }: Params) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const { id } = await params;
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {

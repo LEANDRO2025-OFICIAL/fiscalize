@@ -1,8 +1,10 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
-import { and, eq, desc } from "drizzle-orm";
+import { createHash, randomBytes } from "node:crypto";
+import { and, eq, desc, ne } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { sessaoAtiva, usuario } from "@contratacao/db/schema";
-import { getSessao } from "@/lib/sessao";
+import { getSessao, origemDaRequisicao } from "@/lib/sessao";
 
 const PODE_VER = ["administrador", "controlador"];
 
@@ -32,27 +34,23 @@ export async function GET(_request: Request) {
   });
 }
 
-// POST - registra uma nova sessão ativa (chamada após login bem-sucedido)
+// POST - registra uma sessão ativa. Só administrador; ip/user-agent vêm da requisição, usuário da sessão e o token é gerado no servidor.
 export async function POST(request: Request) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const sessao = await getSessao();
+  if (sessao.papel !== "administrador") return NextResponse.json({ erro: "Sem permissão." }, { status: 403 });
+  const { ip, userAgent } = await origemDaRequisicao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
-    const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-    const txt = (k: string, max: number) => String(b?.[k] ?? "").trim().slice(0, max);
-    const tokenHash = txt("tokenHash", 200);
-    const ip = txt("ip", 100) || null;
-    const userAgent = txt("userAgent", 500) || null;
-
-    if (!tokenHash) return NextResponse.json({ erro: "tokenHash é obrigatório." }, { status: 422 });
-
-    // Marca sessões anteriores do mesmo usuário como inativas
+    // Marca as outras sessões do mesmo usuário como inativas (a sessão corrente é preservada).
     await db.update(sessaoAtiva)
       .set({ ativo: false })
-      .where(and(eq(sessaoAtiva.usuarioId, sessao.usuarioId), eq(sessaoAtiva.ativo, true)));
+      .where(and(eq(sessaoAtiva.usuarioId, sessao.usuarioId), eq(sessaoAtiva.ativo, true), ne(sessaoAtiva.id, sessao.sid)));
 
     const [nova] = await db.insert(sessaoAtiva).values({
       organizacaoId: sessao.organizacaoId,
       usuarioId: sessao.usuarioId,
-      tokenHash,
+      tokenHash: createHash("sha256").update(randomBytes(32)).digest("hex"),
       ip,
       userAgent,
     }).returning({ id: sessaoAtiva.id });

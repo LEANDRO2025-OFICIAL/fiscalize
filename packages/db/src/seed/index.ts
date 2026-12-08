@@ -5,6 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, pool } from "../client";
 import { registrarEvento } from "../auditoria";
 import { hashSenha } from "../senha";
+import { validarSeed } from "../config-segura";
 import { organizacao, unidade, usuario, contrato, itemContratado, designacao, obrigacao, medicao, recebimento, evidencia } from "../schema";
 
 // Dados de demonstração (fictícios). Coordenadas são pontos aproximados em Antônio João/MS:
@@ -175,6 +176,7 @@ const CATALOGO: Def[] = [
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 async function main() {
+  const senhaDemo = validarSeed();
   // ---------- órgão, empresa, unidade, usuários ----------
   let [orgao] = await db.select().from(organizacao).where(eq(organizacao.tipo, "orgao")).limit(1);
   if (!orgao) [orgao] = await db.insert(organizacao).values({ nome: "Secretaria Municipal de Obras", tipo: "orgao", cnpj: "00.000.000/0001-01" }).returning();
@@ -193,7 +195,6 @@ async function main() {
     { email: "gestor@fornecedor.com.br", nome: "Gestor Fornecedor", papel: "fornecedor" as const, org: empresa!.id },
   ];
   const ids: Record<string, string> = {};
-  const senhaDemo = process.env.SENHA_DEMO ?? "Demo@2026";
   for (const p of pessoas) {
     const [ex] = await db.select().from(usuario).where(eq(usuario.email, p.email)).limit(1);
     if (ex) {

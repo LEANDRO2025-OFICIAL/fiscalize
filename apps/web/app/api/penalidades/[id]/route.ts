@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -16,6 +17,8 @@ const DECISAO = ["administrador", "controlador", "fiscal"];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const { id } = await params;
   const sessao = await getSessao();
   if (!DECISAO.includes(sessao.papel)) {

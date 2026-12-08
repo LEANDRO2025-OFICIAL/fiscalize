@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -10,6 +11,8 @@ const GESTAO = ["administrador", "controlador"];
 const OPERA = ["administrador", "controlador", "fiscal"];
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const { id } = await params;
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {

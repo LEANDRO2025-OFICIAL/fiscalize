@@ -18,3 +18,14 @@ export function segredoDeSessao(env: NodeJS.ProcessEnv = process.env): string {
   if (ambienteLocal(env)) return "segredo-de-desenvolvimento-inseguro-nao-usar-em-producao";
   throw new Error("AUTH_SECRET ausente ou fraco (mínimo 32 caracteres).");
 }
+
+// Seed cria usuários com senha conhecida: nunca em produção (salvo opt-out explícito) e sem senha padrão fora de dev/test.
+export function validarSeed(env: NodeJS.ProcessEnv = process.env): string {
+  if (env.NODE_ENV === "production" && env.SEED_PERMITIR_PRODUCAO !== "1") {
+    throw new Error("Seed recusado em produção (defina SEED_PERMITIR_PRODUCAO=1 apenas se tiver certeza).");
+  }
+  const s = env.SENHA_DEMO;
+  if (s) return s;
+  if (ambienteLocal(env)) return "Demo@2026";
+  throw new Error("SENHA_DEMO é obrigatória fora de desenvolvimento/teste.");
+}

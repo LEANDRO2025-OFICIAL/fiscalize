@@ -1,3 +1,4 @@
+import { exigirMesmaOrigem } from "@/lib/origem";
 import { NextResponse } from "next/server";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -7,6 +8,8 @@ import { getSessao } from "@/lib/sessao";
 import { r2, saldoItens, type MemoriaMedicao } from "@/lib/medicao";
 
 export async function POST(request: Request) {
+  const origemNegada = exigirMesmaOrigem(request);
+  if (origemNegada) return origemNegada;
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
   if (!["administrador", "controlador", "fiscal"].includes(sessao.papel)) return NextResponse.json({ erro: "Sem permissão para registrar medições." }, { status: 403 });
@@ -29,7 +32,7 @@ export async function POST(request: Request) {
   return db.transaction(async (tx) => {
   // Serializa medições do mesmo contrato: evita estourar o saldo com requisições simultâneas.
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${c.id}))`);
-  const saldo = await saldoItens(c.id, org);
+  const saldo = await saldoItens(c.id, org, tx);
   const linhas: MemoriaMedicao["linhas"] = [];
   for (const it of b.itens ?? []) {
     const q = Number(it.quantidade);
@@ -54,7 +57,7 @@ export async function POST(request: Request) {
     valorBruto: bruto.toFixed(2), valorGlosa: totalGlosa.toFixed(2), valorLiquido: memoria.liquido.toFixed(2),
     memoriaCalculo: JSON.stringify(memoria), criadoPorId: sessao.usuarioId,
   }).returning({ id: medicao.id });
-  await registrarEvento({ organizacaoId: org, tipo: "medicao", entidade: "medicao", entidadeId: m!.id, atorId: sessao.usuarioId, payload: { contrato: c.numero, numero: prox, situacao: "rascunho", liquido: memoria.liquido } });
+  await registrarEvento({ organizacaoId: org, tipo: "medicao", entidade: "medicao", entidadeId: m!.id, atorId: sessao.usuarioId, payload: { contrato: c.numero, numero: prox, situacao: "rascunho", liquido: memoria.liquido } }, tx);
   return NextResponse.json({ id: m!.id }, { status: 201 });
   });
   });

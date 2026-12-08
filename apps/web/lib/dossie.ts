@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
+import { verificarCadeiaEventos } from "@contratacao/db/hash-cadeia";
 import PDFDocument from "pdfkit";
 import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, designacao, evidencia, eventoAuditoria, itemContratado, medicao, obrigacao, ocorrencia, organizacao, recebimento, usuario } from "@contratacao/db/schema";
@@ -112,14 +112,7 @@ export async function gerarDossie(contratoId: string, organizacaoId: string, emi
   const eventos = await db.select().from(eventoAuditoria).where(eq(eventoAuditoria.organizacaoId, organizacaoId)).orderBy(asc(eventoAuditoria.sequencia));
 
   // Verificação da cadeia de hash do órgão.
-  let anterior = null as string | null;
-  let cadeiaOk = true;
-  let falhaEm: number | null = null;
-  for (const e of eventos) {
-    const esperado: string = createHash("sha256").update(anterior ?? "").update(e.payload).update(String(Number(e.sequencia))).digest("hex");
-    if (e.hash !== esperado || (e.hashAnterior ?? null) !== anterior) { cadeiaOk = false; falhaEm = Number(e.sequencia); break; }
-    anterior = e.hash;
-  }
+  const { ok: cadeiaOk, falhaEm } = verificarCadeiaEventos(eventos);
   const idsRelacionados = new Set<string>([c.id, ...(desig ? [desig.id] : []), ...medicoes.map((m) => m.id), ...ocorrencias.map((o) => o.id), ...evidencias.map((x) => x.e.id)]);
   const eventosDoContrato = eventos.filter((e) => e.entidadeId && idsRelacionados.has(e.entidadeId));
   const ultimoHash = eventos.length ? eventos[eventos.length - 1]!.hash : "—";
