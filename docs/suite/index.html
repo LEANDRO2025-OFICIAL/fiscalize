@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LS AGI Brasil: vitrine dos MVPs</title>
+<meta name="claude:search" content="Vitrine de cinco softwares para compras públicas municipais: auditoria de editais, planejamento de contratações, conciliação com o PNCP, monitor de determinações de tribunais de contas e tradutor de erros do e-Sfinge. Cada produto explica a dor, quem sofre, o que o software faz, um exemplo e o que está pronto ou ainda é plano. Página no estilo de mapa de metrô, com uma linha que percorre a vida de uma contratação pública.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro, direto, para quem vai vender ou construir junto; sem promessa além do pronto.
+   IDEA: mapa de metrô da vida de uma contratação pública; cada produto é uma linha que para nas estações onde atua.
+   PICTURE: a linha grossa da contratação no topo, com estações e as cinco cores dos produtos.
+   COLOUR and TYPE: branco, preto, linhas vermelha, azul, verde, âmbar e petróleo; Figtree 800 e Figtree.
+   LAYOUT: linha no primeiro quadro; depois uma faixa por produto com a cor da sua linha à esquerda. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#101114,#eef0f4);--mut:light-dark(#4a4f59,#a9afba);--line:light-dark(#e3e6eb,#252a33);--soft:light-dark(#f4f6f9,#161a21);
+--r:#e6261f;--b:#0a5cff;--g:#00a05a;--a:#e8a100;--t:#00838f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);max-width:20ch}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:19px;line-height:1.25}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:19px;color:var(--mut);margin-top:14px;max-width:60ch}
+.scroll{overflow-x:auto}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:10px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+nav i{width:12px;height:12px;border-radius:50%;display:inline-block}
+@media(max-width:900px){nav.scroll{position:static}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* mapa */
+.map{margin-top:clamp(28px,4vw,48px);position:relative}
+.trk{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));position:relative}
+.trk:before{content:"";position:absolute;left:5.5%;right:5.5%;top:21px;height:10px;border-radius:6px;background:var(--ink)}
+.st{position:relative;text-align:center;padding:0 4px}
+.dot{width:52px;height:52px;margin:0 auto;border-radius:50%;background:var(--bg);border:8px solid var(--ink);position:relative;z-index:1}
+.st b{display:block;font-size:14px;margin-top:10px;line-height:1.2}
+.st small{display:block;color:var(--mut);font-size:13px;line-height:1.25;margin-top:2px}
+.lines{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-auto-flow:dense;gap:10px 6px;margin-top:22px}
+.ln{height:34px;border-radius:17px;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;padding:0 14px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln.a{color:#111}
+@media(max-width:760px){
+ .trk,.lines{display:none}
+ .vmap{display:block!important}
+}
+.vmap{display:none;border-left:10px solid var(--ink);margin-left:16px;padding-left:22px}
+.vmap div{position:relative;padding:6px 0 14px}
+.vmap div:before{content:"";position:absolute;left:-39px;top:6px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+.vmap b{display:block}.vmap span{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.vmap em{font-style:normal;font-size:13px;font-weight:800;color:#fff;border-radius:12px;padding:2px 10px}
+/* estado */
+.state{background:var(--ink);color:var(--bg)}
+.state .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:22px}
+.state .n{font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1}
+.state p{color:inherit;opacity:.85;margin-top:6px;font-size:15px}
+@media(max-width:800px){.state .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* produto */
+.prod{border-top:1px solid var(--line)}
+.prod .wrap{border-left:12px solid var(--c);padding-left:clamp(16px,3vw,36px)}
+.tag{display:inline-block;background:var(--c);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.tag.a{color:#111}
+.one{font-size:20px;color:var(--mut);margin:12px 0 26px;max-width:60ch}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+.cols h3{margin-bottom:8px}
+.steps{margin:0;padding-left:22px}.steps li{margin-bottom:6px}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:28px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ba>div{padding:18px 20px}
+.ba>div:first-child{background:var(--soft)}
+.ba>div:last-child{background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.ba h3{font-size:15px;margin-bottom:6px}
+.ba p{margin:0;font-size:15.5px}
+.ex{background:var(--soft);border-radius:14px;padding:18px 20px;margin-bottom:22px}
+.ex h3{font-size:15px;margin-bottom:6px}
+.ex ul{margin:6px 0 0;padding-left:20px}.ex li{margin-bottom:3px}
+.ex small{display:block;color:var(--mut);font-size:13px;margin-top:8px}
+.st2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+.ok li::marker{content:"✓  ";color:var(--g);font-weight:800}
+.no li::marker{content:"○  ";color:var(--mut)}
+.ok,.no{padding-left:22px;margin:6px 0 0}.ok li,.no li{margin-bottom:4px}
+.note{border-left:4px solid var(--c);padding:6px 0 6px 14px;color:var(--mut);font-size:15px;margin-top:22px;max-width:80ch}
+@media(max-width:700px){.cols,.ba,.st2{grid-template-columns:minmax(0,1fr)}}
+/* outros */
+table{border-collapse:collapse;width:100%;margin-top:18px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--b);color:#fff;font-weight:800;text-decoration:none;margin-top:14px}
+.btn:focus-visible,nav a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll" aria-label="Produtos">
+ <a href="#auditoria"><i style="background:var(--r)"></i>Auditoria de editais</a>
+ <a href="#planejar"><i style="background:var(--b)"></i>Planejar</a>
+ <a href="#conciliacao"><i style="background:var(--g)"></i>Conciliação PNCP</a>
+ <a href="#monitor"><i style="background:var(--a)"></i>Monitor de tribunais</a>
+ <a href="#esfinge"><i style="background:var(--t)"></i>Decifra e-Sfinge</a>
+ <a href="#estagio">O que está pronto</a>
+</nav>
+
+<header class="band">
+ <div class="wrap">
+  <h1>Cinco softwares para a compra pública dar certo, do plano ao tribunal</h1>
+  <p class="lede">A LS AGI Brasil constrói ferramentas para quem vive a licitação por dentro: o setor de compras da prefeitura, a empresa que disputa o edital e o contador que presta contas ao Tribunal de Contas. Cada linha abaixo é um produto, e cada estação é uma etapa da contratação onde ele atua.</p>
+  <div class="map" aria-label="Mapa das etapas da contratação e dos produtos">
+   <div class="trk" id="trk"></div>
+   <div class="lines" id="lines"></div>
+   <div class="vmap" id="vmap"></div>
+  </div>
+ </div>
+</header>
+
+<section class="band state" id="estagio">
+ <div class="wrap">
+  <h2>Onde estamos hoje, sem maquiagem</h2>
+  <div class="grid">
+   <div><div class="n">5</div><p>motores funcionando, um por produto, com demonstração interativa sob pedido</p></div>
+   <div><div class="n">205</div><p>testes automáticos passando (conferido em 8 de dezembro de 2026)</p></div>
+   <div><div class="n">0</div><p>clientes pagantes. Nenhum produto tem login ou cobrança ainda</p></div>
+   <div><div class="n">1º</div><p>a vender: Auditoria de editais, que não depende de licitação para ser comprada</p></div>
+  </div>
+  <p style="margin-top:22px">Os exemplos desta página usam dados fictícios. Nenhum produto emite parecer jurídico: todos apontam achados com o fundamento legal e pedem revisão humana.</p>
+  <a class="btn" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20dos%20MVPs%20LS%20AGI">Pedir uma demonstração ao vivo</a>
+ </div>
+</section>
+
+<main id="prods"></main>
+
+<section class="band" style="border-top:1px solid var(--line)">
+ <div class="wrap">
+  <h2>Também na suíte, já construídos</h2>
+  <p class="lede">Estes dois existem em código e entram depois na mesma plataforma. Não fazem parte da demonstração acima.</p>
+  <table class="stack">
+   <thead><tr><th>Produto</th><th>Dor que elimina</th><th>Estado</th></tr></thead>
+   <tbody>
+    <tr><td><b>Fiscalize</b></td><td>Contrato assinado e esquecido: fiscal sem registro de medição, glosa sem prova, aditivo sem controle. O Fiscalize guarda cada medição com evidência e trilha de auditoria.</td><td>Construído, ainda sem cliente</td></tr>
+    <tr><td><b>Conciliação bancária</b></td><td>Extrato do banco que não bate com a contabilidade no fim do mês. Casa lançamento por lançamento e mostra o que sobra.</td><td>Construído, interface nova em revisão</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+ <div class="wrap">
+  <h2>Por que esta ordem</h2>
+  <p class="lede">A ordem é a de venda, não a de importância. Primeiro vem o que pode gerar receita mais rápido e com menos risco.</p>
+  <table class="stack">
+   <thead><tr><th>Ordem</th><th>Produto</th><th>Quem paga</th><th>Por que aqui</th></tr></thead>
+   <tbody>
+    <tr><td>1</td><td>Auditoria de editais</td><td>Empresas licitantes e consultorias, no cartão</td><td>Compra privada, sem licitação: o ciclo de venda é de dias</td></tr>
+    <tr><td>2</td><td>Planejar</td><td>Prefeituras, por dispensa (até R$ 65.492,11 em 2026)</td><td>Maior dor do setor de compras municipal e sem produto municipal conhecido</td></tr>
+    <tr><td>3</td><td>Conciliação PNCP</td><td>Prefeituras e fornecedores de sistema municipal</td><td>Demonstra valor com dado público, antes de qualquer contrato</td></tr>
+    <tr><td>4</td><td>Monitor de tribunais</td><td>Controle interno municipal</td><td>Barato de manter e comprador bem definido</td></tr>
+    <tr><td>5</td><td>Decifra e-Sfinge</td><td>Contadores e consultorias de MS e SC</td><td>Dor muito clara, mercado pequeno: só segue se 2 de 3 pilotos pagarem</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">LS AGI Brasil · Vitrine dos MVPs · 8 de dezembro de 2026. Todos os exemplos usam órgãos, empresas e CNPJs fictícios.</div></footer>
+
+<script>
+{
+const ST=[["PCA","plano anual"],["DFD","pedido da secretaria"],["Preços","pesquisa art. 23"],["ETP e TR","estudo e termo"],["Edital","publicação"],["Sessão","disputa"],["Contrato","assinatura"],["PNCP","portal nacional"],["Tribunal","prestação de contas"]];
+const P=[
+{id:"auditoria",c:"var(--r)",nome:"Auditoria de editais",de:4,ate:6,
+one:"Lê o edital e aponta, em segundos, cada cláusula que contraria a Lei 14.133, com o artigo e o trecho, antes que o prazo de impugnação acabe.",
+dor:"Edital com exigência ilegal passa despercebido: lei revogada, prazo menor que o mínimo, marca sem justificativa, garantia acima do limite. A empresa perde o prazo para impugnar (até 3 dias úteis antes da abertura) ou é inabilitada por uma regra que nem podia existir. A prefeitura tem a licitação suspensa ou apontada pelo Tribunal de Contas.",
+quem:"Empresas que disputam licitações, principalmente as pequenas, que não têm advogado. Consultorias de licitação, que leem dezenas de editais por semana. Do lado público, o pregoeiro e o controle interno, que querem achar o erro antes de publicar.",
+faz:["Você cola o texto do edital.","O motor aplica 41 regras da Lei 14.133/2021 e da LC 123/2006: lei revogada, prazos, cláusulas obrigatórias, restrição à competição, habilitação, garantias e ME/EPP.","Devolve cada achado com gravidade, o trecho do edital, o artigo e o que corrigir."],
+antes:"Ler 40 a 80 páginas à mão, dependendo da atenção de quem lê, e descobrir o problema quando o prazo de impugnação já passou.",
+depois:"Uma lista de achados com artigo e trecho, pronta para a revisão de um especialista e para fundamentar a impugnação.",
+ex:"Pregão fictício de 40 computadores da “Prefeitura de Vila Aurora do Sul”: 22 achados, 13 graves.",
+exl:["Cita a Lei 8.666 e a Lei 10.520, já revogadas","Pede a marca Dell sem justificativa (art. 41, I)","Visita técnica obrigatória sem a alternativa de declaração (art. 63)","Garantia de proposta de 5%, quando o limite é 1% (art. 58)","Patrimônio líquido de 20% e atestado de 80%, acima dos limites de 10% e 50%"],
+ok:["Motor com 41 regras e testes automáticos","Demonstração com edital fictício","Aviso de revisão humana em todo resultado"],
+no:["Ler o PDF direto, sem copiar o texto","Gerar a minuta da impugnação","Login, pagamento no cartão e histórico de editais"],
+nota:"Ferramentas de licitação já anunciam IA para resumir editais. O diferencial aqui é outro: apontar a ilegalidade com o artigo, que é o que vira impugnação."},
+{id:"planejar",c:"var(--b)",nome:"Planejar",de:0,ate:3,
+one:"Leva a prefeitura do plano anual ao Termo de Referência sem perder prazo e sem documento incompleto.",
+dor:"Em município pequeno, duas ou três pessoas planejam todas as compras. O plano anual atrasa, o pedido da secretaria chega incompleto, a pesquisa de preços tem menos de três fontes e o estudo técnico é copiado de outra cidade. O resultado é licitação travada ou deserta, contratação emergencial e apontamento do Tribunal de Contas.",
+quem:"O setor de compras da prefeitura, as secretarias que pedem a compra e o gestor, que responde pessoalmente pelos erros do processo.",
+faz:["Lê o Plano de Contratações Anual e mostra o que está atrasado ou entra em risco nos próximos 60 dias.","Confere o pedido da secretaria (DFD) e lista o que falta.","Analisa as cotações conforme o art. 23: descarta preço fora da curva e mostra a memória de cálculo.","Monta a minuta de ETP e de TR com os campos obrigatórios e marca o que ainda precisa ser preenchido."],
+antes:"Planilha do plano anual que ninguém acompanha, cotação refeita três vezes e ETP montado na véspera da publicação.",
+depois:"Um painel que avisa antes do atraso e minutas que já nascem com a estrutura que a lei exige.",
+ex:"Plano anual fictício com 6 itens, conferido em dezembro.",
+exl:["Transporte escolar rural previsto para setembro e sem processo aberto: aparece como atrasado","Medicamentos com processo iniciado: aparece em andamento","Compra de 60 computadores: o DFD é conferido e as cotações viram preço de referência com memória de cálculo"],
+ok:["Painel de risco do plano anual","Conferência do DFD","Análise de preços pelo art. 23","Minutas de ETP e TR por modelo"],
+no:["Buscar preços sozinho no PNCP e no Painel de Preços","IA para redigir o texto, com revisão humana","Exportar em Word e trabalhar com login por prefeitura"],
+nota:"As minutas saem de modelo, não de IA, de propósito: assim o sistema não inventa artigo. Todo documento é marcado para revisão humana."},
+{id:"conciliacao",c:"var(--g)",nome:"Conciliação ERP × PNCP",de:6,ate:8,
+one:"Confere o que a prefeitura registrou no próprio sistema contra o que publicou no Portal Nacional de Contratações Públicas.",
+dor:"A lei manda publicar o contrato no PNCP em até 20 dias úteis (10 na contratação direta), e a publicação é condição de eficácia do contrato. Auditorias do TCU e estudos sobre a qualidade dos dados do portal apontam registros inconsistentes: valor diferente, CNPJ errado, contrato que nunca foi publicado.",
+quem:"O setor de contratos e o controle interno da prefeitura. Também as empresas que vendem sistema para prefeituras e precisam provar que a integração funciona.",
+faz:["Importa a planilha de contratos do sistema da prefeitura.","Casa cada contrato com o registro no PNCP, mesmo quando o número vem escrito de outro jeito.","Mostra o que só existe no sistema, o que diverge em valor, CNPJ ou objeto, e o que foi publicado fora do prazo.","Exporta a lista de pendências em planilha."],
+antes:"Descobrir a divergência quando o Tribunal de Contas aponta, meses depois.",
+depois:"A lista do que corrigir, contrato por contrato, antes de qualquer auditoria.",
+ex:"Planilha fictícia com contratos de 2025 conferida contra registros do PNCP.",
+exl:["Contrato de limpeza emergencial que está no sistema e nunca foi publicado","Merenda escolar com número digitado diferente, casada por aproximação","Valor do contrato diferente entre o sistema e o portal"],
+ok:["Motor de conciliação com prazos do art. 94","Leitura de planilha exportada do sistema","Exportação das pendências"],
+no:["Buscar os registros direto na API pública do PNCP","Conectores prontos para os sistemas municipais mais usados","Alertas automáticos"],
+nota:"Hoje os registros do PNCP entram por arquivo. A busca automática pela API pública é o próximo passo."},
+{id:"monitor",c:"var(--a)",a:1,nome:"Monitor de tribunais",de:7,ate:8,
+one:"Transforma o acórdão do Tribunal de Contas em lista de tarefas com prazo e responsável.",
+dor:"O acórdão chega em PDF com determinações do tipo “no prazo de sessenta dias, realize…”. Ele fica numa pasta, ninguém controla o prazo e o descumprimento vira multa para o gestor e ressalva nas contas. O monitor da CGU só atende o governo federal.",
+quem:"O controle interno e a procuradoria do município, e o prefeito ou secretário que assina e responde.",
+faz:["Você cola o texto do acórdão do TCE, do TCU ou da CGU.","O motor separa cada determinação, recomendação e ciência, com prazo e responsável.","Monta um painel por situação: vencida, crítica, em atenção ou cumprida.","Gera o plano de ação em planilha."],
+antes:"Acórdão lido uma vez e esquecido até a próxima fiscalização.",
+depois:"Cada determinação com dono e data, e um painel que mostra o que vence primeiro.",
+ex:"Acórdão fictício do TCE-MS com quatro itens.",
+exl:["Dois itens viram determinações para a Secretaria de Administração, com prazo de 60 dias","Um item vira recomendação: adotar plano anual de contratações","Um item vira ciência, sem prazo, e é registrado à parte"],
+ok:["Extração de itens, prazos e responsáveis","Painel por situação","Plano de ação em planilha"],
+no:["Buscar acórdãos novos sozinho nos sites dos tribunais","Aviso por e-mail antes do prazo","Anexar a prova de cumprimento de cada item"],
+nota:"O risco conhecido é o próprio tribunal lançar uma ferramenta parecida. Por isso o produto é barato de manter."},
+{id:"esfinge",c:"var(--t)",nome:"Decifra e-Sfinge",de:7,ate:8,
+one:"Traduz a mensagem de erro do e-Sfinge em causa provável, quem resolve e o passo a passo.",
+dor:"Desde 2025 os municípios de Mato Grosso do Sul enviam seus dados ao TCE-MS pelo e-Sfinge. As mensagens de erro vêm em código (CON708, CON229) e o pacote com inconsistência impeditiva fica sem registro válido. O TCE-MS precisou prorrogar as contas de 2025 até 30 de abril de 2026. Santa Catarina usa o mesmo sistema e convive com dúvidas parecidas.",
+quem:"Contadores municipais, controle interno, RH e as consultorias contábeis que atendem prefeituras em MS e SC.",
+faz:["Você cola a mensagem de erro.","O sistema reconhece o código, explica a causa provável e diz quem resolve: RH, contabilidade, o fornecedor do sistema ou o TCE.","Um guia responde as dúvidas de fluxo: onde enviar, quem ratifica, como reabrir um mês.","Um painel mostra os prazos de cada unidade gestora."],
+antes:"Perguntar no grupo de WhatsApp e esperar alguém que já passou pelo mesmo erro.",
+depois:"A explicação na hora, com o próximo passo e a quem pedir.",
+ex:"Mensagem com o código CON708.",
+exl:["Causa provável: servidor ativo na remessa sem registro de ingresso","Quem resolve: RH, com o fornecedor do sistema","Passos: conferir vínculo, ato e datas de ingresso"],
+ok:["Base com 20 códigos de erro e o guia de fluxo","Painel de prazos por unidade gestora"],
+no:["Conferir cada regra no manual vigente do TCE antes de vender","Ampliar a base além dos 20 códigos mais comuns","Plano pago para consultorias"],
+nota:"A base foi montada a partir de dúvidas recorrentes de usuários do sistema, sem identificar ninguém, e cada regra ainda será conferida no manual do TCE. Este produto está em teste: só continua se 2 de 3 pilotos pagarem."}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+document.getElementById("trk").innerHTML=ST.map(s=>`<div class="st"><div class="dot"></div><b>${s[0]}</b><small>${s[1]}</small></div>`).join("");
+document.getElementById("lines").innerHTML=P.map(p=>`<a class="ln${p.a?" a":""}" href="#${p.id}" style="background:${p.c};grid-column:${p.de+1} / ${p.ate+2}">${esc(p.nome)}</a>`).join("");
+document.getElementById("vmap").innerHTML=ST.map((s,i)=>{const on=P.filter(p=>i>=p.de&&i<=p.ate);return `<div><b>${s[0]}</b><small>${s[1]}</small><span>${on.map(p=>`<em style="background:${p.c}${p.a?";color:#111":""}">${esc(p.nome)}</em>`).join("")}</span></div>`}).join("");
+const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+document.getElementById("prods").innerHTML=P.map((p,i)=>`
+<section class="band prod" id="${p.id}" style="--c:${p.c}"><div class="wrap">
+ <span class="tag${p.a?" a":""}">Produto ${i+1} de 5</span>
+ <h2>${esc(p.nome)}</h2>
+ <p class="one">${esc(p.one)}</p>
+ <div class="cols">
+  <div><h3>A dor</h3><p>${esc(p.dor)}</p></div>
+  <div><h3>Quem sofre</h3><p>${esc(p.quem)}</p><h3 style="margin-top:14px">O que o software faz</h3><ol class="steps">${li(p.faz)}</ol></div>
+ </div>
+ <div class="ba"><div><h3>Antes</h3><p>${esc(p.antes)}</p></div><div><h3>Depois</h3><p>${esc(p.depois)}</p></div></div>
+ <div class="ex"><h3>Exemplo: ${esc(p.ex)}</h3><ul>${li(p.exl)}</ul><small>Dados fictícios, da demonstração.</small></div>
+ <div class="st2"><div><h3>Pronto hoje</h3><ul class="ok">${li(p.ok)}</ul></div><div><h3>Ainda não existe (próximos passos)</h3><ul class="no">${li(p.no)}</ul></div></div>
+ <p class="note">${esc(p.nota)}</p>
+</div></section>`).join("");
+}
+</script>
+</body>
+</html>
