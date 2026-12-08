@@ -57,7 +57,12 @@ export interface EventoVerificavel extends CamposHash { hash: string }
 // Verifica a cadeia inteira (ordenada por sequência). Devolve a sequência onde quebrou, ou null se íntegra.
 export function verificarCadeiaEventos(eventos: EventoVerificavel[]): { ok: boolean; falhaEm: number | null } {
   let anterior: string | null = null;
+  let viuV2 = false;
   for (const e of eventos) {
+    // Monotonicidade: depois do primeiro evento v2, um v1 é rebaixamento forjado e quebra a cadeia.
+    const versao = e.versaoHash ?? 1;
+    if (viuV2 && versao < 2) return { ok: false, falhaEm: Number(e.sequencia) };
+    if (versao >= 2) viuV2 = true;
     let esperado: string;
     try { esperado = calcularHashEvento({ ...e, hashAnterior: anterior }); } catch { return { ok: false, falhaEm: Number(e.sequencia) }; }
     if (e.hash !== esperado || (e.hashAnterior ?? null) !== anterior) return { ok: false, falhaEm: Number(e.sequencia) };

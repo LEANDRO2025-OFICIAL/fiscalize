@@ -52,6 +52,10 @@ describe("hash da cadeia versionado", () => {
     expect(verificarCadeiaEventos([c[0]!, { ...c[1]!, sequencia: 9 }, c[2]!]).ok).toBe(false);
     expect(verificarCadeiaEventos([c[0]!, c[2]!]).ok).toBe(false);
   });
+  it("rebaixamento para v1 depois de um v2 quebra a cadeia, mesmo com hash v1 correto", () => {
+    expect(verificarCadeiaEventos(cadeia([1, 2, 1])).ok).toBe(false);
+    expect(verificarCadeiaEventos(cadeia([1, 1, 2])).ok).toBe(true);
+  });
   it("versão desconhecida falha fechado", () => {
     const c = cadeia([2]);
     expect(verificarCadeiaEventos([{ ...c[0]!, versaoHash: 3 }]).ok).toBe(false);

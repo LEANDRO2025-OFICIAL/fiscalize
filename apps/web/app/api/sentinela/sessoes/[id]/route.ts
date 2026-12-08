@@ -5,7 +5,6 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { sessaoAtiva } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 
-const PODE_VER = ["administrador", "controlador"];
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -15,7 +14,8 @@ export async function DELETE(request: Request, { params }: Params) {
   if (origemNegada) return origemNegada;
   const { id } = await params;
   const sessao = await getSessao();
-  if (!PODE_VER.includes(sessao.papel)) {
+  // Revogar derruba o login de verdade: só administrador (controlador só vê).
+  if (sessao.papel !== "administrador") {
     return NextResponse.json({ erro: "Sem permissão para invalidar sessões." }, { status: 403 });
   }
   return comOrganizacao(sessao.organizacaoId, async (db) => {
