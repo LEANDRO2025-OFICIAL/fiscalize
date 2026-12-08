@@ -7,6 +7,9 @@
 [![Node.js 20+](https://img.shields.io/badge/node-20+-green.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
 
+
+**Live demo (fictitious data, no sign-up) / Demonstração online:** [https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/demo/fiscalize/](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/demo/fiscalize/) · **Product page:** [LS AGI Brasil](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/produtos/fiscalize.html)
+
 > **EN** — Open-source platform for managing and overseeing Brazilian public procurement contracts under **Law 14.133/2021**: contract registration (manual or PNCP import), items, fiscal designation, measurements with per-item balance, glosa, approval with segregation of duties, receipt, evidence (PDF/TXT/Word/PNG/JPG) with SHA-256, occurrences with photo and geolocation, 3D works map, tamper-evident audit trail, and a **PDF dossier for the Court of Accounts (TCE)**. Multi-tenant with Row-Level Security. Maintained by [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL).
 
 > **PT-BR** — Plataforma open-source para gestão e fiscalização de contratos públicos conforme a **Lei 14.133/2021**: cadastro de contratos (manual ou importação do PNCP), itens, designação de fiscal, medições com saldo por item, glosa, aprovação com segregação de funções, recebimento, evidências (PDF/TXT/Word/PNG/JPG) com SHA-256, ocorrências com foto e geolocalização, mapa 3D da obra, trilha de auditoria encadeada e **dossiê em PDF para o Tribunal de Contas (TCE)**. Multi-tenant com Row-Level Security. Mantido por [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL).
@@ -94,6 +97,6 @@ MIT — see [LICENSE](./LICENSE).
 
 ## Maintainer / Mantenedor
 
-Leandro Santos — [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL) — leowizz70@gmail.com
+Leandro Santos — [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL) — lslicitacoes22@gmail.com
 
 Part of the **LS AGI BRASIL** GovTech initiative (open-sourcing Brazilian public-contract tooling).
