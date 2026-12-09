@@ -1,9 +1,13 @@
-# CicloGov
+<p align="center"><img src="docs/imagens/banner.png" alt="CicloGov: ciclo das contratações públicas, com o módulo Fiscalize para contratos e medições" width="100%"></p>
+
+# CicloGov — Open-source suite for the Brazilian public procurement cycle
 
 [![CI](https://github.com/LEANDRO2025-OFICIAL/fiscalize/actions/workflows/ci.yml/badge.svg)](https://github.com/LEANDRO2025-OFICIAL/fiscalize/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Node.js 20+](https://img.shields.io/badge/node-20+-green.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
+
+> **EN** — CicloGov is an open-source suite for Brazilian public bodies to run the whole procurement cycle under **Law 14.133/2021**: planning (annual procurement plan with risk matrix), contracts and measurements (the **Fiscalize** module: fiscal designation, per-item balance, glosa, approval with segregation of duties, receipt, SHA-256 evidence, geolocated occurrences, 3D works map and a PDF dossier for the Court of Accounts), audit-body determinations (TCU/TCE/CGU follow-up with deadlines and evidence) and PNCP integration. Multi-tenant with PostgreSQL Row-Level Security and a hash-chained, tamper-evident audit trail. Maintained by [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL).
 
 O CicloGov é uma suíte de código aberto para órgãos públicos gerenciarem o ciclo das contratações públicas sob a Lei nº 14.133/2021. O Fiscalize é o módulo de contratos e medições da suíte.
 
