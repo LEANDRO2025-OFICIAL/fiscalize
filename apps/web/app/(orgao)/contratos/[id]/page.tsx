@@ -9,6 +9,8 @@ import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/
 import { MapaObra } from "@/components/mapa-obra";
 import { EnviarEvidencia } from "@/components/enviar-evidencia";
 import { EditorItens, DesignarFiscal } from "@/components/gestao-contrato";
+import { CicloContratacao } from "@/components/ciclo-contratacao";
+import { carregarCiclo } from "@/lib/ciclo-carga";
 
 const medSel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
 
@@ -30,6 +32,7 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
     db.select({ n: count() }).from(aditivo).where(and(eq(aditivo.contratoId, id), eq(aditivo.organizacaoId, org))),
     db.select({ n: count() }).from(penalidade).where(and(eq(penalidade.contratoId, id), eq(penalidade.organizacaoId, org))),
   ]);
+  const elos = await carregarCiclo(db, org, sessao.papel, { contratoId: c.id });
   const fiscalAtual = fiscais.find((f) => f.id === c.fiscalId);
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
   const podeEditar = ["administrador", "controlador", "fiscal"].includes(sessao.papel);
@@ -54,6 +57,8 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
           </div>
         }
       />
+
+      <CicloContratacao elos={elos} />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Indicador rotulo="Valor global" valor={formatarMoeda(c.valorGlobal)} tom="primario" />
@@ -107,7 +112,7 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
       </Cartao>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Cartao titulo="Medições" acao={podeEditar && c.situacao === "vigente" ? <Link href={`/medicoes/nova?contrato=${c.id}`} className="text-xs font-semibold text-primario hover:underline">+ Nova medição</Link> : undefined}>
+        <Cartao titulo="Medições" id="medicoes" className="scroll-mt-6" acao={podeEditar && c.situacao === "vigente" ? <Link href={`/medicoes/nova?contrato=${c.id}`} className="text-xs font-semibold text-primario hover:underline">+ Nova medição</Link> : undefined}>
           {medicoes.length === 0 ? <Vazio titulo="Nenhuma medição" texto="As medições mensais do contrato serão listadas aqui." /> : (
             <Tabela colunas={[{ rotulo: "Nº" }, { rotulo: "Competência" }, { rotulo: "Líquido", alinhar: "direita" }, { rotulo: "Situação" }]}>
               {medicoes.map((m) => { const [tom, rot] = medSel[m.situacao]; return (

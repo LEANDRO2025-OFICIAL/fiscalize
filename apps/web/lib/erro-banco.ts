@@ -28,6 +28,7 @@ export const VIOLACAO_UNICIDADE = "23505";
 
 /** Mensagem da recusa de exclusão de licitação ainda referenciada por outro registro. */
 export function mensagemLicitacaoEmUso(erro: ErroBanco): string {
+  if (erro.tabela === "contrato" || erro.restricao?.startsWith("contrato_")) return "Esta licitação já gerou um contrato e não pode ser excluída.";
   return erro.tabela === "processos_preparatorios" || erro.restricao?.startsWith("processos_preparatorios")
     ? "Esta licitação está vinculada a um processo da fase preparatória. Desvincule a licitação no processo antes de excluí-la."
     : "Esta licitação possui registros vinculados e não pode ser excluída.";

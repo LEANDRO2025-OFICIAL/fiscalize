@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import type { RascunhoContrato } from "@/lib/contrato-da-licitacao";
+import { fimDaVigencia, prazoDoTexto } from "@/lib/prazo-vigencia";
 
 interface Achado { pncp: string; numero: string; objeto: string; orgao: string; fornecedorNome: string; fornecedorCnpj: string; valor: number; assinatura: string; fim: string; categoria: string }
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -14,10 +16,11 @@ async function salvar(corpo: Record<string, unknown>) {
   return { ok: r.ok, ...(await r.json().catch(() => ({}))) } as { ok: boolean; id?: string; erro?: string };
 }
 
-export function NovoContrato({ cnpjOrgao, jaImportados }: { cnpjOrgao: string; jaImportados: string[] }) {
+/** Com `rascunho`, o formulário abre preenchido pela licitação homologada e só oferece o cadastro (sem PNCP). */
+export function NovoContrato({ cnpjOrgao, jaImportados, rascunho }: { cnpjOrgao: string; jaImportados: string[]; rascunho?: RascunhoContrato }) {
   const router = useRouter();
   const ano = new Date().getFullYear();
-  const [aba, setAba] = useState<"pncp" | "manual">("pncp");
+  const [aba, setAba] = useState<"pncp" | "manual">(rascunho ? "manual" : "pncp");
   const [msg, setMsg] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
@@ -53,12 +56,19 @@ export function NovoContrato({ cnpjOrgao, jaImportados }: { cnpjOrgao: string; j
   }
 
   // Manual
-  const [f, setF] = useState({ numero: "", objeto: "", categoria: "servico", fornecedorNome: "", fornecedorCnpj: "", valorGlobal: "", dataAssinatura: "", dataFim: "", enderecoObra: "" });
+  const [f, setF] = useState({ numero: "", objeto: rascunho?.objeto ?? "", categoria: "servico", fornecedorNome: rascunho?.fornecedorNome ?? "", fornecedorCnpj: rascunho?.fornecedorCnpj ?? "", valorGlobal: rascunho?.valorGlobal ?? "", dataAssinatura: "", dataFim: "", enderecoObra: "" });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((v) => ({ ...v, [k]: e.target.value }));
+  // Prazo escrito no TR: ao informar a assinatura, o fim da vigência é sugerido enquanto o usuário não o editar.
+  const prazo = prazoDoTexto(rascunho?.prazoVigencia);
+  const [fimEditado, setFimEditado] = useState(false);
+  const definirAssinatura = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const dataAssinatura = e.target.value;
+    setF((v) => ({ ...v, dataAssinatura, dataFim: fimEditado ? v.dataFim : fimDaVigencia(dataAssinatura, prazo) ?? v.dataFim }));
+  };
 
   async function cadastrar(e: React.FormEvent) {
     e.preventDefault(); setMsg(null); setOcupado(true);
-    const r = await salvar({ ...f, valorGlobal: Number(f.valorGlobal.replace(/\./g, "").replace(",", ".")) });
+    const r = await salvar({ ...f, valorGlobal: Number(f.valorGlobal.replace(/\./g, "").replace(",", ".")), ...(rascunho && { licitacaoId: rascunho.licitacaoId }) });
     setOcupado(false);
     if (r.ok && r.id) return router.push(`/contratos/${r.id}`);
     setMsg(r.erro ?? "Falha ao cadastrar.");
@@ -66,11 +76,32 @@ export function NovoContrato({ cnpjOrgao, jaImportados }: { cnpjOrgao: string; j
 
   return (
     <div>
-      <div role="tablist" className="flex gap-1 border-b border-borda px-5 pt-3">
-        {([["pncp", "Importar do PNCP"], ["manual", "Cadastro manual"]] as const).map(([k, t]) => (
-          <button key={k} role="tab" aria-selected={aba === k} onClick={() => { setAba(k); setMsg(null); }} className={`rounded-t-lg px-4 py-2.5 text-sm font-semibold ${aba === k ? "border-b-2 border-primario text-primario" : "text-texto-suave hover:text-texto"}`}>{t}</button>
-        ))}
-      </div>
+      {rascunho ? (
+        <div className="space-y-3 border-b border-borda px-5 py-4 text-sm">
+          <p>Dados propostos a partir da licitação <strong>{rascunho.licitacaoNumero}</strong>. Nada foi gravado ainda: confira com o termo de contrato, complete número, natureza e datas e cadastre.</p>
+          {rascunho.avisos.length > 0 && (
+            <ul className="list-disc space-y-1 rounded-lg bg-alerta-suave px-3 py-2 pl-7 text-alerta">{rascunho.avisos.map((a) => <li key={a}>{a}</li>)}</ul>
+          )}
+          {(rascunho.prazoVigencia || rascunho.prorrogacao) && (
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div><dt className="text-xs text-texto-suave">Prazo do contrato no TR</dt><dd className="font-medium">{rascunho.prazoVigencia ?? "Não informado"}</dd></div>
+              <div><dt className="text-xs text-texto-suave">Prorrogação no TR (Lei 14.133/2021, arts. 106 e 107)</dt><dd className="font-medium">{rascunho.prorrogacao ?? "Não informada"}</dd></div>
+            </dl>
+          )}
+          {rascunho.obrigacoes.length > 0 && (
+            <div>
+              <p className="text-xs text-texto-suave">Obrigações iniciais criadas junto com o contrato (TR, art. 6º, XXIII, alíneas f e g); podem ser ajustadas depois em Obrigações.</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5">{rascunho.obrigacoes.map((o) => <li key={o.alinea}>{o.descricao}</li>)}</ul>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div role="tablist" className="flex gap-1 border-b border-borda px-5 pt-3">
+          {([["pncp", "Importar do PNCP"], ["manual", "Cadastro manual"]] as const).map(([k, t]) => (
+            <button key={k} role="tab" aria-selected={aba === k} onClick={() => { setAba(k); setMsg(null); }} className={`rounded-t-lg px-4 py-2.5 text-sm font-semibold ${aba === k ? "border-b-2 border-primario text-primario" : "text-texto-suave hover:text-texto"}`}>{t}</button>
+          ))}
+        </div>
+      )}
 
       {msg && <p role="status" className="mx-5 mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro">{msg}</p>}
 
@@ -114,11 +145,11 @@ export function NovoContrato({ cnpjOrgao, jaImportados }: { cnpjOrgao: string; j
           <div><label htmlFor="m-cnpj" className="block text-sm font-medium">CNPJ do fornecedor</label><input id="m-cnpj" required value={f.fornecedorCnpj} onChange={set("fornecedorCnpj")} placeholder="00.000.000/0000-00" className={campo} /></div>
           <div><label htmlFor="m-val" className="block text-sm font-medium">Valor global (R$)</label><input id="m-val" required inputMode="decimal" value={f.valorGlobal} onChange={set("valorGlobal")} placeholder="500000,00" className={campo} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><label htmlFor="m-ini" className="block text-sm font-medium">Assinatura</label><input id="m-ini" type="date" required value={f.dataAssinatura} onChange={set("dataAssinatura")} className={campo} /></div>
-            <div><label htmlFor="m-fim" className="block text-sm font-medium">Fim da vigência</label><input id="m-fim" type="date" required value={f.dataFim} onChange={set("dataFim")} className={campo} /></div>
+            <div><label htmlFor="m-ini" className="block text-sm font-medium">Assinatura</label><input id="m-ini" type="date" required value={f.dataAssinatura} onChange={definirAssinatura} className={campo} /></div>
+            <div><label htmlFor="m-fim" className="block text-sm font-medium">Fim da vigência</label><input id="m-fim" type="date" required value={f.dataFim} onChange={(e) => { setFimEditado(true); set("dataFim")(e); }} className={campo} /></div>
           </div>
           {f.categoria === "engenharia" && <div className="sm:col-span-2"><label htmlFor="m-end" className="block text-sm font-medium">Endereço da obra <span className="font-normal text-texto-suave">(o ponto exato é marcado no mapa 3D depois)</span></label><input id="m-end" value={f.enderecoObra} onChange={set("enderecoObra")} className={campo} /></div>}
-          <div className="sm:col-span-2"><button disabled={ocupado} className="rounded-lg bg-primario px-5 py-2.5 text-sm font-semibold text-white hover:bg-primario-escuro disabled:opacity-60">{ocupado ? "Salvando…" : "Cadastrar contrato"}</button></div>
+          <div className="sm:col-span-2"><button disabled={ocupado} className="rounded-lg bg-primario px-5 py-2.5 text-sm font-semibold text-white hover:bg-primario-escuro disabled:opacity-60">{ocupado ? "Salvando…" : "Cadastrar contrato"}</button>{rascunho && prazo && !fimEditado && f.dataFim && <span className="ml-3 text-xs text-texto-suave">Fim da vigência sugerido pelo prazo do TR ({rascunho.prazoVigencia}); confira com o termo de contrato.</span>}</div>
         </form>
       )}
     </div>
