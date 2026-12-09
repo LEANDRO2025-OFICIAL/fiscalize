@@ -22,3 +22,20 @@ describe("trilha de auditoria imutável", () => {
     }
   });
 });
+
+describe("fase preparatória (0019)", () => {
+  const m = sqls.find(([f]) => f.startsWith("0019_"))![1];
+  it("uma licitação instrui no máximo um processo: índice único parcial", () => {
+    expect(m).toMatch(/CREATE UNIQUE INDEX IF NOT EXISTS processos_preparatorios_licitacao_uq\s+ON processos_preparatorios\(orgao_id, licitacao_id\) WHERE licitacao_id IS NOT NULL/);
+  });
+  it("a chave da licitação não apaga nem solta o processo em silêncio: a exclusão é recusada", () => {
+    expect(m).toMatch(/FOREIGN KEY \(orgao_id, licitacao_id\) REFERENCES licitacao\(organizacao_id, id\),/);
+    expect(m).not.toMatch(/ON DELETE/i);
+  });
+  it("revisão do processo, revisão do documento e item da cotação entram de forma idempotente", () => {
+    expect(m).toMatch(/ALTER TABLE processos_preparatorios ADD COLUMN IF NOT EXISTS revisao integer NOT NULL DEFAULT 0/);
+    expect(m).toMatch(/ALTER TABLE documentos_preparatorios ADD COLUMN IF NOT EXISTS revisao_processo integer NOT NULL DEFAULT 0/);
+    expect(m).toMatch(/ALTER TABLE cotacoes_preco ADD COLUMN IF NOT EXISTS item_indice integer NOT NULL DEFAULT 0/);
+    expect(m).not.toMatch(/DROP TABLE|TRUNCATE|DELETE\s+FROM/i);
+  });
+});

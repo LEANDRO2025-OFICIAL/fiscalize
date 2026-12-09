@@ -73,6 +73,8 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
           <label htmlFor="senha" className="mt-4 block text-sm font-medium">Senha</label>
           <input id="senha" name="senha" type="password" required autoComplete="current-password" className={campo} />
           <button type="submit" className="mt-5 w-full rounded-lg bg-primario px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primario-escuro">Entrar</button>
+          <a href="/demonstracao" className="mt-3 block w-full rounded-lg border border-borda-forte bg-white px-4 py-2.5 text-center text-sm font-semibold text-primario shadow-sm transition-colors hover:bg-primario-suave">Ver demonstração</a>
+          <p className="mt-2 text-center text-xs text-texto-suave">Sem login, com dados fictícios.</p>
           {process.env.NODE_ENV !== "production" && <p className="mt-6 text-center text-xs text-texto-suave">Demonstração: fiscal@exemplo.gov.br, senha Demo@2026</p>}
         </form>
       </section>
