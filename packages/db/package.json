@@ -16,7 +16,7 @@
     "migrate": "tsx src/migrate.ts",
     "seed": "tsx src/seed/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "pnpm -w exec vitest run packages/db",
     "db:app-role": "tsx src/app-role.ts"
   },
   "dependencies": {

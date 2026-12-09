@@ -71,7 +71,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         entidadeId: id,
         atorId: sessao.usuarioId,
         payload: { acao: "parecer", observacao },
-      });
+      }, db);
       return NextResponse.json({ ok: true, statusRevisao: "revisado" });
     }
 
@@ -92,7 +92,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         entidadeId: id,
         atorId: sessao.usuarioId,
         payload: { acao: "observacao" },
-      });
+      }, db);
       return NextResponse.json({ ok: true, observacao });
     }
 

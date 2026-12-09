@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       criadoPorId: sessao.usuarioId,
     } as any).returning({ id: licitacao.id });
 
-    await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "licitacao", entidadeId: novo!.id, atorId: sessao.usuarioId, payload: { numero, objeto, modalidade, situacao, criterio } });
+    await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "licitacao", entidadeId: novo!.id, atorId: sessao.usuarioId, payload: { numero, objeto, modalidade, situacao, criterio } }, db);
 
     return NextResponse.json({ id: novo!.id }, { status: 201 });
   });

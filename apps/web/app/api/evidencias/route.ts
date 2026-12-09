@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     entidadeId: criada!.id,
     atorId: sessao.usuarioId,
     payload: { contratoId, nome: arquivo.name, sha256, bytes: bytes.byteLength },
-  });
+  }, db);
 
   return NextResponse.json({ id: criada!.id, sha256 }, { status: 201 });
   });

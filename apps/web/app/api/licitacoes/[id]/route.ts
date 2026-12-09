@@ -30,7 +30,7 @@ export async function PATCH(request: Request, { params }: Params) {
       .returning({ id: licitacao.id, situacao: licitacao.situacao });
     if (!atualizado) return NextResponse.json({ erro: "Licitação não encontrada." }, { status: 404 });
 
-    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "alteracao", entidade: "licitacao", entidadeId: id, atorId: sessao.usuarioId, payload: { situacao } });
+    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "alteracao", entidade: "licitacao", entidadeId: id, atorId: sessao.usuarioId, payload: { situacao } }, db);
 
     return NextResponse.json({ ok: true, situacao: atualizado.situacao });
   });
@@ -49,7 +49,7 @@ export async function DELETE(request: Request, { params }: Params) {
       .returning({ id: licitacao.id });
     if (!removido) return NextResponse.json({ erro: "Licitação não encontrada." }, { status: 404 });
 
-    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "exclusao", entidade: "licitacao", entidadeId: id, atorId: sessao.usuarioId, payload: {} });
+    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "exclusao", entidade: "licitacao", entidadeId: id, atorId: sessao.usuarioId, payload: {} }, db);
 
     return NextResponse.json({ ok: true });
   });

@@ -39,7 +39,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     await tx.insert(itemContratado).values(itens.map(({ q, v, ...i }) => ({ ...i, quantidadeTotal: String(q), valorUnitario: v.toFixed(2) })));
   });
   const total = itens.reduce((s, i) => s + i.q * i.v, 0);
-  await registrarEvento({ organizacaoId: org, tipo: "alteracao", entidade: "contrato", entidadeId: id, atorId: sessao.usuarioId, payload: { campo: "itens", quantidade: itens.length, total } });
+  await registrarEvento({ organizacaoId: org, tipo: "alteracao", entidade: "contrato", entidadeId: id, atorId: sessao.usuarioId, payload: { campo: "itens", quantidade: itens.length, total } }, db);
   return NextResponse.json({ ok: true, total });
   });
 }

@@ -31,7 +31,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     await tx.update(contrato).set({ fiscalId: f.id }).where(eq(contrato.id, id));
     return d!;
   });
-  await registrarEvento({ organizacaoId: org, tipo: "designacao", entidade: "designacao", entidadeId: nova.id, atorId: sessao.usuarioId, payload: { contratoId: id, fiscalId: f.id, portaria, dataInicio } });
+  await registrarEvento({ organizacaoId: org, tipo: "designacao", entidade: "designacao", entidadeId: nova.id, atorId: sessao.usuarioId, payload: { contratoId: id, fiscalId: f.id, portaria, dataInicio } }, db);
   return NextResponse.json({ ok: true });
   });
 }

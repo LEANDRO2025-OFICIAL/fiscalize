@@ -54,7 +54,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
           entidadeId: id,
           atorId: sessao.usuarioId,
           payload: { situacao: destino, acao: body.acao },
-        });
+        }, db);
         return NextResponse.json({ ok: true, situacao: destino });
       }
       case "contraditorio": {
@@ -73,7 +73,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
           entidadeId: id,
           atorId: sessao.usuarioId,
           payload: { contraditorio, prazoResposta },
-        });
+        }, db);
         return NextResponse.json({ ok: true });
       }
       default:
