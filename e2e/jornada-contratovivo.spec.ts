@@ -1,11 +1,16 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 const BASE = "http://localhost:3000";
 const EMAIL = "admin@exemplo.gov.br";
 const SENHA = "Demo@2026";
 const EMPRESA_EMAIL = "gestor@fornecedor.com.br";
 const EMPRESA_SENHA = "Demo@2026";
-const CONTRATO_ID = "66a8479a-2ed1-453e-860e-61df10129876"; // CT-2025-001
+async function caminhoDoContratoDoSeed(page: Page) {
+  await page.goto(`${BASE}/contratos`);
+  const contrato = page.getByRole("link", { name: "CT-2025-001", exact: true });
+  await expect(contrato).toHaveAttribute("href", /^\/contratos\/[0-9a-f-]+$/i);
+  return (await contrato.getAttribute("href"))!;
+}
 
 async function login(page: any, email: string = EMAIL, senha: string = SENHA) {
   await page.goto(`${BASE}/login`);
@@ -60,8 +65,9 @@ test.describe("Jornada ContratoVivo - Navegação e telas", () => {
 
   test("detalhe do contrato CT-2025-001 carrega com cartão ContratoVivo", async ({ page }) => {
     await login(page);
-    await page.goto(`${BASE}/contratos/${CONTRATO_ID}`);
-    await page.waitForURL(`${BASE}/contratos/${CONTRATO_ID}`);
+    const caminho = await caminhoDoContratoDoSeed(page);
+    await page.goto(`${BASE}${caminho}`);
+    await page.waitForURL(`${BASE}${caminho}`);
 
     await expect(page.getByText("Aditivos e penalidades")).toBeVisible();
     await expect(page.getByText("ContratoVivo")).toBeVisible();
@@ -75,8 +81,9 @@ test.describe("Jornada ContratoVivo - Navegação e telas", () => {
 
   test("página de aditivos carrega com formulário de criação", async ({ page }) => {
     await login(page);
-    await page.goto(`${BASE}/contratos/${CONTRATO_ID}/aditivos`);
-    await page.waitForURL(`${BASE}/contratos/${CONTRATO_ID}/aditivos`);
+    const caminho = await caminhoDoContratoDoSeed(page);
+    await page.goto(`${BASE}${caminho}/aditivos`);
+    await page.waitForURL(`${BASE}${caminho}/aditivos`);
     await page.waitForSelector("#ad-num", { state: "visible", timeout: 10000 });
     await expect(page.locator("h1")).toContainText("Aditivos do Contrato");
     await expect(page.locator("#ad-num")).toBeVisible();
@@ -87,8 +94,9 @@ test.describe("Jornada ContratoVivo - Navegação e telas", () => {
 
   test("página de penalidades carrega com formulário de criação", async ({ page }) => {
     await login(page);
-    await page.goto(`${BASE}/contratos/${CONTRATO_ID}/penalidades`);
-    await page.waitForURL(`${BASE}/contratos/${CONTRATO_ID}/penalidades`);
+    const caminho = await caminhoDoContratoDoSeed(page);
+    await page.goto(`${BASE}${caminho}/penalidades`);
+    await page.waitForURL(`${BASE}${caminho}/penalidades`);
     await page.waitForSelector("#pe-tipo", { state: "visible", timeout: 10000 });
     await expect(page.locator("h1")).toContainText("Penalidades do Contrato");
     await expect(page.locator("#pe-tipo")).toBeVisible();
@@ -101,8 +109,9 @@ test.describe("Jornada ContratoVivo - Navegação e telas", () => {
 
   test("página de execução carrega com funil completo", async ({ page }) => {
     await login(page);
-    await page.goto(`${BASE}/contratos/${CONTRATO_ID}/execucao`);
-    await page.waitForURL(`${BASE}/contratos/${CONTRATO_ID}/execucao`);
+    const caminho = await caminhoDoContratoDoSeed(page);
+    await page.goto(`${BASE}${caminho}/execucao`);
+    await page.waitForURL(`${BASE}${caminho}/execucao`);
     await expect(page.locator("h1")).toContainText("Execução");
     await expect(page.locator("text=Empenho confirmado").first()).toBeVisible();
     await expect(page.locator("text=Liquidação confirmada").first()).toBeVisible();
@@ -119,12 +128,13 @@ test.describe("Jornada ContratoVivo - API de execução", () => {
     const sessaoCookie = cookies.find((c) => c.name === "sessao");
     expect(sessaoCookie).toBeTruthy();
 
-    const res = await page.request.get(`${BASE}/api/contratos/${CONTRATO_ID}/execucao`, {
+    const caminho = await caminhoDoContratoDoSeed(page);
+    const res = await page.request.get(`${BASE}/api${caminho}/execucao`, {
       headers: sessaoCookie ? { Cookie: `sessao=${sessaoCookie.value}` } : {},
     });
     expect(res.ok()).toBeTruthy();
     const json = await res.json();
-    expect(json.contrato.id).toBe(CONTRATO_ID);
+    expect(json.contrato.id).toBe(caminho.split("/").at(-1));
     expect(Array.isArray(json.lancamentos)).toBeTruthy();
   });
 });
