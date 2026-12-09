@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       categoria: "servico",
     }).returning({ id: contrato.id });
 
-    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "criacao", entidade: "contrato", entidadeId: novo!.id, atorId: sessao.usuarioId, payload: { pncpNumeroControle, origem: "pncp_leitura" } });
+    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "criacao", entidade: "contrato", entidadeId: novo!.id, atorId: sessao.usuarioId, payload: { pncpNumeroControle, origem: "pncp_leitura" } }, db);
 
     return NextResponse.json({ id: novo!.id, origem: "pncp", status: "importado_com_dados_minimos" }, { status: 201 });
   });

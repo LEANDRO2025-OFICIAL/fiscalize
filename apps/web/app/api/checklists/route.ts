@@ -32,12 +32,12 @@ export async function POST(request: Request) {
     organizacaoId: org, contratoId: c.id, modelo: modelo.nome, itens: JSON.stringify(itens),
     conformes: itens.filter((i) => i.resultado === "conforme").length, naoConformes: nc.length, criadoPorId: sessao.usuarioId,
   }).returning({ id: checklistExecucao.id });
-  await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "checklist", entidadeId: x!.id, atorId: sessao.usuarioId, payload: { contrato: c.numero, naoConformes: nc.length } });
+  await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "checklist", entidadeId: x!.id, atorId: sessao.usuarioId, payload: { contrato: c.numero, naoConformes: nc.length } }, db);
 
   if (b?.gerarOcorrencias && nc.length) {
     for (const i of nc) {
       const [o] = await db.insert(ocorrencia).values({ organizacaoId: org, contratoId: c.id, tipo: "nao_conformidade", gravidade: "media", descricao: `Checklist: ${i.texto} — ${i.obs}`, criadoPorId: sessao.usuarioId }).returning({ id: ocorrencia.id });
-      await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "ocorrencia", entidadeId: o!.id, atorId: sessao.usuarioId, payload: { origem: "checklist", checklist: x!.id } });
+      await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "ocorrencia", entidadeId: o!.id, atorId: sessao.usuarioId, payload: { origem: "checklist", checklist: x!.id } }, db);
     }
   }
   return NextResponse.json({ id: x!.id, naoConformes: nc.length }, { status: 201 });

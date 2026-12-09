@@ -53,7 +53,7 @@ export async function PATCH(request: Request, { params }: Params) {
       .returning({ id: recebimento.id });
     if (!atualizado) return NextResponse.json({ erro: "Recebimento não encontrado." }, { status: 404 });
 
-    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "alteracao", entidade: "recebimento", entidadeId: id, atorId: sessao.usuarioId, payload: updates });
+    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "alteracao", entidade: "recebimento", entidadeId: id, atorId: sessao.usuarioId, payload: updates }, db);
 
     return NextResponse.json({ ok: true });
   });
@@ -72,7 +72,7 @@ export async function DELETE(request: Request, { params }: Params) {
       .returning({ id: recebimento.id });
     if (!removido) return NextResponse.json({ erro: "Recebimento não encontrado." }, { status: 404 });
 
-    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "exclusao", entidade: "recebimento", entidadeId: id, atorId: sessao.usuarioId, payload: {} });
+    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "exclusao", entidade: "recebimento", entidadeId: id, atorId: sessao.usuarioId, payload: {} }, db);
 
     return NextResponse.json({ ok: true });
   });

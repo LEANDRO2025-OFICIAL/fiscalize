@@ -89,7 +89,7 @@ export async function POST(request: Request, { params }: Params) {
       entidadeId: novo!.id,
       atorId: sessao.usuarioId,
       payload: { contratoId, numero, tipo, valor, dataAssinatura },
-    });
+    }, db);
 
     return NextResponse.json({ id: novo!.id }, { status: 201 });
   });
