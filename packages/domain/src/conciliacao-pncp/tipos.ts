@@ -30,7 +30,7 @@ export interface RegistroPncp {
   objetoContrato: string;
   valorGlobal: number;
   dataAssinatura: string;
-  dataPublicacaoPncp: string;
+  dataPublicacaoPncp: string | null;
 }
 
 export type Severidade = "baixa" | "media" | "alta";

@@ -146,7 +146,8 @@ export function conciliar(erp: RegistroErp[], pncp: RegistroPncp[], opcoes: Opco
 
   const casados: Casado[] = pares.map(({ e, p, tipo }) => {
     const prazoLimite = prazoLimitePncp(e.dataAssinatura, e.modalidade, fer);
-    const diasUteisAtraso = p.dataPublicacaoPncp > prazoLimite ? diasUteisEntre(prazoLimite, p.dataPublicacaoPncp, fer) : 0;
+    const publicacao = p.dataPublicacaoPncp;
+    const diasUteisAtraso = publicacao && publicacao > prazoLimite ? diasUteisEntre(prazoLimite, publicacao, fer) : 0;
     return { erp: e, pncp: p, tipoCasamento: tipo, divergencias: compararCampos(e, p, tol, limiar, tipo), prazoLimite, diasUteisAtraso };
   });
 
