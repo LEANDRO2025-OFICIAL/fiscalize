@@ -119,6 +119,24 @@ describe("painelPrazos", () => {
   it("limita dia ao fim do mês", () => {
     expect(calcularPrazo("2027-01", 31)).toBe("2027-02-28");
   });
+  it("preserva fevereiro de ano bissexto", () => {
+    expect(calcularPrazo("2028-01", 31)).toBe("2028-02-29");
+  });
+  it("recusa competência malformada e mês fora do calendário", () => {
+    for (const invalida of ["", "2026-1", "2026-00", "2026-13", "2026-11-20", "2026-11\n", "9999-12"]) {
+      expect(() => calcularPrazo(invalida, 5)).toThrow(RangeError);
+    }
+  });
+  it("recusa dias inválidos em vez de ajustar silenciosamente a regra", () => {
+    for (const invalido of [-1, 0, 2.5, 32, NaN, Infinity]) {
+      expect(() => calcularPrazo("2026-11", invalido)).toThrow(RangeError);
+    }
+  });
+  it("painel recusa data impossível em vez de produzir uma situação falsa", () => {
+    for (const invalida of ["2026-02-29", "2026-04-31", "2026-12-00", "2026-12-32", "2026-12-01T12:00:00Z"]) {
+      expect(() => painelPrazos([ug({ remetido: false, ratificado: false })], invalida, regra)).toThrow(RangeError);
+    }
+  });
   it("a_vencer com 3 dias", () => {
     expect(painelPrazos([ug({ remetido: false, ratificado: false })], "2026-12-02", regra)[0]?.situacao).toBe("a_vencer");
   });
