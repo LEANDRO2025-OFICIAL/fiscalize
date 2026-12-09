@@ -63,6 +63,7 @@ export const itensPlano = pgTable("itens_plano", {
   unidadeResponsavel: text("unidade_responsavel"),
   prazo: date("prazo"),
   dotacao: text("dotacao"),
+  categoria: text("categoria"),
   classeRisco: text("classe_risco", { enum: classeRisco }),
   fatoresRisco: jsonb("fatores_risco").$type<FatoresRisco>(),
   dataCalculo: instante("data_calculo"),

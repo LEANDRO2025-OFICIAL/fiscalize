@@ -64,7 +64,12 @@ export default async function PaginaExercicio({ params }: { params: Promise<{ id
         acao={<Link href={`/planejamento/${id}/relatorios`} className={linkControle}>Relatórios de risco</Link>} />
       <div className="space-y-5">
         <Cartao titulo="Plano de contratações anual (PCA)">
-          {podeEditar && <FormularioControle rota="/planejamento" acao="criar_plano" campos={{ exercicioId: id }} botao="Criar versão do PCA" />}
+          {podeEditar && (
+            <div className="flex flex-wrap">
+              <FormularioControle rota="/planejamento" acao="criar_plano" campos={{ exercicioId: id }} botao="Criar versão do PCA" />
+              <FormularioControle rota="/planejamento" acao="importar_pca_pncp" campos={{ exercicioId: id }} botao="Importar PCA do PNCP" />
+            </div>
+          )}
           {!planos.length && <Vazio titulo="Nenhum PCA" texto="As versões do plano deste exercício aparecerão aqui." />}
         </Cartao>
         {planos.map((plano) => {
@@ -76,6 +81,11 @@ export default async function PaginaExercicio({ params }: { params: Promise<{ id
           return (
             <Cartao key={plano.id} titulo={`PCA · Versão ${plano.versao}`} acao={<Selo>{estadoPlano[plano.status]}</Selo>}>
               <p className="px-5 py-3 text-sm text-texto-suave">{origemPlano[plano.origem]} · {formatarData(plano.dataImportacao)}</p>
+              {plano.origem === "importacao_pca" && editavel && (
+                <p className="px-5 pb-3 text-sm text-texto-suave">
+                  A importação usa o valor e a data desejada para calcular o risco inicial, com dependência e histórico em 3. Revise os fatores antes de aprovar.
+                </p>
+              )}
               {matriz.length > 0 && <MatrizRisco itens={matriz} />}
               {itensDoPlano.length ? (
                 <ul className="divide-y divide-borda border-t border-borda">
@@ -88,6 +98,7 @@ export default async function PaginaExercicio({ params }: { params: Promise<{ id
                           <div><dt>Valor estimado</dt><dd>{item.valorEstimado === null ? "—" : formatarMoeda(item.valorEstimado)}</dd></div>
                           <div><dt>Prazo</dt><dd>{formatarData(item.prazo)}</dd></div>
                           <div><dt>Unidade responsável</dt><dd>{item.unidadeResponsavel ?? "—"}</dd></div>
+                          {item.categoria && <div><dt>Categoria</dt><dd>{item.categoria}</dd></div>}
                           <div><dt>Dotação</dt><dd>{item.dotacao ?? "—"}</dd></div>
                         </dl>
                         {editavel && (

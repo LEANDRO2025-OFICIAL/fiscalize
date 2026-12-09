@@ -1,0 +1,36 @@
+[
+  {
+    "cnpj": "00000000000000",
+    "anoPca": 2026,
+    "sequencialPca": 7,
+    "numeroItem": 1,
+    "codigoUnidade": "001",
+    "nomeUnidade": "Unidade de Compras",
+    "descricao": "Equipamentos para atendimento ao público",
+    "quantidade": 2.125,
+    "valorUnitario": 58823.53,
+    "valorTotal": 125000.005,
+    "valorOrcamentoExercicio": 100000,
+    "dataDesejada": "2026-12-20",
+    "unidadeRequisitante": "Central de Atendimento",
+    "categoriaItemPcaid": 1,
+    "categoriaItemPcaNome": "Material",
+    "nomeClassificacao": "Material",
+    "classificacaoSuperiorNome": "Equipamentos"
+  },
+  {
+    "cnpj": "00000000000000",
+    "anoPca": 2026,
+    "sequencialPca": 7,
+    "numeroItem": 2,
+    "codigoUnidade": "001",
+    "nomeUnidade": "Unidade de Compras",
+    "descricao": "Serviço de manutenção preventiva",
+    "quantidade": 0,
+    "valorTotal": 0,
+    "dataDesejada": null,
+    "unidadeRequisitante": null,
+    "categoriaItemPcaNome": null,
+    "nomeClassificacao": "Serviço"
+  }
+]

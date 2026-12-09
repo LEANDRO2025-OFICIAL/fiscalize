@@ -47,9 +47,10 @@ export function dataCivil(form: FormData, nome: string, obrigatorio = false) {
 
 type Auditar = (tipo: NovoEvento["tipo"], entidade: string, id: string, payload: NovoEvento["payload"]) => Promise<unknown>;
 
-export async function gravarControle(
+export async function gravarControle<T = undefined>(
   request: Request,
-  gravar: (form: FormData, tx: Tx, orgaoId: string, atorId: string, auditar: Auditar) => Promise<{ id: string }>,
+  gravar: (form: FormData, tx: Tx, orgaoId: string, atorId: string, auditar: Auditar, dados: T | undefined) => Promise<{ id: string }>,
+  preparar?: (form: FormData, orgaoId: string) => Promise<T>,
 ) {
   const origemNegada = exigirMesmaOrigem(request);
   if (origemNegada) return origemNegada;
@@ -62,9 +63,10 @@ export async function gravarControle(
   if (!form) return NextResponse.json({ erro: "Formulário inválido." }, { status: 400 });
   const { organizacaoId: orgaoId, usuarioId: atorId } = sessao;
   try {
+    const dados = await preparar?.(form, orgaoId);
     const resultado = await comOrganizacao(orgaoId, (tx) =>
       gravar(form, tx, orgaoId, atorId, (tipo, entidade, entidadeId, payload) =>
-        registrarEvento({ organizacaoId: orgaoId, tipo, entidade, entidadeId, atorId, payload }, tx),
+        registrarEvento({ organizacaoId: orgaoId, tipo, entidade, entidadeId, atorId, payload }, tx), dados,
       ),
     );
     return NextResponse.json(resultado);
