@@ -12,6 +12,7 @@ const itens = [
   { href: "/ocorrencias", rotulo: "Ocorrências", icone: "M12 3l10 18H2zM12 10v4M12 17.5v.5" },
   { href: "/evidencias/nova", rotulo: "Evidências", icone: "M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 100-8 4 4 0 000 8z" },
   { href: "/planejamento", rotulo: "Planejamento", icone: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3M8 16h6" },
+  { href: "/fase-preparatoria", rotulo: "Fase preparatória", icone: "M6 3h9l4 4v14H6zM15 3v4h4M9 12l1.5 1.5L13 11M9 17l1.5 1.5L13 16M15 12.5h1M15 17.5h1" },
   { href: "/determinacoes", rotulo: "Determinações", icone: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h4" },
   { href: "/auditoria", rotulo: "Trilha de auditoria", icone: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" },
   { href: "/sinais-risco", rotulo: "Sinais de risco", icone: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" },
@@ -26,7 +27,7 @@ const itens = [
 
 const GRUPOS: { titulo: string | null; hrefs: string[] }[] = [
   { titulo: null, hrefs: ["/inicio"] },
-  { titulo: "Planejamento", hrefs: ["/planejamento", "/licitacoes", "/sinais-risco"] },
+  { titulo: "Planejamento", hrefs: ["/planejamento", "/fase-preparatoria", "/licitacoes", "/sinais-risco"] },
   {
     titulo: "Contratos (Fiscalize)",
     hrefs: ["/contratos", "/medicoes", "/obrigacoes", "/recebimentos", "/vencimentos", "/mapa-obras", "/ocorrencias", "/evidencias/nova", "/vinculos-fornecedores"],

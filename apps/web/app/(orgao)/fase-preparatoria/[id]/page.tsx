@@ -1,0 +1,288 @@
+import Link from "next/link";
+import { and, asc, eq } from "drizzle-orm";
+import { notFound } from "next/navigation";
+import { comOrganizacao } from "@contratacao/db/client";
+import {
+  cotacoesPreco, documentosPreparatorios, exercicios, itensPlano, licitacao, planosContratacao, processosPreparatorios,
+} from "@contratacao/db/schema";
+import { planejamento } from "@contratacao/domain";
+import { CampoControle, campoControle, linkControle } from "@/components/campos-controle";
+import { FormularioControle } from "@/components/formulario-controle";
+import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
+import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formatar";
+import { CAMPOS_ETP, CAMPOS_TR, MAX_ITENS_DFD, estadoDoProcesso } from "@/lib/fase-preparatoria";
+import { podeGerirControle, uuidValido } from "@/lib/planejamento-controle";
+import { getSessao } from "@/lib/sessao";
+import { CamposDocumento, LinkBaixar, Pendencias, Secoes, SeloEtapa } from "../partes";
+
+const ROTA = "/fase-preparatoria";
+const rotuloPrioridade = { alta: "Alta", media: "Média", baixa: "Baixa" } as const;
+const rotuloFonte = new Map(planejamento.FONTES_PRECO.map((f) => [f.tipo, f]));
+const numero = (v: number | null) => (v === null ? "—" : formatarMoeda(v));
+
+export default async function PaginaProcessoPreparatorio({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const sessao = await getSessao();
+  if (!uuidValido(id) || sessao.papel === "fornecedor") notFound();
+  const orgaoId = sessao.organizacaoId;
+
+  const { processo, origem, cotacoes, documentos, licitacoes } = await comOrganizacao(orgaoId, async (tx) => {
+    const [processo] = await tx.select().from(processosPreparatorios)
+      .where(and(eq(processosPreparatorios.orgaoId, orgaoId), eq(processosPreparatorios.id, id)));
+    if (!processo) notFound();
+    const [origem] = await tx.select({ item: itensPlano, versao: planosContratacao.versao, exercicioId: exercicios.id, ano: exercicios.ano })
+      .from(itensPlano)
+      .innerJoin(planosContratacao, and(eq(planosContratacao.orgaoId, itensPlano.orgaoId), eq(planosContratacao.id, itensPlano.planoId)))
+      .innerJoin(exercicios, and(eq(exercicios.orgaoId, planosContratacao.orgaoId), eq(exercicios.id, planosContratacao.exercicioId)))
+      .where(and(eq(itensPlano.orgaoId, orgaoId), eq(itensPlano.id, processo.itemPlanoId)));
+    if (!origem) notFound();
+    const cotacoes = await tx.select().from(cotacoesPreco)
+      .where(and(eq(cotacoesPreco.orgaoId, orgaoId), eq(cotacoesPreco.processoId, id)))
+      .orderBy(asc(cotacoesPreco.criadoEm), asc(cotacoesPreco.id));
+    const documentos = await tx.select().from(documentosPreparatorios)
+      .where(and(eq(documentosPreparatorios.orgaoId, orgaoId), eq(documentosPreparatorios.processoId, id)));
+    const licitacoes = await tx.select({ id: licitacao.id, numero: licitacao.numero, objeto: licitacao.objeto }).from(licitacao)
+      .where(eq(licitacao.organizacaoId, orgaoId)).orderBy(asc(licitacao.numero)).limit(200);
+    return { processo, origem, cotacoes, documentos, licitacoes };
+  });
+
+  const pode = podeGerirControle(sessao.papel);
+  const campos = { processoId: id };
+  const estado = estadoDoProcesso(processo, cotacoes.length, documentos);
+  const andamento = planejamento.andamentoProcesso(estado);
+  const etapa = (nome: planejamento.Etapa) => andamento.find((a) => a.etapa === nome)!;
+  const analise = processo.analisePrecos;
+  const etp = documentos.find((d) => d.tipo === "etp");
+  const tr = documentos.find((d) => d.tipo === "tr");
+  const vinculada = licitacoes.find((l) => l.id === processo.licitacaoId);
+  const impedimentosVinculo = planejamento.impedimentosVinculo(estado);
+  const { item } = origem;
+
+  // Antes do primeiro salvamento, o formulário do DFD parte do que o item do PCA já informa.
+  const dfd = processo.dfd ?? {
+    unidadeRequisitante: item.unidadeResponsavel ?? "", responsavel: "", descricaoNecessidade: "", justificativa: "",
+    itens: [{ descricao: item.objeto, quantidade: item.quantidade === null ? 0 : Number(item.quantidade), unidade: "" }],
+    dataPrevista: item.prazo ?? "", prioridade: "media" as const,
+  };
+  const linhasItens = [...dfd.itens, ...Array.from({ length: 3 }, () => null)].slice(0, MAX_ITENS_DFD);
+
+  const documentosDaFase = [
+    { tipo: "etp" as const, salvo: etp, campos: CAMPOS_ETP, acao: "gerar_etp", impedimentos: planejamento.impedimentosEtp(estado),
+      titulo: "3. Estudo técnico preliminar (ETP)",
+      nota: "O art. 18, §2º exige ao menos os incisos I, IV, VI, VIII e XIII do §1º; os demais, quando não contemplados, pedem justificativa. Necessidade, quantidades e valor vêm do DFD e da pesquisa de preços." },
+    { tipo: "tr" as const, salvo: tr, campos: CAMPOS_TR, acao: "gerar_tr", impedimentos: planejamento.impedimentosTr(estado),
+      titulo: "4. Termo de referência (TR)",
+      nota: "As alíneas do art. 6º, XXIII são todas exigidas. Fundamentação, solução, requisitos e estimativa de valor partem do ETP." },
+  ];
+
+  return (
+    <>
+      <Link href={`/planejamento/${origem.exercicioId}#item-${item.id}`} className={`mb-3 inline-block text-sm ${linkControle}`}>
+        Voltar ao item do PCA {origem.ano} (versão {origem.versao})
+      </Link>
+      <Cabecalho titulo={processo.objeto}
+        descricao={`Fase preparatória · iniciada em ${formatarData(processo.criadoEm)}`}
+        acao={vinculada
+          ? <Link href={`/licitacoes/${vinculada.id}`} className={linkControle}>Licitação {vinculada.numero}</Link>
+          : <Link href={ROTA} className={linkControle}>Todos os processos</Link>} />
+
+      <div className="space-y-5">
+        <Cartao titulo="Andamento">
+          <ol className="grid divide-y divide-borda sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+            {andamento.map((a, i) => (
+              <li key={a.etapa} className="px-5 py-4">
+                <a href={`#${a.etapa}`} className="text-sm font-semibold text-texto hover:underline">{i + 1}. {planejamento.ROTULO_ETAPA[a.etapa]}</a>
+                <p className="mt-2"><SeloEtapa situacao={a.situacao} /></p>
+                <p className="mt-2 text-xs text-texto-suave">
+                  {a.bloqueios.length ? `${a.bloqueios.length} pendência(s) bloqueante(s)` : a.avisos.length ? `${a.avisos.length} ponto(s) de atenção` : "Sem pendências"}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </Cartao>
+
+        <div id="dfd" className="scroll-mt-4">
+          <Cartao titulo="1. Documento de formalização de demanda (DFD)" acao={<SeloEtapa situacao={etapa("dfd").situacao} />}>
+            <Pendencias bloqueios={etapa("dfd").bloqueios} avisos={etapa("dfd").avisos} />
+            {processo.dfd && (
+              <dl className="grid gap-3 px-5 py-4 text-sm sm:grid-cols-3">
+                <div><dt className="text-texto-suave">Unidade requisitante</dt><dd>{processo.dfd.unidadeRequisitante || "—"}</dd></div>
+                <div><dt className="text-texto-suave">Responsável</dt><dd>{processo.dfd.responsavel || "—"}</dd></div>
+                <div><dt className="text-texto-suave">Data prevista · prioridade</dt><dd>{formatarData(processo.dfd.dataPrevista || null)} · {rotuloPrioridade[processo.dfd.prioridade]}</dd></div>
+                <div className="sm:col-span-3"><dt className="text-texto-suave">Itens</dt><dd>{processo.dfd.itens.length} item(ns) · salvo em {formatarDataHora(processo.dfdSalvoEm)}</dd></div>
+              </dl>
+            )}
+            {pode && (
+              <details className="border-t border-borda" open={!processo.dfd}>
+                <summary className="cursor-pointer px-5 py-3 text-sm font-semibold">{processo.dfd ? "Editar DFD" : "Preencher DFD"}</summary>
+                <FormularioControle rota={ROTA} acao="salvar_dfd" campos={campos} botao="Salvar DFD">
+                  <CampoControle rotulo="Unidade requisitante"><input name="unidadeRequisitante" maxLength={160} defaultValue={dfd.unidadeRequisitante} className={campoControle} /></CampoControle>
+                  <CampoControle rotulo="Responsável pela demanda"><input name="responsavel" maxLength={160} defaultValue={dfd.responsavel} className={campoControle} /></CampoControle>
+                  <CampoControle rotulo="Descrição da necessidade" amplo><textarea name="descricaoNecessidade" rows={3} maxLength={4000} defaultValue={dfd.descricaoNecessidade} className={campoControle} /></CampoControle>
+                  <CampoControle rotulo="Justificativa" amplo><textarea name="justificativa" rows={3} maxLength={4000} defaultValue={dfd.justificativa} className={campoControle} /></CampoControle>
+                  <CampoControle rotulo="Data prevista"><input name="dataPrevista" type="date" defaultValue={dfd.dataPrevista} className={campoControle} /></CampoControle>
+                  <CampoControle rotulo="Prioridade">
+                    <select name="prioridade" required defaultValue={dfd.prioridade} className={campoControle}>
+                      {Object.entries(rotuloPrioridade).map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}
+                    </select>
+                  </CampoControle>
+                  <fieldset className="sm:col-span-2">
+                    <legend className="text-sm font-medium">Itens</legend>
+                    <p className="mt-1 text-xs text-texto-suave">Linhas em branco são ignoradas. O valor unitário é opcional: pode vir da pesquisa de preços.</p>
+                    {linhasItens.map((linha, i) => (
+                      <div key={i} className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_7rem_9rem]">
+                        <input name="itemDescricao" aria-label={`Descrição do item ${i + 1}`} placeholder="Descrição" maxLength={600} defaultValue={linha?.descricao} className={campoControle} />
+                        <input name="itemQuantidade" aria-label={`Quantidade do item ${i + 1}`} placeholder="Quantidade" inputMode="decimal" maxLength={16} defaultValue={linha?.quantidade ? String(linha.quantidade).replace(".", ",") : ""} className={campoControle} />
+                        <input name="itemUnidade" aria-label={`Unidade de medida do item ${i + 1}`} placeholder="Unidade" maxLength={40} defaultValue={linha?.unidade} className={campoControle} />
+                        <input name="itemValor" aria-label={`Valor unitário estimado do item ${i + 1}, em reais`} placeholder="Valor unitário (R$)" inputMode="decimal" maxLength={16} defaultValue={linha?.valorUnitarioEstimado === undefined ? "" : linha.valorUnitarioEstimado.toFixed(2).replace(".", ",")} className={campoControle} />
+                      </div>
+                    ))}
+                  </fieldset>
+                </FormularioControle>
+              </details>
+            )}
+            {!pode && !processo.dfd && <Vazio titulo="DFD não preenchido" texto="A unidade de controle ainda não registrou a demanda." />}
+          </Cartao>
+        </div>
+
+        <div id="precos" className="scroll-mt-4">
+          <Cartao titulo="2. Pesquisa de preços" acao={<SeloEtapa situacao={etapa("precos").situacao} />}>
+            <Pendencias bloqueios={etapa("precos").bloqueios} avisos={etapa("precos").avisos} />
+            {analise && (
+              <>
+                <div className="grid gap-4 px-5 py-4 sm:grid-cols-3">
+                  <Indicador rotulo="Valor de referência (unitário)" valor={numero(analise.estimativa)} detalhe={`Método: ${planejamento.ROTULO_METODO[analise.metodo]}`} tom="primario" />
+                  <Indicador rotulo="Cotações consideradas" valor={String(analise.consideradas.length)} detalhe={`${analise.excluidas.length} excluída(s)`} />
+                  <Indicador rotulo="Coeficiente de variação" valor={analise.coeficienteVariacao === null ? "—" : `${analise.coeficienteVariacao.toFixed(1).replace(".", ",")}%`} detalhe={`Menor ${numero(analise.menor)} · maior ${numero(analise.maior)}`} />
+                </div>
+                <p className="px-5 pb-3 text-xs text-texto-suave">
+                  Média {numero(analise.media)} · mediana {numero(analise.mediana)}. {analise.criterios} Analisado em {formatarDataHora(processo.analiseEm)}. Referência: {analise.fundamento} {analise.aviso}
+                </p>
+                {analise.excluidas.length > 0 && (
+                  <div className="border-t border-borda">
+                    <h3 className="px-5 pt-3 text-sm font-semibold">Cotações excluídas da análise</h3>
+                    <Tabela colunas={[{ rotulo: "Fonte" }, { rotulo: "Data" }, { rotulo: "Valor", alinhar: "direita" }, { rotulo: "Motivo" }]}>
+                      {analise.excluidas.map((e, i) => (
+                        <tr key={i}>
+                          <td className="px-5 py-3">{e.cotacao.fonte}</td>
+                          <td className="px-5 py-3">{formatarData(e.cotacao.data)}</td>
+                          <td className="tabular px-5 py-3 text-right">{formatarMoeda(e.cotacao.valor)}</td>
+                          <td className="px-5 py-3"><Selo tom="alerta">{planejamento.ROTULO_EXCLUSAO[e.motivo]}</Selo> <span className="text-texto-suave">{e.detalhe}</span></td>
+                        </tr>
+                      ))}
+                    </Tabela>
+                  </div>
+                )}
+              </>
+            )}
+            {cotacoes.length ? (
+              <div className="border-t border-borda">
+                <h3 className="px-5 pt-3 text-sm font-semibold">Cotações registradas</h3>
+                <ul className="divide-y divide-borda">
+                  {cotacoes.map((c) => (
+                    <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+                      <div className="min-w-0 flex-1 basis-64 px-5 py-3">
+                        <p className="font-medium">{c.fonte} · <span className="tabular">{formatarMoeda(c.valor)}</span></p>
+                        <p className="text-xs text-texto-suave">{rotuloFonte.get(c.tipo)?.rotulo} ({rotuloFonte.get(c.tipo)?.fundamento}) · {formatarData(c.data)}</p>
+                      </div>
+                      {pode && <FormularioControle rota={ROTA} acao="remover_cotacao" campos={{ ...campos, cotacaoId: c.id }} botao="Remover" />}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : <Vazio titulo="Nenhuma cotação" texto="Registre as cotações da pesquisa; a análise é refeita a cada alteração." />}
+            {pode && (
+              <>
+                <details className="border-t border-borda" open={!cotacoes.length}>
+                  <summary className="cursor-pointer px-5 py-3 text-sm font-semibold">Registrar cotação</summary>
+                  <FormularioControle rota={ROTA} acao="registrar_cotacao" campos={campos} botao="Registrar e analisar">
+                    <CampoControle rotulo="Fonte" amplo dica="Identifique de onde veio o preço (painel, contrato, publicação ou fornecedor consultado).">
+                      <input name="fonte" required maxLength={200} className={campoControle} />
+                    </CampoControle>
+                    <CampoControle rotulo="Parâmetro (art. 23, §1º)" amplo>
+                      <select name="tipo" required className={campoControle}>
+                        {planejamento.FONTES_PRECO.map((f) => <option key={f.tipo} value={f.tipo}>{f.rotulo} ({f.fundamento})</option>)}
+                      </select>
+                    </CampoControle>
+                    <CampoControle rotulo="Valor unitário (R$)"><input name="valor" required inputMode="decimal" maxLength={16} className={campoControle} /></CampoControle>
+                    <CampoControle rotulo="Data da cotação"><input name="data" type="date" required className={campoControle} /></CampoControle>
+                  </FormularioControle>
+                </details>
+                {cotacoes.length > 0 && (
+                  <details className="border-t border-borda">
+                    <summary className="cursor-pointer px-5 py-3 text-sm font-semibold">Alterar método de cálculo</summary>
+                    <FormularioControle rota={ROTA} acao="definir_metodo" campos={campos} botao="Recalcular">
+                      <CampoControle rotulo="Método" dica="Registre no processo a justificativa da escolha.">
+                        <select name="metodo" required defaultValue={processo.metodoPreco} className={campoControle}>
+                          {planejamento.METODOS_PRECO.map((m) => <option key={m} value={m}>{planejamento.ROTULO_METODO[m]}</option>)}
+                        </select>
+                      </CampoControle>
+                    </FormularioControle>
+                  </details>
+                )}
+              </>
+            )}
+          </Cartao>
+        </div>
+
+        {documentosDaFase.map(({ tipo, salvo, campos: camposDoc, acao, impedimentos, titulo, nota }) => (
+          <div key={tipo} id={tipo} className="scroll-mt-4">
+            <Cartao titulo={titulo} acao={<SeloEtapa situacao={etapa(tipo).situacao} />}>
+              <Pendencias bloqueios={etapa(tipo).bloqueios} avisos={etapa(tipo).avisos} />
+              {salvo ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
+                    <p>
+                      <Selo tom={salvo.status === "concluido" ? "sucesso" : "alerta"}>{salvo.status === "concluido" ? "Concluído" : "Rascunho"}</Selo>
+                      <span className="ml-2 text-texto-suave">Versão {salvo.versao} · gerado em {formatarDataHora(salvo.geradoEm)}</span>
+                    </p>
+                    <LinkBaixar processoId={id} tipo={tipo}>Baixar Markdown</LinkBaixar>
+                  </div>
+                  <p className="border-t border-borda px-5 py-3 text-xs text-texto-suave">{salvo.aviso}</p>
+                  <Secoes secoes={salvo.secoes} />
+                </>
+              ) : (
+                <p className="px-5 py-4 text-sm text-texto-suave">{nota}</p>
+              )}
+              {pode && !impedimentos.length && (
+                <details open={!salvo}>
+                  <summary className="cursor-pointer px-5 py-3 text-sm font-semibold">{salvo ? `Gerar ${planejamento.ROTULO_ETAPA[tipo]} novamente` : `Gerar ${planejamento.ROTULO_ETAPA[tipo]}`}</summary>
+                  <FormularioControle rota={ROTA} acao={acao} campos={campos} botao={`Gerar ${planejamento.ROTULO_ETAPA[tipo]}`}>
+                    <CamposDocumento campos={camposDoc} valores={salvo?.insumos ?? {}} />
+                  </FormularioControle>
+                </details>
+              )}
+            </Cartao>
+          </div>
+        ))}
+
+        <Cartao titulo="Licitação">
+          {vinculada ? (
+            <p className="px-5 py-4 text-sm">
+              Processo vinculado à licitação <Link href={`/licitacoes/${vinculada.id}`} className={linkControle}>{vinculada.numero}</Link>
+              <span className="text-texto-suave"> · {vinculada.objeto}</span>
+            </p>
+          ) : (
+            <p className="px-5 py-4 text-sm text-texto-suave">
+              {impedimentosVinculo.length
+                ? "O vínculo com a licitação é liberado quando o TR estiver concluído (Lei 14.133/2021, art. 18, caput, II)."
+                : "TR concluído: o processo pode ser vinculado a uma licitação cadastrada."}
+            </p>
+          )}
+          {pode && !impedimentosVinculo.length && (licitacoes.length ? (
+            <FormularioControle rota={ROTA} acao="vincular_licitacao" campos={campos} botao={vinculada ? "Alterar vínculo" : "Vincular à licitação"}>
+              <CampoControle rotulo="Licitação" amplo>
+                <select name="licitacaoId" required defaultValue={processo.licitacaoId ?? ""} className={campoControle}>
+                  <option value="" disabled>Selecione</option>
+                  {licitacoes.map((l) => <option key={l.id} value={l.id}>{l.numero} · {l.objeto.slice(0, 90)}</option>)}
+                </select>
+              </CampoControle>
+            </FormularioControle>
+          ) : (
+            <p className="px-5 pb-4 text-sm">Nenhuma licitação cadastrada. <Link href="/licitacoes" className={linkControle}>Cadastrar licitação</Link></p>
+          ))}
+        </Cartao>
+      </div>
+    </>
+  );
+}

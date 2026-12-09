@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { comOrganizacao } from "@contratacao/db/client";
-import { exercicios, itensPlano, planosContratacao } from "@contratacao/db/schema";
+import { exercicios, itensPlano, planosContratacao, processosPreparatorios } from "@contratacao/db/schema";
 import { planejamento } from "@contratacao/domain";
 import { CampoControle, campoControle, linkControle } from "@/components/campos-controle";
 import { FormularioControle } from "@/components/formulario-controle";
@@ -44,7 +44,7 @@ export default async function PaginaExercicio({ params }: { params: Promise<{ id
   const sessao = await getSessao();
   if (!uuidValido(id) || sessao.papel === "fornecedor") notFound();
   const orgaoId = sessao.organizacaoId;
-  const { exercicio, planos, itens } = await comOrganizacao(orgaoId, async (tx) => {
+  const { exercicio, planos, itens, processos } = await comOrganizacao(orgaoId, async (tx) => {
     const [exercicio] = await tx.select().from(exercicios).where(and(eq(exercicios.orgaoId, orgaoId), eq(exercicios.id, id)));
     if (!exercicio) notFound();
     const planos = await tx.select().from(planosContratacao)
@@ -52,8 +52,14 @@ export default async function PaginaExercicio({ params }: { params: Promise<{ id
     const itens = planos.length ? await tx.select().from(itensPlano)
       .where(and(eq(itensPlano.orgaoId, orgaoId), inArray(itensPlano.planoId, planos.map((plano) => plano.id))))
       .orderBy(asc(itensPlano.objeto), asc(itensPlano.id)) : [];
-    return { exercicio, planos, itens };
+    const processos = itens.length ? await tx.select({ id: processosPreparatorios.id, itemPlanoId: processosPreparatorios.itemPlanoId })
+      .from(processosPreparatorios)
+      .innerJoin(itensPlano, and(eq(itensPlano.orgaoId, processosPreparatorios.orgaoId), eq(itensPlano.id, processosPreparatorios.itemPlanoId)))
+      .where(and(eq(processosPreparatorios.orgaoId, orgaoId), inArray(itensPlano.planoId, planos.map((plano) => plano.id)))) : [];
+    return { exercicio, planos, itens, processos };
   });
+  const processoDoItem = new Map(processos.map((processo) => [processo.itemPlanoId, processo.id]));
+  const podeIniciarFase = podeGerirControle(sessao.papel);
   const podeEditar = podeGerirControle(sessao.papel) && exercicio.status === "aberto";
 
   return (
@@ -90,7 +96,7 @@ export default async function PaginaExercicio({ params }: { params: Promise<{ id
               {itensDoPlano.length ? (
                 <ul className="divide-y divide-borda border-t border-borda">
                   {itensDoPlano.map((item) => (
-                    <li key={item.id} className="px-5 py-3 text-sm">
+                    <li key={item.id} id={`item-${item.id}`} className="scroll-mt-4 px-5 py-3 text-sm">
                       <details>
                         <summary className="cursor-pointer font-medium">{item.objeto}{!item.classeRisco && " · A classificar"}</summary>
                         <dl className="mt-3 grid gap-2 text-texto-suave sm:grid-cols-3">
@@ -101,6 +107,13 @@ export default async function PaginaExercicio({ params }: { params: Promise<{ id
                           {item.categoria && <div><dt>Categoria</dt><dd>{item.categoria}</dd></div>}
                           <div><dt>Dotação</dt><dd>{item.dotacao ?? "—"}</dd></div>
                         </dl>
+                        {processoDoItem.has(item.id) ? (
+                          <p className="mt-3">
+                            <Link href={`/fase-preparatoria/${processoDoItem.get(item.id)}`} className={linkControle}>Abrir fase preparatória</Link>
+                          </p>
+                        ) : podeIniciarFase && (
+                          <FormularioControle rota="/fase-preparatoria" acao="criar_processo" campos={{ itemId: item.id }} botao="Iniciar fase preparatória" abrirRegistro />
+                        )}
                         {editavel && (
                           <FormularioControle rota="/planejamento" acao="reavaliar_item" campos={{ ...campos, itemId: item.id }} botao="Reavaliar risco">
                             <CamposRisco item={item} />
