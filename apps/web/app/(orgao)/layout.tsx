@@ -4,7 +4,7 @@ import { organizacao, usuario } from "@contratacao/db/schema";
 import { redirect } from "next/navigation";
 import { encerrarSessao, getSessao } from "@/lib/sessao";
 import { Navegacao } from "@/components/navegacao";
-import { MarcaFiscalize } from "@/components/marca";
+import { MarcaCicloGov } from "@/components/marca";
 
 const papeis: Record<string, string> = {
   administrador: "Administrador",
@@ -32,7 +32,7 @@ export default async function LayoutOrgao({ children }: { children: React.ReactN
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto bg-marinho py-5 text-white md:flex">
         <div className="mb-7 px-6">
-          <MarcaFiscalize claro subtitulo="Gestão e fiscalização" />
+          <MarcaCicloGov claro subtitulo="Gestão e fiscalização" />
         </div>
         <Navegacao />
         <div className="mt-auto border-t border-white/10 px-6 pt-4 text-xs text-slate-400">

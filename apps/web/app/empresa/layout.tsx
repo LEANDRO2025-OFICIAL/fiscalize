@@ -4,6 +4,7 @@ import { organizacao, usuario } from "@contratacao/db/schema";
 import { redirect } from "next/navigation";
 import { encerrarSessao, getSessao } from "@/lib/sessao";
 import Link from "next/link";
+import { MarcaCicloGov } from "@/components/marca";
 
 const papeis: Record<string, string> = {
   fornecedor: "Fornecedor",
@@ -30,12 +31,8 @@ export default async function LayoutEmpresa({ children }: { children: React.Reac
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-marinho py-5 text-white md:flex">
-        <div className="mb-8 flex items-center gap-3 px-6">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-primario text-sm font-bold">E</div>
-          <div className="leading-tight">
-            <p className="text-sm font-semibold">Fiscalize</p>
-            <p className="text-xs text-slate-400">Modo Empresa</p>
-          </div>
+        <div className="mb-8 px-6">
+          <MarcaCicloGov claro subtitulo="Modo Empresa" />
         </div>
         <nav aria-label="Principal" className="flex flex-col gap-1 px-3">
           {[

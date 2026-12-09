@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fiscalize · Fiscalização de contratos públicos com prova</title>
-<meta name="description" content="Software para órgãos públicos fiscalizarem contratos pela Lei 14.133/2021: medições com saldo por item, glosa, evidências com SHA-256, trilha de auditoria encadeada e dossiê para o Tribunal de Contas.">
-<meta property="og:title" content="Fiscalize">
-<meta property="og:description" content="Fiscalização de contratos públicos com prova que se sustenta no Tribunal de Contas.">
+<title>CicloGov</title>
+<meta name="description" content="Suíte para órgãos públicos com planejamento, contratos e medições no módulo Fiscalize, acompanhamento de determinações e integração com o PNCP.">
+<meta property="og:title" content="CicloGov">
+<meta property="og:description" content="Planejamento, contratos, determinações e integração com o PNCP em uma suíte para órgãos públicos.">
 <meta property="og:image" content="site/painel.webp">
 <meta name="theme-color" content="#0d1b2e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1b2e'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1b2e'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="site/fontes/serifa-600.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: "Serifa"; src: url("site/fontes/serifa-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
@@ -168,13 +168,14 @@ footer a { color: var(--suave); }
 
 <header class="topo" id="topo">
   <div class="int">
-    <a class="marca" href="#">Fiscalize</a>
+    <a class="marca" href="#">CicloGov</a>
     <nav aria-label="Principal">
+      <a class="lk" href="#modulos">Módulos</a>
       <a class="lk" href="#ciclo">Como funciona</a>
       <a class="lk" href="#prova">Prova</a>
       <a class="lk" href="#seguranca">Segurança</a>
       <a class="lk" href="https://github.com/LEANDRO2025-OFICIAL/fiscalize">Código</a>
-      <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20Fiscalize">Pedir demonstração</a>
+      <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov">Pedir demonstração</a>
     </nav>
   </div>
 </header>
@@ -183,10 +184,10 @@ footer a { color: var(--suave); }
   <section class="hero">
     <div class="int">
       <p class="rot ent">Para órgãos públicos, sob a Lei nº 14.133/2021</p>
-      <h1 class="ent" style="--i:1">Fiscalização de contratos com prova que se sustenta no Tribunal de Contas.</h1>
-      <p class="lead ent" style="--i:2">Medições com saldo por item, glosas justificadas, evidências com hash e uma trilha de auditoria que denuncia qualquer alteração. No fim do contrato, o dossiê para o tribunal sai pronto.</p>
+      <h1 class="ent" style="--i:1">CicloGov para a gestão das contratações públicas</h1>
+      <p class="lead ent" style="--i:2">Acompanhe o ciclo das contratações do seu órgão. No módulo Fiscalize, registre medições, glosas e evidências e gere o dossiê do contrato para o Tribunal de Contas.</p>
       <div class="acoes ent" style="--i:3">
-        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20Fiscalize">Pedir demonstração
+        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov">Pedir demonstração
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         <a class="btn btn-sec" href="https://github.com/LEANDRO2025-OFICIAL/fiscalize">Ver o código no GitHub</a>
       </div>
@@ -194,9 +195,21 @@ footer a { color: var(--suave); }
       <div class="palco">
         <div class="janela">
           <div class="barra"><i></i><i></i><i></i><span>Início do órgão, Secretaria Municipal de Obras</span></div>
-          <img src="site/painel.webp" width="1800" height="1000" alt="Painel do Fiscalize com contratos vigentes, valor sob fiscalização, medições aprovadas, alertas de vencimento e gráfico de valor medido por mês">
+          <img src="site/painel.webp" width="1800" height="1000" alt="Painel do CicloGov com contratos vigentes, valor sob fiscalização, medições aprovadas, alertas de vencimento e gráfico de valor medido por mês">
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="bloco borda" id="modulos">
+    <div class="int">
+      <h2 class="rev">Módulos do CicloGov</h2>
+      <dl class="recursos">
+        <div class="rev"><dt>Planejamento</dt><dd>Cadastro de licitações e consulta a sinais de risco.</dd></div>
+        <div class="rev"><dt>Contratos (Fiscalize)</dt><dd>Gestão de contratos, medições, glosas, recebimentos e evidências.</dd></div>
+        <div class="rev"><dt>Determinações</dt><dd>Acompanhamento de controles com checklists e trilha de auditoria.</dd></div>
+        <div class="rev"><dt>PNCP</dt><dd>Consulta e importação de contratos públicos do órgão.</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -214,7 +227,7 @@ footer a { color: var(--suave); }
 
   <section class="bloco borda" id="ciclo">
     <div class="int">
-      <p class="rot rev">Como funciona</p>
+      <p class="rot rev">Fiscalize · Contratos e medições</p>
       <h2 class="rev" style="--i:1">O ciclo inteiro do contrato, num lugar só.</h2>
       <ol class="ciclo" id="lista-ciclo">
         <li style="--i:0"><h3>Contrato</h3><p>Cadastro manual ou importado do PNCP, com itens e quantidades.</p></li>
@@ -282,11 +295,11 @@ footer a { color: var(--suave); }
   <section class="bloco final">
     <div class="int caixa">
       <div>
-        <h2 class="rev">Veja o Fiscalize com os contratos do seu órgão.</h2>
+        <h2 class="rev">Conheça o CicloGov com os contratos do seu órgão.</h2>
         <p class="lead rev" style="--i:1">Uma demonstração de 30 minutos, com importação direta do PNCP pelo CNPJ do órgão.</p>
       </div>
       <div class="acoes rev" style="--i:2">
-        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20Fiscalize">Pedir demonstração</a>
+        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov">Pedir demonstração</a>
         <a class="btn btn-sec" href="https://github.com/LEANDRO2025-OFICIAL/fiscalize">Código no GitHub</a>
       </div>
     </div>
@@ -295,7 +308,7 @@ footer a { color: var(--suave); }
 
 <footer>
   <div class="int">
-    <span>Fiscalize, da LS AGI Brasil.</span>
+    <span>CicloGov, da LS AGI Brasil.</span>
     <span>Contato: <a href="mailto:lslicitacoes22@gmail.com">lslicitacoes22@gmail.com</a></span>
   </div>
 </footer>
