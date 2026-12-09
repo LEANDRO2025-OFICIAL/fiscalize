@@ -1,6 +1,8 @@
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
-import { avaliacoesRisco, exercicios, itensPlano, planosContratacao, relatoriosRisco } from "@contratacao/db/schema";
+import { comOrganizacao } from "@contratacao/db/client";
+import { avaliacoesRisco, exercicios, itensPlano, organizacao, planosContratacao, relatoriosRisco } from "@contratacao/db/schema";
 import { planejamento } from "@contratacao/domain";
+import { consultarItensPcaPncp, ErroPcaPncp } from "@/lib/pca-pncp";
 import { campo, dataCivil, gravarControle, identificador, rejeitar } from "@/lib/planejamento-controle";
 
 function decimal(form: FormData, nome: string, inteiros: number, casas: number) {
@@ -16,8 +18,36 @@ function fator(form: FormData, nome: string) {
   return Number(decimal(form, nome, 1, 4) ?? NaN);
 }
 
+const hojeEmBrasilia = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/Sao_Paulo",
+  dateStyle: "short",
+});
+
+async function prepararImportacao(form: FormData, orgaoId: string) {
+  if (campo(form, "acao", 32, true) !== "importar_pca_pncp") return;
+  const exercicioId = identificador(form, "exercicioId");
+  const dados = await comOrganizacao(orgaoId, async (tx) => {
+    const [exercicio] = await tx.select({ ano: exercicios.ano, status: exercicios.status, cnpj: organizacao.cnpj })
+      .from(exercicios)
+      .innerJoin(organizacao, eq(organizacao.id, exercicios.orgaoId))
+      .where(and(eq(exercicios.orgaoId, orgaoId), eq(exercicios.id, exercicioId)));
+    if (!exercicio) rejeitar("Exercício não encontrado.", 404);
+    if (exercicio.status !== "aberto") rejeitar("O exercício está fechado.", 409);
+    return exercicio;
+  });
+
+  // A consulta externa termina antes de abrir a transação de escrita.
+  try {
+    const itens = await consultarItensPcaPncp(dados.cnpj, dados.ano);
+    return { ...dados, itens };
+  } catch (erro) {
+    if (erro instanceof ErroPcaPncp) rejeitar(erro.message, erro.status);
+    throw erro;
+  }
+}
+
 export async function POST(request: Request) {
-  return gravarControle(request, async (form, tx, orgaoId, atorId, auditar) => {
+  return gravarControle(request, async (form, tx, orgaoId, atorId, auditar, importacao) => {
     const acao = campo(form, "acao", 32, true);
     if (acao === "abrir_exercicio") {
       const anoInformado = campo(form, "ano", 4, true);
@@ -69,15 +99,46 @@ export async function POST(request: Request) {
       return { id: exercicioId };
     }
 
-    if (acao === "criar_plano") {
+    if (acao === "criar_plano" || importacao) {
+      if (importacao) {
+        const [orgao] = await tx.select({ cnpj: organizacao.cnpj }).from(organizacao)
+          .where(eq(organizacao.id, orgaoId));
+        if (orgao?.cnpj !== importacao.cnpj || exercicio.ano !== importacao.ano) {
+          rejeitar("Os dados do órgão ou do exercício mudaram. Tente importar novamente.", 409);
+        }
+      }
+      const origem = importacao ? "importacao_pca" : "manual";
+      const status = importacao ? "classificado" : "em_elaboracao";
       const [anterior] = await tx.select({ versao: planosContratacao.versao }).from(planosContratacao)
         .where(and(eq(planosContratacao.orgaoId, orgaoId), eq(planosContratacao.exercicioId, exercicioId)))
         .orderBy(desc(planosContratacao.versao)).limit(1);
       const versao = (anterior?.versao ?? 0) + 1;
       const [plano] = await tx.insert(planosContratacao)
-        .values({ orgaoId, exercicioId, versao, origem: "manual" }).returning();
-      await auditar("criacao", "plano_contratacao", plano!.id, { exercicioId, versao, origem: "manual" });
-      return { id: plano!.id };
+        .values({ orgaoId, exercicioId, versao, origem, status }).returning({ id: planosContratacao.id });
+      const planoId = plano!.id;
+
+      if (importacao) {
+        const dataCalculo = new Date();
+        const hoje = hojeEmBrasilia.format(dataCalculo);
+        const dados = importacao.itens.map((item) => {
+          const fatoresRisco = planejamento.fatoresRiscoPcaPncp(item, hoje);
+          const { classe } = planejamento.calcularRisco(fatoresRisco);
+          return { ...item, orgaoId, planoId, dataCalculo, responsavelId: atorId, fatoresRisco, classeRisco: classe };
+        });
+        for (let inicio = 0; inicio < dados.length; inicio += 500) {
+          const gravados = await tx.insert(itensPlano).values(dados.slice(inicio, inicio + 500)).returning({
+            id: itensPlano.id, fatores: itensPlano.fatoresRisco, classe: itensPlano.classeRisco,
+          });
+          await tx.insert(avaliacoesRisco).values(gravados.map(({ id, fatores, classe }) => ({
+            orgaoId, itemPlanoId: id, fatores: fatores!, classe: classe!, metodo: "automatico" as const,
+            calculadoEm: dataCalculo, responsavelId: atorId,
+          })));
+        }
+      }
+      await auditar("criacao", "plano_contratacao", planoId, {
+        exercicioId, versao, origem, ...(importacao && { status, itens: importacao.itens.length }),
+      });
+      return { id: planoId };
     }
 
     const planoId = identificador(form, "planoId");
@@ -147,5 +208,5 @@ export async function POST(request: Request) {
       }
     }
     return { id };
-  });
+  }, prepararImportacao);
 }
