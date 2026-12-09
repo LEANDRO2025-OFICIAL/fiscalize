@@ -10,7 +10,7 @@ import { CampoControle, campoControle, linkControle } from "@/components/campos-
 import { FormularioControle } from "@/components/formulario-controle";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formatar";
-import { CAMPOS_ETP, CAMPOS_TR, MAX_ITENS_DFD, estadoDoProcesso } from "@/lib/fase-preparatoria";
+import { CAMPOS_ETP, CAMPOS_TR, MAX_ITENS_DFD, analiseDoProcesso, estadoDoProcesso, itensParaCotacao } from "@/lib/fase-preparatoria";
 import { podeGerirControle, uuidValido } from "@/lib/planejamento-controle";
 import { getSessao } from "@/lib/sessao";
 import { CamposDocumento, LinkBaixar, Pendencias, Secoes, SeloEtapa } from "../partes";
@@ -46,12 +46,17 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
     return { processo, origem, cotacoes, documentos, licitacoes };
   });
 
-  const pode = podeGerirControle(sessao.papel);
+  const gestor = podeGerirControle(sessao.papel);
+  // Processo vinculado a uma licitação fica congelado: só o vínculo pode ser desfeito.
+  const travado = !!processo.licitacaoId;
+  const pode = gestor && !travado;
   const campos = { processoId: id };
   const estado = estadoDoProcesso(processo, cotacoes.length, documentos);
   const andamento = planejamento.andamentoProcesso(estado);
   const etapa = (nome: planejamento.Etapa) => andamento.find((a) => a.etapa === nome)!;
-  const analise = processo.analisePrecos;
+  const analise = analiseDoProcesso(processo);
+  const itensCotacao = itensParaCotacao(processo);
+  const excluidas = analise?.itens.flatMap((i) => (i.analise?.excluidas ?? []).map((e) => ({ ...e, item: i.indice + 1 }))) ?? [];
   const etp = documentos.find((d) => d.tipo === "etp");
   const tr = documentos.find((d) => d.tipo === "tr");
   const vinculada = licitacoes.find((l) => l.id === processo.licitacaoId);
@@ -69,7 +74,7 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
   const documentosDaFase = [
     { tipo: "etp" as const, salvo: etp, campos: CAMPOS_ETP, acao: "gerar_etp", impedimentos: planejamento.impedimentosEtp(estado),
       titulo: "3. Estudo técnico preliminar (ETP)",
-      nota: "O art. 18, §2º exige ao menos os incisos I, IV, VI, VIII e XIII do §1º; os demais, quando não contemplados, pedem justificativa. Necessidade, quantidades e valor vêm do DFD e da pesquisa de preços." },
+      nota: "O art. 18, §2º exige ao menos os incisos I, IV, VI, VIII e XIII do §1º; cada um dos demais precisa de texto ou de justificativa de não contemplação, senão o ETP fica em rascunho. Necessidade, quantidades e valor vêm do DFD e da pesquisa de preços." },
     { tipo: "tr" as const, salvo: tr, campos: CAMPOS_TR, acao: "gerar_tr", impedimentos: planejamento.impedimentosTr(estado),
       titulo: "4. Termo de referência (TR)",
       nota: "As alíneas do art. 6º, XXIII são todas exigidas. Fundamentação, solução, requisitos e estimativa de valor partem do ETP." },
@@ -100,6 +105,12 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
             ))}
           </ol>
         </Cartao>
+
+        {travado && (
+          <p role="status" className="rounded-lg border border-borda bg-white px-5 py-3 text-sm">
+            {planejamento.MENSAGEM_PROCESSO_VINCULADO}
+          </p>
+        )}
 
         <div id="dfd" className="scroll-mt-4">
           <Cartao titulo="1. Documento de formalização de demanda (DFD)" acao={<SeloEtapa situacao={etapa("dfd").situacao} />}>
@@ -151,19 +162,35 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
             {analise && (
               <>
                 <div className="grid gap-4 px-5 py-4 sm:grid-cols-3">
-                  <Indicador rotulo="Valor de referência (unitário)" valor={numero(analise.estimativa)} detalhe={`Método: ${planejamento.ROTULO_METODO[analise.metodo]}`} tom="primario" />
-                  <Indicador rotulo="Cotações consideradas" valor={String(analise.consideradas.length)} detalhe={`${analise.excluidas.length} excluída(s)`} />
-                  <Indicador rotulo="Coeficiente de variação" valor={analise.coeficienteVariacao === null ? "—" : `${analise.coeficienteVariacao.toFixed(1).replace(".", ",")}%`} detalhe={`Menor ${numero(analise.menor)} · maior ${numero(analise.maior)}`} />
+                  <Indicador rotulo="Valor total estimado" valor={numero(analise.valorTotal)} detalhe="Soma de quantidade × valor de referência de cada item" tom="primario" />
+                  <Indicador rotulo="Itens com valor de referência" valor={`${analise.itens.filter((i) => i.valorTotal !== null).length} de ${analise.itens.length}`} detalhe={`Método: ${planejamento.ROTULO_METODO[analise.metodo]}`} />
+                  <Indicador rotulo="Cotações consideradas" valor={String(analise.itens.reduce((n, i) => n + (i.analise?.consideradas.length ?? 0), 0))} detalhe={`${excluidas.length} excluída(s)`} />
                 </div>
-                <p className="px-5 pb-3 text-xs text-texto-suave">
-                  Média {numero(analise.media)} · mediana {numero(analise.mediana)}. {analise.criterios} Analisado em {formatarDataHora(processo.analiseEm)}. Referência: {analise.fundamento} {analise.aviso}
+                <Tabela colunas={[{ rotulo: "Item" }, { rotulo: "Quantidade", alinhar: "direita" }, { rotulo: "Referência unitária", alinhar: "direita" }, { rotulo: "Cotações" }, { rotulo: "Valor do item", alinhar: "direita" }]}>
+                  {analise.itens.map((i) => (
+                    <tr key={i.indice}>
+                      <td className="px-5 py-3">{i.indice + 1}. {i.descricao}</td>
+                      <td className="tabular px-5 py-3 text-right">{i.quantidade > 0 ? `${String(i.quantidade).replace(".", ",")} ${i.unidade}` : "—"}</td>
+                      <td className="tabular px-5 py-3 text-right">{numero(i.analise?.estimativa ?? null)}</td>
+                      <td className="px-5 py-3 text-texto-suave">
+                        {i.analise
+                          ? `${i.analise.consideradas.length} considerada(s), ${i.analise.excluidas.length} excluída(s) · CV ${i.analise.coeficienteVariacao === null ? "—" : `${i.analise.coeficienteVariacao.toFixed(1).replace(".", ",")}%`} · menor ${numero(i.analise.menor)} · maior ${numero(i.analise.maior)}`
+                          : "Sem cotação"}
+                      </td>
+                      <td className="tabular px-5 py-3 text-right">{numero(i.valorTotal)}</td>
+                    </tr>
+                  ))}
+                </Tabela>
+                <p className="px-5 py-3 text-xs text-texto-suave">
+                  {analise.criterios} Analisado em {formatarDataHora(processo.analiseEm)}. Referência: {analise.fundamento} {analise.aviso}
                 </p>
-                {analise.excluidas.length > 0 && (
+                {excluidas.length > 0 && (
                   <div className="border-t border-borda">
                     <h3 className="px-5 pt-3 text-sm font-semibold">Cotações excluídas da análise</h3>
-                    <Tabela colunas={[{ rotulo: "Fonte" }, { rotulo: "Data" }, { rotulo: "Valor", alinhar: "direita" }, { rotulo: "Motivo" }]}>
-                      {analise.excluidas.map((e, i) => (
+                    <Tabela colunas={[{ rotulo: "Item" }, { rotulo: "Fonte" }, { rotulo: "Data" }, { rotulo: "Valor", alinhar: "direita" }, { rotulo: "Motivo" }]}>
+                      {excluidas.map((e, i) => (
                         <tr key={i}>
+                          <td className="px-5 py-3">{e.item}</td>
                           <td className="px-5 py-3">{e.cotacao.fonte}</td>
                           <td className="px-5 py-3">{formatarData(e.cotacao.data)}</td>
                           <td className="tabular px-5 py-3 text-right">{formatarMoeda(e.cotacao.valor)}</td>
@@ -183,7 +210,7 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
                     <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
                       <div className="min-w-0 flex-1 basis-64 px-5 py-3">
                         <p className="font-medium">{c.fonte} · <span className="tabular">{formatarMoeda(c.valor)}</span></p>
-                        <p className="text-xs text-texto-suave">{rotuloFonte.get(c.tipo)?.rotulo} ({rotuloFonte.get(c.tipo)?.fundamento}) · {formatarData(c.data)}</p>
+                        <p className="text-xs text-texto-suave">Item {c.itemIndice + 1}{itensCotacao[c.itemIndice] ? ` (${itensCotacao[c.itemIndice]!.descricao.slice(0, 60)})` : ""} · {rotuloFonte.get(c.tipo)?.rotulo} ({rotuloFonte.get(c.tipo)?.fundamento}) · {formatarData(c.data)}</p>
                       </div>
                       {pode && <FormularioControle rota={ROTA} acao="remover_cotacao" campos={{ ...campos, cotacaoId: c.id }} botao="Remover" />}
                     </li>
@@ -196,6 +223,11 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
                 <details className="border-t border-borda" open={!cotacoes.length}>
                   <summary className="cursor-pointer px-5 py-3 text-sm font-semibold">Registrar cotação</summary>
                   <FormularioControle rota={ROTA} acao="registrar_cotacao" campos={campos} botao="Registrar e analisar">
+                    <CampoControle rotulo="Item do DFD" amplo dica="Cada cotação vale para um item; o valor total soma quantidade × referência de todos os itens.">
+                      <select name="itemIndice" required defaultValue="0" className={campoControle}>
+                        {itensCotacao.map((item, i) => <option key={i} value={i}>{i + 1}. {item.descricao.slice(0, 90)}</option>)}
+                      </select>
+                    </CampoControle>
                     <CampoControle rotulo="Fonte" amplo dica="Identifique de onde veio o preço (painel, contrato, publicação ou fornecedor consultado).">
                       <input name="fonte" required maxLength={200} className={campoControle} />
                     </CampoControle>
@@ -257,22 +289,27 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
         ))}
 
         <Cartao titulo="Licitação">
-          {vinculada ? (
+          {travado ? (
             <p className="px-5 py-4 text-sm">
-              Processo vinculado à licitação <Link href={`/licitacoes/${vinculada.id}`} className={linkControle}>{vinculada.numero}</Link>
-              <span className="text-texto-suave"> · {vinculada.objeto}</span>
+              Processo vinculado à licitação {vinculada
+                ? <><Link href={`/licitacoes/${vinculada.id}`} className={linkControle}>{vinculada.numero}</Link><span className="text-texto-suave"> · {vinculada.objeto}</span></>
+                : <Link href={`/licitacoes/${processo.licitacaoId}`} className={linkControle}>cadastrada</Link>}
+              . Enquanto durar o vínculo, DFD, cotações, ETP e TR não podem ser alterados, e a licitação não pode ser excluída.
             </p>
           ) : (
             <p className="px-5 py-4 text-sm text-texto-suave">
               {impedimentosVinculo.length
                 ? "O vínculo com a licitação é liberado quando o TR estiver concluído (Lei 14.133/2021, art. 18, caput, II)."
-                : "TR concluído: o processo pode ser vinculado a uma licitação cadastrada."}
+                : "TR concluído: o processo pode ser vinculado a uma licitação cadastrada. Depois do vínculo, DFD, cotações, ETP e TR ficam travados até desvincular."}
             </p>
           )}
-          {pode && !impedimentosVinculo.length && (licitacoes.length ? (
-            <FormularioControle rota={ROTA} acao="vincular_licitacao" campos={campos} botao={vinculada ? "Alterar vínculo" : "Vincular à licitação"}>
-              <CampoControle rotulo="Licitação" amplo>
-                <select name="licitacaoId" required defaultValue={processo.licitacaoId ?? ""} className={campoControle}>
+          {gestor && travado && (
+            <FormularioControle rota={ROTA} acao="desvincular_licitacao" campos={campos} botao="Desvincular licitação" />
+          )}
+          {gestor && !travado && !impedimentosVinculo.length && (licitacoes.length ? (
+            <FormularioControle rota={ROTA} acao="vincular_licitacao" campos={campos} botao="Vincular à licitação">
+              <CampoControle rotulo="Licitação" amplo dica="Cada licitação só pode estar vinculada a um processo.">
+                <select name="licitacaoId" required defaultValue="" className={campoControle}>
                   <option value="" disabled>Selecione</option>
                   {licitacoes.map((l) => <option key={l.id} value={l.id}>{l.numero} · {l.objeto.slice(0, 90)}</option>)}
                 </select>

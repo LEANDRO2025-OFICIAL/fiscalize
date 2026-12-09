@@ -47,6 +47,8 @@ export interface SecaoDocumento {
   texto: string;
   obrigatoria: boolean;
   pendente: boolean;
+  /** Inciso não contemplado, com a justificativa do art. 18, §2º no texto. */
+  justificada?: boolean;
 }
 
 export interface Documento {

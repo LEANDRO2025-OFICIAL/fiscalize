@@ -1,5 +1,5 @@
 import { validarDfd } from "./dfd";
-import { INCISOS_OBRIGATORIOS_ETP } from "./documentos";
+import { INCISOS_OBRIGATORIOS_ETP, type InsumosEtp, gerarEtp } from "./documentos";
 import type { AnalisePrecos, Cotacao, MetodoPreco, TipoFonte } from "./precos";
 import { type Dfd, type Documento, type Pendencia, dataValida } from "./tipos";
 
@@ -47,18 +47,20 @@ export interface DocumentoGerado {
   status: StatusDocumento;
   secoes: Documento["secoes"];
   pendencias: Pendencia[];
-  /** Instante da geração, em milissegundos. */
-  geradoEm: number;
+  /** Revisão do processo com que o documento foi gerado. */
+  revisao: number;
 }
 
 export interface EstadoProcesso {
   dfd: Dfd | null;
-  /** Instante do último salvamento do DFD, em milissegundos. */
-  dfdSalvoEm: number | null;
+  /**
+   * Contador de revisão do processo: sobe a cada mudança no DFD, nas cotações, no método ou no ETP.
+   * Não depende de relógio: duas gravações concorrentes nunca produzem a mesma revisão.
+   */
+  revisao: number;
   cotacoes: number;
+  /** `estimativa` é o valor total estimado (soma de quantidade × referência); `null` se faltar algum item. */
   analise: Pick<AnalisePrecos, "estimativa" | "alertas"> | null;
-  /** Instante da última análise de preços, em milissegundos. */
-  analiseEm: number | null;
   etp: DocumentoGerado | null;
   tr: DocumentoGerado | null;
 }
@@ -90,17 +92,46 @@ export function incisosObrigatoriosPendentes(etp: Pick<Documento, "secoes">): st
   });
 }
 
-const dfdDesatualizou = (e: EstadoProcesso, doc: DocumentoGerado) =>
-  (e.dfdSalvoEm !== null && e.dfdSalvoEm > doc.geradoEm) || (e.analiseEm !== null && e.analiseEm > doc.geradoEm);
-
-/** ETP gerado antes da última alteração do DFD ou da pesquisa de preços. */
-export function etpDesatualizado(e: EstadoProcesso): boolean {
-  return !!e.etp && dfdDesatualizou(e, e.etp);
+/**
+ * Incisos não obrigatórios do art. 18, §1º que estão sem conteúdo e sem justificativa de não
+ * contemplação (art. 18, §2º).
+ */
+export function incisosSemJustificativa(etp: Pick<Documento, "secoes">): string[] {
+  return etp.secoes.filter((s) => !s.obrigatoria && s.pendente).map((s) => s.id);
 }
 
-/** TR gerado antes do ETP vigente (ou de ETP que já ficou desatualizado). */
+export const FUNDAMENTO_JUSTIFICATIVA_ETP = "Lei 14.133/2021, art. 18, §2º";
+
+/**
+ * ETP da fase preparatória: aplica o art. 18, §2º por inteiro. Além dos incisos I, IV, VI, VIII e XIII,
+ * cada um dos demais precisa de conteúdo ou de justificativa; sem isso a pendência é bloqueante e o
+ * documento permanece em rascunho.
+ */
+export function gerarEtpDaFase(dfd: Dfd, insumos: Partial<InsumosEtp> = {}): Documento {
+  const etp = gerarEtp(dfd, insumos);
+  const faltam = new Set(incisosSemJustificativa(etp).map((id) => `ETP.${id}`));
+  const titulo = (campo: string) => etp.secoes.find((s) => `ETP.${s.id}` === campo)?.titulo ?? "";
+  return {
+    ...etp,
+    pendencias: etp.pendencias.map((p) => (faltam.has(p.campo) && !p.bloqueante
+      ? {
+          ...p,
+          mensagem: `Inciso ${p.campo.slice(4)} ("${titulo(p.campo)}") sem conteúdo e sem justificativa: o art. 18, §2º exige justificar cada inciso não contemplado.`,
+          bloqueante: true,
+          fundamento: FUNDAMENTO_JUSTIFICATIVA_ETP,
+        }
+      : p)),
+  };
+}
+
+/** ETP gerado em revisão anterior do processo: DFD, cotações ou método mudaram depois dele. */
+export function etpDesatualizado(e: EstadoProcesso): boolean {
+  return !!e.etp && e.etp.revisao !== e.revisao;
+}
+
+/** TR gerado em revisão anterior do processo (o ETP foi refeito ou os insumos mudaram). */
 export function trDesatualizado(e: EstadoProcesso): boolean {
-  return !!e.tr && (!e.etp || e.etp.geradoEm > e.tr.geradoEm || etpDesatualizado(e));
+  return !!e.tr && (!e.etp || etpDesatualizado(e) || e.tr.revisao !== e.revisao);
 }
 
 /** O que impede gerar o ETP. Lista vazia libera a geração. */
@@ -110,7 +141,7 @@ export function impedimentosEtp(e: EstadoProcesso): Pendencia[] {
   else if (bloqueantes(validarDfd(e.dfd)).length)
     p.push(bloqueio("DFD", "Resolva as pendências bloqueantes do DFD antes de gerar o ETP.", FUNDAMENTO_ETAPA.dfd));
   if (!e.analise || e.analise.estimativa === null)
-    p.push(bloqueio("precos", "Registre cotações válidas: o ETP exige a estimativa do valor da contratação.", "Lei 14.133/2021, art. 18, §1º, VI e §2º, e art. 23, caput"));
+    p.push(bloqueio("precos", "Registre cotações válidas para cada item do DFD: o ETP exige a estimativa do valor da contratação.", "Lei 14.133/2021, art. 18, §1º, VI e §2º, e art. 23, caput"));
   return p;
 }
 
@@ -121,7 +152,9 @@ export function impedimentosTr(e: EstadoProcesso): Pendencia[] {
   if (etpDesatualizado(e)) return [bloqueio("ETP", "O DFD ou a pesquisa de preços mudou depois do ETP. Gere o ETP novamente antes do TR.", fundamento)];
   if (e.etp.status !== "concluido") {
     const faltam = incisosObrigatoriosPendentes(e.etp);
-    const detalhe = faltam.length ? ` Incisos obrigatórios sem conteúdo: ${faltam.join(", ")}.` : "";
+    const semJustificativa = incisosSemJustificativa(e.etp);
+    const detalhe = (faltam.length ? ` Incisos obrigatórios sem conteúdo: ${faltam.join(", ")}.` : "")
+      + (semJustificativa.length ? ` Incisos sem conteúdo nem justificativa: ${semJustificativa.join(", ")}.` : "");
     return [bloqueio("ETP", `Conclua o ETP (sem pendência bloqueante) antes de gerar o TR.${detalhe}`, "Lei 14.133/2021, art. 18, §2º")];
   }
   return [];
@@ -167,7 +200,7 @@ export function andamentoProcesso(e: EstadoProcesso): AndamentoEtapa[] {
     situacao: e.cotacoes === 0 ? "nao_iniciada" : temEstimativa ? "concluida" : "em_andamento",
     bloqueios: temEstimativa ? [] : [bloqueio("precos", e.cotacoes === 0
       ? "Nenhuma cotação registrada."
-      : "Nenhuma cotação válida restou após a análise; amplie a pesquisa.", FUNDAMENTO_ETAPA.precos)],
+      : "Falta valor de referência válido para algum item do DFD; amplie a pesquisa.", FUNDAMENTO_ETAPA.precos)],
     avisos: (e.analise?.alertas ?? []).map((a) => aviso("precos", a, FUNDAMENTO_ETAPA.precos)),
   };
 
@@ -177,6 +210,38 @@ export function andamentoProcesso(e: EstadoProcesso): AndamentoEtapa[] {
     documento("etp", e.etp, impedimentosEtp(e), etpDesatualizado(e)),
     documento("tr", e.tr, impedimentosTr(e), trDesatualizado(e)),
   ];
+}
+
+/** Etapas cujo conteúdo instruiu a licitação: ficam travadas enquanto o processo estiver vinculado. */
+export const MENSAGEM_PROCESSO_VINCULADO =
+  "O processo está vinculado a uma licitação: DFD, cotações, ETP e TR não podem ser alterados. Desvincule a licitação antes de editar.";
+
+/** Depois do vínculo, a instrução do processo fica congelada até a licitação ser desvinculada. */
+export function edicaoBloqueadaPorVinculo(licitacaoId: string | null | undefined): string | null {
+  return licitacaoId ? MENSAGEM_PROCESSO_VINCULADO : null;
+}
+
+/**
+ * Regras do vínculo: um processo só aponta para uma licitação por vez, e a mesma licitação não pode
+ * instruir dois processos. Devolve a mensagem da recusa ou `null` se o vínculo pode ser gravado.
+ */
+export function recusaDoVinculo(v: { licitacaoAtual: string | null; licitacaoAlvo: string; processoQueJaUsa: string | null; processo: string }): string | null {
+  if (v.processoQueJaUsa && v.processoQueJaUsa !== v.processo) return "Esta licitação já está vinculada a outro processo da fase preparatória.";
+  if (v.licitacaoAtual && v.licitacaoAtual !== v.licitacaoAlvo) return "O processo já está vinculado a outra licitação. Desvincule antes de escolher outra.";
+  return null;
+}
+
+/** Índice do item do DFD a que a cotação se refere. Sem DFD salvo, só existe o item do PCA (índice 0). */
+export function validarItemCotacao(indice: number, itensDfd: number): string | null {
+  const total = Math.max(1, itensDfd);
+  if (!Number.isInteger(indice) || indice < 0 || indice >= total) return "Item do DFD inválido para a cotação.";
+  return null;
+}
+
+/** Itens com cotação registrada que deixariam de existir se o DFD passasse a ter `itensDfd` itens. */
+export function cotacoesSemItem(indicesDasCotacoes: number[], itensDfd: number): number[] {
+  const total = Math.max(1, itensDfd);
+  return [...new Set(indicesDasCotacoes.filter((i) => i >= total))].sort((a, b) => a - b);
 }
 
 export interface EntradaCotacao {

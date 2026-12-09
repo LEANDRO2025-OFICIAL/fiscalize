@@ -1,4 +1,5 @@
-import { and, asc, eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { Tx } from "@contratacao/db/client";
 import {
   cotacoesPreco, documentosPreparatorios, itensPlano, licitacao, processosPreparatorios,
@@ -6,9 +7,10 @@ import {
 } from "@contratacao/db/schema";
 import { planejamento } from "@contratacao/domain";
 import {
-  CAMPOS_ETP, CAMPOS_TR, FUNDAMENTO_PRECOS, MAX_COTACOES, MAX_ITENS_DFD, documentoSalvo, estadoDoProcesso, insumosPreenchidos,
-  montarItensDfd, numeroDecimal,
+  CAMPOS_ETP, CAMPOS_TR, FUNDAMENTO_PRECOS, INCISOS_JUSTIFICAVEIS, MAX_COTACOES, MAX_ITENS_DFD, analiseDoProcesso, campoJustificativa,
+  documentoSalvo, estadoDoProcesso, insumosPreenchidos, itensParaCotacao, justificativasDosInsumos, montarItensDfd, numeroDecimal,
 } from "@/lib/fase-preparatoria";
+import { VIOLACAO_UNICIDADE, erroDoBanco } from "@/lib/erro-banco";
 import { campo, dataCivil, gravarControle, identificador, rejeitar } from "@/lib/planejamento-controle";
 
 type Processo = typeof processosPreparatorios.$inferSelect;
@@ -43,31 +45,59 @@ async function carregar(tx: Tx, orgaoId: string, processo: Processo) {
   return { cotacoes, documentos, estado: estadoDoProcesso(processo, cotacoes.length, documentos) };
 }
 
-/** Refaz a análise com as cotações gravadas. Roda na transação que alterou as cotações ou o método. */
-async function analisar(tx: Tx, orgaoId: string, processoId: string, metodo: planejamento.MetodoPreco, agora: Date) {
+const proximaRevisao = sql`${processosPreparatorios.revisao} + 1`;
+const LICITACAO_JA_VINCULADA = "Esta licitação já está vinculada a outro processo da fase preparatória.";
+const ACOES_DE_EDICAO = ["salvar_dfd", "registrar_cotacao", "remover_cotacao", "definir_metodo", "gerar_etp", "gerar_tr"];
+
+/**
+ * Refaz a análise por item com as cotações gravadas e avança a revisão do processo. Roda na transação
+ * que alterou o DFD, as cotações ou o método, com a linha do processo já travada.
+ */
+async function analisar(tx: Tx, orgaoId: string, processo: Pick<Processo, "id" | "dfd" | "objeto">, metodo: planejamento.MetodoPreco, agora: Date) {
   const linhas = await tx.select().from(cotacoesPreco)
-    .where(and(eq(cotacoesPreco.orgaoId, orgaoId), eq(cotacoesPreco.processoId, processoId)))
+    .where(and(eq(cotacoesPreco.orgaoId, orgaoId), eq(cotacoesPreco.processoId, processo.id)))
     .orderBy(asc(cotacoesPreco.criadoEm), asc(cotacoesPreco.id));
-  const cotacoes: planejamento.Cotacao[] = linhas.map((c) => ({ fonte: c.fonte, tipo: c.tipo, valor: Number(c.valor), data: c.data }));
+  const cotacoes: planejamento.CotacaoItem[] = linhas.map((c) => ({ item: c.itemIndice, fonte: c.fonte, tipo: c.tipo, valor: Number(c.valor), data: c.data }));
   const hoje = hojeEmBrasilia.format(agora);
-  const resultado = cotacoes.length ? planejamento.analisarPrecos(cotacoes, { hoje, metodo }) : null;
-  const analise = resultado && { ...resultado, fundamento: FUNDAMENTO_PRECOS, alertas: [...resultado.alertas, ...planejamento.avisosPrazoFornecedor(resultado.consideradas, hoje)] };
+  const resultado = cotacoes.length ? planejamento.analisarPrecosPorItem(itensParaCotacao(processo), cotacoes, { hoje, metodo }) : null;
+  const analise = resultado && {
+    ...resultado,
+    fundamento: FUNDAMENTO_PRECOS,
+    alertas: [...resultado.alertas, ...planejamento.avisosPrazoFornecedor(resultado.itens.flatMap((i) => i.analise?.consideradas ?? []), hoje)],
+  };
   await tx.update(processosPreparatorios)
-    .set({ metodoPreco: metodo, analisePrecos: analise, analiseEm: agora, atualizadoEm: agora })
-    .where(doProcesso(orgaoId, processoId));
+    .set({ metodoPreco: metodo, analisePrecos: analise, analiseEm: agora, atualizadoEm: agora, revisao: proximaRevisao })
+    .where(doProcesso(orgaoId, processo.id));
   return {
     metodo,
     cotacoes: cotacoes.length,
-    estimativa: analise?.estimativa ?? null,
-    consideradas: analise?.consideradas.length ?? 0,
-    excluidas: analise?.excluidas.map((e) => ({ fonte: e.cotacao.fonte, motivo: e.motivo })) ?? [],
+    valorTotal: analise?.valorTotal ?? null,
+    itens: analise?.itens.map((i) => ({
+      item: i.indice + 1,
+      referencia: i.analise?.estimativa ?? null,
+      valorTotal: i.valorTotal,
+      consideradas: i.analise?.consideradas.length ?? 0,
+      excluidas: i.analise?.excluidas.map((e) => ({ fonte: e.cotacao.fonte, motivo: e.motivo })) ?? [],
+    })) ?? [],
   };
 }
 
 export async function POST(request: Request) {
+  try {
+    return await gravar(request);
+  } catch (erro) {
+    // Corrida entre dois vínculos à mesma licitação: o índice único parcial decide; quem perde recebe 409.
+    const banco = erroDoBanco(erro);
+    if (banco.codigo === VIOLACAO_UNICIDADE && banco.restricao === "processos_preparatorios_licitacao_uq") {
+      return NextResponse.json({ erro: LICITACAO_JA_VINCULADA }, { status: 409 });
+    }
+    throw erro;
+  }
+}
+
+function gravar(request: Request) {
   return gravarControle(request, async (form, tx, orgaoId, atorId, auditar) => {
     const acao = campo(form, "acao", 32, true);
-    const agora = new Date();
 
     if (acao === "criar_processo") {
       const itemId = identificador(form, "itemId");
@@ -93,6 +123,10 @@ export async function POST(request: Request) {
     const [processo] = await tx.select().from(processosPreparatorios).where(doProcesso(orgaoId, processoId)).for("update");
     if (!processo) rejeitar("Processo não encontrado.", 404);
     const resposta = { id: processo.id };
+    // Lido depois do bloqueio da linha: serve só de carimbo; a atualidade dos documentos vem da revisão.
+    const agora = new Date();
+    const travado = ACOES_DE_EDICAO.includes(acao) ? planejamento.edicaoBloqueadaPorVinculo(processo.licitacaoId) : null;
+    if (travado) rejeitar(travado, 409);
 
     if (acao === "salvar_dfd") {
       const prioridade = campo(form, "prioridade", 5, true);
@@ -115,10 +149,16 @@ export async function POST(request: Request) {
         dataPrevista: dataCivil(form, "dataPrevista") ?? "",
         prioridade,
       };
-      await tx.update(processosPreparatorios).set({ dfd, dfdSalvoEm: agora, atualizadoEm: agora }).where(doProcesso(orgaoId, processo.id));
+      const registradas = await tx.select({ item: cotacoesPreco.itemIndice }).from(cotacoesPreco)
+        .where(and(eq(cotacoesPreco.orgaoId, orgaoId), eq(cotacoesPreco.processoId, processo.id)));
+      const [semItem] = planejamento.cotacoesSemItem(registradas.map((c) => c.item), dfd.itens.length);
+      if (semItem !== undefined) rejeitar(`Há cotação registrada para o item ${semItem + 1}, que deixaria de existir. Remova as cotações desse item antes de reduzir a lista.`, 409);
+      await tx.update(processosPreparatorios).set({ dfd, dfdSalvoEm: agora }).where(doProcesso(orgaoId, processo.id));
+      // As quantidades entram no valor total: a análise é refeita (e a revisão avança) a cada DFD salvo.
+      const analise = await analisar(tx, orgaoId, { ...processo, dfd }, processo.metodoPreco, agora);
       const pendencias = planejamento.validarDfd({ ...dfd, id: processo.id, itemPcaId: processo.itemPlanoId, vinculadoPca: true });
       await auditar("alteracao", "processo_preparatorio", processo.id, {
-        etapa: "dfd", dfd, pendenciasBloqueantes: planejamento.bloqueantes(pendencias).map((p) => p.campo),
+        etapa: "dfd", dfd, pendenciasBloqueantes: planejamento.bloqueantes(pendencias).map((p) => p.campo), analise,
       });
       return resposta;
     }
@@ -131,14 +171,18 @@ export async function POST(request: Request) {
         data: dataCivil(form, "data", true) ?? "",
       }, hojeEmBrasilia.format(agora));
       if ("erro" in lida) rejeitar(lida.erro);
+      const indice = campo(form, "itemIndice", 3) || "0";
+      const itemIndice = /^\d{1,3}$/.test(indice) ? Number(indice) : Number.NaN;
+      const itemInvalido = planejamento.validarItemCotacao(itemIndice, processo.dfd?.itens.length ?? 0);
+      if (itemInvalido) rejeitar(itemInvalido);
       const existentes = await tx.select({ id: cotacoesPreco.id }).from(cotacoesPreco)
         .where(and(eq(cotacoesPreco.orgaoId, orgaoId), eq(cotacoesPreco.processoId, processo.id)));
       if (existentes.length >= MAX_COTACOES) rejeitar(`O processo aceita até ${MAX_COTACOES} cotações.`, 409);
       const { valor, ...dados } = lida.cotacao;
       const [cotacao] = await tx.insert(cotacoesPreco)
-        .values({ orgaoId, processoId: processo.id, ...dados, valor: valor.toFixed(2), registradoPorId: atorId }).returning();
-      await auditar("criacao", "cotacao_preco", cotacao!.id, { processoId: processo.id, ...lida.cotacao });
-      const analise = await analisar(tx, orgaoId, processo.id, processo.metodoPreco, agora);
+        .values({ orgaoId, processoId: processo.id, itemIndice, ...dados, valor: valor.toFixed(2), registradoPorId: atorId }).returning();
+      await auditar("criacao", "cotacao_preco", cotacao!.id, { processoId: processo.id, item: itemIndice + 1, ...lida.cotacao });
+      const analise = await analisar(tx, orgaoId, processo, processo.metodoPreco, agora);
       await auditar("alteracao", "processo_preparatorio", processo.id, { etapa: "precos", analise });
       return resposta;
     }
@@ -150,9 +194,9 @@ export async function POST(request: Request) {
         .returning();
       if (!removida) rejeitar("Cotação não encontrada.", 404);
       await auditar("exclusao", "cotacao_preco", removida.id, {
-        processoId: processo.id, fonte: removida.fonte, tipo: removida.tipo, valor: Number(removida.valor), data: removida.data,
+        processoId: processo.id, item: removida.itemIndice + 1, fonte: removida.fonte, tipo: removida.tipo, valor: Number(removida.valor), data: removida.data,
       });
-      const analise = await analisar(tx, orgaoId, processo.id, processo.metodoPreco, agora);
+      const analise = await analisar(tx, orgaoId, processo, processo.metodoPreco, agora);
       await auditar("alteracao", "processo_preparatorio", processo.id, { etapa: "precos", analise });
       return resposta;
     }
@@ -160,7 +204,7 @@ export async function POST(request: Request) {
     if (acao === "definir_metodo") {
       const metodo = planejamento.METODOS_PRECO.find((m) => m === campo(form, "metodo", 8, true));
       if (!metodo) rejeitar("Método de cálculo inválido.");
-      const analise = await analisar(tx, orgaoId, processo.id, metodo, agora);
+      const analise = await analisar(tx, orgaoId, processo, metodo, agora);
       await auditar("alteracao", "processo_preparatorio", processo.id, { etapa: "precos", analise });
       return resposta;
     }
@@ -173,17 +217,30 @@ export async function POST(request: Request) {
       const campos = tipo === "etp" ? CAMPOS_ETP : CAMPOS_TR;
       // Prazo e prorrogação integram a definição do objeto do TR: sem eles o texto sairia com lacuna.
       const exigido = (nome: string) => tipo === "tr" && (nome === "prazoVigencia" || nome === "prorrogacao");
-      const insumos = insumosPreenchidos(Object.fromEntries(campos.map((c) => [c.nome, campo(form, c.nome, 6000, exigido(c.nome))])));
-      const precos = processo.analisePrecos ?? undefined;
+      const textos = insumosPreenchidos(Object.fromEntries(campos.map((c) => [c.nome, campo(form, c.nome, 6000, exigido(c.nome))])));
+      // Art. 18, §2º: a justificativa só vale (e só é gravada) para o inciso que ficou sem texto.
+      const justificativas = tipo === "etp"
+        ? insumosPreenchidos(Object.fromEntries(CAMPOS_ETP
+          .filter((c) => INCISOS_JUSTIFICAVEIS.includes(c.inciso) && !textos[c.nome])
+          .map((c) => [campoJustificativa(c.inciso), campo(form, campoJustificativa(c.inciso), 2000)])))
+        : {};
+      const insumos = { ...textos, ...justificativas };
+      const precosPorItem = analiseDoProcesso(processo) ?? undefined;
       const etp = documentos.find((d) => d.tipo === "etp");
       const doc = tipo === "etp"
-        ? planejamento.gerarEtp(estado.dfd!, { ...insumos, ...(precos && { precos }) })
-        : planejamento.gerarTr(documentoSalvo(etp!), { ...insumos, ...(precos && { precos }) });
+        ? planejamento.gerarEtpDaFase(estado.dfd!, { ...textos, justificativas: justificativasDosInsumos(justificativas), ...(precosPorItem && { precosPorItem }) })
+        : planejamento.gerarTr(documentoSalvo(etp!), { ...textos, ...(precosPorItem && { precosPorItem }) });
       const status = planejamento.statusDocumento(doc);
       const versao = (documentos.find((d) => d.tipo === tipo)?.versao ?? 0) + 1;
+      // Gerar o ETP é uma mudança do processo: a revisão avança e o TR anterior deixa de ser atual.
+      // O TR não muda a revisão; ele registra a que encontrou.
+      const [atualizado] = await tx.update(processosPreparatorios)
+        .set({ atualizadoEm: agora, ...(tipo === "etp" && { revisao: proximaRevisao }) })
+        .where(doProcesso(orgaoId, processo.id)).returning({ revisao: processosPreparatorios.revisao });
+      const revisaoProcesso = atualizado!.revisao;
       const dados = {
         versao, titulo: doc.titulo, aviso: doc.aviso, secoes: doc.secoes, pendencias: doc.pendencias,
-        insumos, status, geradoPorId: atorId, geradoEm: agora,
+        insumos, status, revisaoProcesso, geradoPorId: atorId, geradoEm: agora,
       };
       const [salvo] = await tx.insert(documentosPreparatorios)
         .values({ orgaoId, processoId: processo.id, tipo, ...dados })
@@ -191,9 +248,8 @@ export async function POST(request: Request) {
           target: [documentosPreparatorios.orgaoId, documentosPreparatorios.processoId, documentosPreparatorios.tipo],
           set: dados,
         }).returning({ id: documentosPreparatorios.id });
-      await tx.update(processosPreparatorios).set({ atualizadoEm: agora }).where(doProcesso(orgaoId, processo.id));
       await auditar(versao === 1 ? "criacao" : "alteracao", "documento_preparatorio", salvo!.id, {
-        processoId: processo.id, tipo, versao, status, insumos,
+        processoId: processo.id, tipo, versao, status, revisaoProcesso, insumos,
         secoesPendentes: doc.secoes.filter((s) => s.pendente).map((s) => s.id),
         pendenciasBloqueantes: planejamento.bloqueantes(doc.pendencias).map((p) => p.campo),
       });
@@ -206,9 +262,25 @@ export async function POST(request: Request) {
       const [alvo] = await tx.select({ id: licitacao.id, numero: licitacao.numero }).from(licitacao)
         .where(and(eq(licitacao.organizacaoId, orgaoId), eq(licitacao.id, licitacaoId)));
       if (!alvo) rejeitar("Licitação não encontrada.", 404);
+      const [outro] = await tx.select({ id: processosPreparatorios.id }).from(processosPreparatorios)
+        .where(and(eq(processosPreparatorios.orgaoId, orgaoId), eq(processosPreparatorios.licitacaoId, alvo.id), ne(processosPreparatorios.id, processo.id)));
+      const recusa = planejamento.recusaDoVinculo({
+        processo: processo.id, licitacaoAtual: processo.licitacaoId, licitacaoAlvo: alvo.id, processoQueJaUsa: outro?.id ?? null,
+      });
+      if (recusa) rejeitar(recusa, 409);
+      if (processo.licitacaoId === alvo.id) return resposta;
       await tx.update(processosPreparatorios).set({ licitacaoId: alvo.id, atualizadoEm: agora }).where(doProcesso(orgaoId, processo.id));
       await auditar("alteracao", "processo_preparatorio", processo.id, {
-        licitacaoId: alvo.id, licitacaoNumero: alvo.numero, licitacaoAnteriorId: processo.licitacaoId,
+        etapa: "licitacao", acao: "vincular_licitacao", licitacaoId: alvo.id, licitacaoNumero: alvo.numero,
+      });
+      return resposta;
+    }
+
+    if (acao === "desvincular_licitacao") {
+      if (!processo.licitacaoId) rejeitar("O processo não está vinculado a nenhuma licitação.", 409);
+      await tx.update(processosPreparatorios).set({ licitacaoId: null, atualizadoEm: agora }).where(doProcesso(orgaoId, processo.id));
+      await auditar("alteracao", "processo_preparatorio", processo.id, {
+        etapa: "licitacao", acao: "desvincular_licitacao", licitacaoAnteriorId: processo.licitacaoId,
       });
       return resposta;
     }

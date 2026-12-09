@@ -1,5 +1,5 @@
 import { validarDfd } from "./dfd";
-import type { AnalisePrecos } from "./precos";
+import { type AnalisePrecos, type AnalisePrecosItens, textoPrecosPorItem } from "./precos";
 import {
   AVISO_REVISAO, PREENCHER, brl,
   type Dfd, type Documento, type Pendencia, type SecaoDocumento,
@@ -17,6 +17,10 @@ export interface InsumosEtp {
   impactosAmbientais: string;
   viabilidade: string;
   precos: AnalisePrecos;
+  /** Pesquisa de preços por item do DFD; quando informada, prevalece sobre `precos` no inciso VI. */
+  precosPorItem: AnalisePrecosItens;
+  /** Justificativa de não contemplação (art. 18, §2º), por inciso não obrigatório: { III: "...", XII: "..." }. */
+  justificativas: Record<string, string>;
 }
 
 const FUND = "Lei 14.133/2021, art. 18, §1º e §2º";
@@ -64,7 +68,7 @@ export function gerarEtp(dfd: Dfd, insumos: Partial<InsumosEtp> = {}): Documento
     III: insumos.requisitos,
     IV: insumos.estimativaQuantidades ?? quantidades,
     V: insumos.levantamentoMercado,
-    VI: textoPrecos(insumos.precos),
+    VI: textoPrecosPorItem(insumos.precosPorItem) ?? textoPrecos(insumos.precos),
     VII: insumos.solucao,
     VIII: insumos.parcelamento,
     IX: insumos.resultados,
@@ -76,6 +80,10 @@ export function gerarEtp(dfd: Dfd, insumos: Partial<InsumosEtp> = {}): Documento
   const secoes: SecaoDocumento[] = INCISOS.map(({ id, titulo }) => {
     const obrigatoria = INCISOS_OBRIGATORIOS_ETP.includes(id);
     const c = conteudo[id];
+    const justificativa = obrigatoria ? undefined : insumos.justificativas?.[id];
+    // Art. 18, §2º: inciso não obrigatório pode ficar de fora, desde que a ausência seja justificada.
+    if (!ok(c) && ok(justificativa))
+      return { id, titulo, texto: `Não contemplado neste estudo. Justificativa: ${justificativa.trim()}`, obrigatoria, pendente: false, justificada: true };
     const pendente = !ok(c);
     if (pendente) {
       pend.push({
@@ -89,7 +97,8 @@ export function gerarEtp(dfd: Dfd, insumos: Partial<InsumosEtp> = {}): Documento
     }
     return { id, titulo, texto: pendente ? PREENCHER(titulo) : (c as string), obrigatoria, pendente };
   });
-  if (insumos.precos) insumos.precos.alertas.forEach((a) => pend.push({ campo: "ETP.VI", mensagem: a, bloqueante: false, fundamento: insumos.precos?.fundamento ?? FUND }));
+  const precos = insumos.precosPorItem ?? insumos.precos;
+  if (precos) precos.alertas.forEach((a) => pend.push({ campo: "ETP.VI", mensagem: a, bloqueante: false, fundamento: precos.fundamento ?? FUND }));
   return { titulo: `Estudo Técnico Preliminar — DFD ${dfd.id}`, secoes, pendencias: pend, aviso: AVISO_REVISAO };
 }
 
@@ -105,6 +114,8 @@ export interface InsumosTr {
   selecaoFornecedor: string;
   adequacaoOrcamentaria: string;
   precos: AnalisePrecos;
+  /** Pesquisa de preços por item do DFD; quando informada, prevalece sobre `precos` na alínea i. */
+  precosPorItem: AnalisePrecosItens;
 }
 
 const ALINEAS: { id: string; titulo: string }[] = [
@@ -123,7 +134,8 @@ const ALINEAS: { id: string; titulo: string }[] = [
 export function gerarTr(etp: Documento, insumos: Partial<InsumosTr> = {}): Documento {
   const sec = (id: string) => {
     const s = etp.secoes.find((x) => x.id === id);
-    return s && !s.pendente ? s.texto : undefined;
+    // Inciso só justificado (art. 18, §2º) não tem conteúdo a herdar: o TR precisa receber o texto.
+    return s && !s.pendente && !s.justificada ? s.texto : undefined;
   };
   const objeto = insumos.objeto ?? sec("IV");
   const a = objeto
@@ -138,7 +150,7 @@ export function gerarTr(etp: Documento, insumos: Partial<InsumosTr> = {}): Docum
     f: insumos.modeloGestao,
     g: insumos.medicaoPagamento,
     h: insumos.selecaoFornecedor,
-    i: textoPrecos(insumos.precos) ?? sec("VI"),
+    i: textoPrecosPorItem(insumos.precosPorItem) ?? textoPrecos(insumos.precos) ?? sec("VI"),
     j: insumos.adequacaoOrcamentaria,
   };
   const pend: Pendencia[] = [];

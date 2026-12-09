@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, date, foreignKey, index, integer, jsonb, numeric, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { check, date, foreignKey, index, integer, jsonb, numeric, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { licitacao } from "./licitacao";
 import { organizacao } from "./organizacao";
 import { itensPlano } from "./planejamento-controle";
@@ -30,7 +30,7 @@ export interface CotacaoAnalisada {
   valor: number;
   data: string;
 }
-export interface AnalisePrecosPreparatoria {
+export interface AnaliseItemPreparatoria {
   metodo: (typeof metodosPreco)[number];
   estimativa: number | null;
   media: number | null;
@@ -45,12 +45,23 @@ export interface AnalisePrecosPreparatoria {
   fundamento: string;
   aviso: string;
 }
+/** Pesquisa de preços por item do DFD, com o valor total estimado (soma de quantidade × referência). */
+export interface AnalisePrecosPreparatoria {
+  metodo: (typeof metodosPreco)[number];
+  itens: { indice: number; descricao: string; quantidade: number; unidade: string; analise: AnaliseItemPreparatoria | null; valorTotal: number | null }[];
+  valorTotal: number | null;
+  alertas: string[];
+  criterios: string;
+  fundamento: string;
+  aviso: string;
+}
 export interface SecaoPreparatoria {
   id: string;
   titulo: string;
   texto: string;
   obrigatoria: boolean;
   pendente: boolean;
+  justificada?: boolean;
 }
 export interface PendenciaPreparatoria {
   campo: string;
@@ -70,6 +81,7 @@ export const processosPreparatorios = pgTable("processos_preparatorios", {
   analisePrecos: jsonb("analise_precos").$type<AnalisePrecosPreparatoria>(),
   analiseEm: instante("analise_em"),
   licitacaoId: uuid("licitacao_id"),
+  revisao: integer("revisao").notNull().default(0),
   criadoPorId: uuid("criado_por_id").notNull().references(() => usuario.id),
   criadoEm: instante("criado_em").notNull().defaultNow(),
   atualizadoEm: instante("atualizado_em").notNull().defaultNow(),
@@ -79,13 +91,15 @@ export const processosPreparatorios = pgTable("processos_preparatorios", {
   check("processos_preparatorios_metodo_preco_check", sql`${t.metodoPreco} IN ('mediana', 'media', 'menor')`),
   unique().on(t.orgaoId, t.itemPlanoId),
   unique().on(t.orgaoId, t.id),
-  index("processos_preparatorios_licitacao_idx").on(t.orgaoId, t.licitacaoId),
+  check("processos_preparatorios_revisao_check", sql`${t.revisao} >= 0`),
+  uniqueIndex("processos_preparatorios_licitacao_uq").on(t.orgaoId, t.licitacaoId).where(sql`${t.licitacaoId} IS NOT NULL`),
 ]);
 
 export const cotacoesPreco = pgTable("cotacoes_preco", {
   id: id(),
   orgaoId: orgao(),
   processoId: uuid("processo_id").notNull(),
+  itemIndice: integer("item_indice").notNull().default(0),
   fonte: text("fonte").notNull(),
   tipo: text("tipo", { enum: tiposFontePreco }).notNull(),
   valor: numeric("valor", { precision: 15, scale: 2 }).notNull(),
@@ -96,6 +110,7 @@ export const cotacoesPreco = pgTable("cotacoes_preco", {
   foreignKey({ columns: [t.orgaoId, t.processoId], foreignColumns: [processosPreparatorios.orgaoId, processosPreparatorios.id] }),
   check("cotacoes_preco_tipo_check", sql`${t.tipo} IN ('painel_precos', 'contratacao_similar', 'midia_especializada', 'fornecedor', 'nota_fiscal')`),
   check("cotacoes_preco_valor_check", sql`${t.valor} > 0`),
+  check("cotacoes_preco_item_indice_check", sql`${t.itemIndice} >= 0`),
   index("cotacoes_preco_processo_idx").on(t.orgaoId, t.processoId),
 ]);
 
@@ -111,6 +126,7 @@ export const documentosPreparatorios = pgTable("documentos_preparatorios", {
   pendencias: jsonb("pendencias").$type<PendenciaPreparatoria[]>().notNull(),
   insumos: jsonb("insumos").$type<Record<string, string>>().notNull(),
   status: text("status", { enum: statusDocumentoPreparatorio }).notNull().default("rascunho"),
+  revisaoProcesso: integer("revisao_processo").notNull().default(0),
   geradoPorId: uuid("gerado_por_id").notNull().references(() => usuario.id),
   geradoEm: instante("gerado_em").notNull().defaultNow(),
 }, (t) => [
@@ -118,5 +134,6 @@ export const documentosPreparatorios = pgTable("documentos_preparatorios", {
   check("documentos_preparatorios_tipo_check", sql`${t.tipo} IN ('etp', 'tr')`),
   check("documentos_preparatorios_versao_check", sql`${t.versao} > 0`),
   check("documentos_preparatorios_status_check", sql`${t.status} IN ('rascunho', 'concluido')`),
+  check("documentos_preparatorios_revisao_processo_check", sql`${t.revisaoProcesso} >= 0`),
   unique().on(t.orgaoId, t.processoId, t.tipo),
 ]);

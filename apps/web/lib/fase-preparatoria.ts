@@ -10,18 +10,35 @@ type DocumentoSalvo = typeof documentosPreparatorios.$inferSelect;
 export const MAX_ITENS_DFD = 30;
 export const MAX_COTACOES = 60;
 
+// `inciso` é o inciso do art. 18, §1º que o campo preenche. Os não obrigatórios aceitam, no lugar do
+// texto, a justificativa de não contemplação exigida pelo art. 18, §2º.
 export const CAMPOS_ETP = [
-  { nome: "requisitos", rotulo: "Requisitos da contratação" },
-  { nome: "estimativaQuantidades", rotulo: "Estimativas das quantidades", dica: "Se vazio, usa os itens e as quantidades do DFD." },
-  { nome: "levantamentoMercado", rotulo: "Levantamento de mercado" },
-  { nome: "solucao", rotulo: "Descrição da solução como um todo" },
-  { nome: "parcelamento", rotulo: "Justificativas para o parcelamento ou não da solução", obrigatorio: true },
-  { nome: "resultados", rotulo: "Resultados pretendidos" },
-  { nome: "providencias", rotulo: "Providências prévias da Administração" },
-  { nome: "contratacoesCorrelatas", rotulo: "Contratações correlatas e/ou interdependentes" },
-  { nome: "impactosAmbientais", rotulo: "Impactos ambientais e medidas de tratamento" },
-  { nome: "viabilidade", rotulo: "Posicionamento conclusivo sobre a adequação da contratação", obrigatorio: true },
+  { nome: "requisitos", inciso: "III", rotulo: "Requisitos da contratação" },
+  { nome: "estimativaQuantidades", inciso: "IV", rotulo: "Estimativas das quantidades", dica: "Se vazio, usa os itens e as quantidades do DFD.", semJustificativa: true },
+  { nome: "levantamentoMercado", inciso: "V", rotulo: "Levantamento de mercado" },
+  { nome: "solucao", inciso: "VII", rotulo: "Descrição da solução como um todo" },
+  { nome: "parcelamento", inciso: "VIII", rotulo: "Justificativas para o parcelamento ou não da solução", obrigatorio: true },
+  { nome: "resultados", inciso: "IX", rotulo: "Resultados pretendidos" },
+  { nome: "providencias", inciso: "X", rotulo: "Providências prévias da Administração" },
+  { nome: "contratacoesCorrelatas", inciso: "XI", rotulo: "Contratações correlatas e/ou interdependentes" },
+  { nome: "impactosAmbientais", inciso: "XII", rotulo: "Impactos ambientais e medidas de tratamento" },
+  { nome: "viabilidade", inciso: "XIII", rotulo: "Posicionamento conclusivo sobre a adequação da contratação", obrigatorio: true },
 ] as const;
+
+/** Incisos do ETP que admitem justificativa de não contemplação (art. 18, §2º). */
+export const INCISOS_JUSTIFICAVEIS: readonly string[] = CAMPOS_ETP
+  .filter((c) => !("obrigatorio" in c) && !("semJustificativa" in c)).map((c) => c.inciso);
+
+/** Nome do campo de formulário (e da chave gravada em `insumos`) com a justificativa do inciso. */
+export const campoJustificativa = (inciso: string) => `justificativa_${inciso}`;
+
+/** Separa, dos insumos gravados, as justificativas por inciso que o motor do ETP recebe. */
+export function justificativasDosInsumos(insumos: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(INCISOS_JUSTIFICAVEIS.flatMap((inciso) => {
+    const texto = insumos[campoJustificativa(inciso)];
+    return texto ? [[inciso, texto] as const] : [];
+  }));
+}
 
 export const CAMPOS_TR = [
   { nome: "objeto", rotulo: "Definição do objeto", dica: "Se vazio, usa as quantidades do ETP." },
@@ -36,7 +53,9 @@ export const CAMPOS_TR = [
   { nome: "adequacaoOrcamentaria", rotulo: "Adequação orçamentária", obrigatorio: true },
 ] as const;
 
-export type CampoDocumento = { nome: string; rotulo: string; dica?: string; obrigatorio?: boolean; curto?: boolean };
+export type CampoDocumento = {
+  nome: string; rotulo: string; dica?: string; obrigatorio?: boolean; curto?: boolean; inciso?: string; semJustificativa?: boolean;
+};
 
 /** Número decimal não negativo em notação brasileira ou com ponto ("1.234,56", "1234.56"). */
 export function numeroDecimal(texto: string, casas: number): number | null {
@@ -91,19 +110,29 @@ export function documentoSalvo(doc: DocumentoSalvo): planejamento.Documento {
 }
 
 const gerado = (doc: DocumentoSalvo | undefined): planejamento.DocumentoGerado | null =>
-  doc ? { status: doc.status, secoes: doc.secoes, pendencias: doc.pendencias, geradoEm: doc.geradoEm.getTime() } : null;
+  doc ? { status: doc.status, secoes: doc.secoes, pendencias: doc.pendencias, revisao: doc.revisaoProcesso } : null;
+
+/** Análise por item gravada no processo. Registro em formato anterior (sem itens) conta como ausente. */
+export function analiseDoProcesso(processo: Pick<Processo, "analisePrecos">): planejamento.AnalisePrecosItens | null {
+  const analise = processo.analisePrecos;
+  return analise && Array.isArray(analise.itens) ? analise : null;
+}
+
+/** Itens que recebem cotação: os do DFD salvo ou, antes dele, o próprio objeto do item do PCA. */
+export function itensParaCotacao(processo: Pick<Processo, "dfd" | "objeto">): Pick<planejamento.ItemDfd, "descricao" | "quantidade" | "unidade">[] {
+  return processo.dfd?.itens.length ? processo.dfd.itens : [{ descricao: processo.objeto, quantidade: 0, unidade: "" }];
+}
 
 export function estadoDoProcesso(
-  processo: Pick<Processo, "id" | "itemPlanoId" | "dfd" | "dfdSalvoEm" | "analisePrecos" | "analiseEm">,
+  processo: Pick<Processo, "id" | "itemPlanoId" | "dfd" | "revisao" | "analisePrecos">,
   cotacoes: number,
   documentos: DocumentoSalvo[],
 ): planejamento.EstadoProcesso {
   return {
     dfd: dfdDoProcesso(processo),
-    dfdSalvoEm: processo.dfdSalvoEm?.getTime() ?? null,
+    revisao: processo.revisao,
     cotacoes,
-    analise: processo.analisePrecos,
-    analiseEm: processo.analiseEm?.getTime() ?? null,
+    analise: ((a) => a && { estimativa: a.valorTotal, alertas: a.alertas })(analiseDoProcesso(processo)),
     etp: gerado(documentos.find((d) => d.tipo === "etp")),
     tr: gerado(documentos.find((d) => d.tipo === "tr")),
   };

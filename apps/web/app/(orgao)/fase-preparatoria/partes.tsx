@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { planejamento } from "@contratacao/domain";
 import { CampoControle, campoControle, linkControle } from "@/components/campos-controle";
 import { Selo } from "@/components/ui";
-import type { CampoDocumento } from "@/lib/fase-preparatoria";
+import { INCISOS_JUSTIFICAVEIS, campoJustificativa, type CampoDocumento } from "@/lib/fase-preparatoria";
 
 type Tom = "neutro" | "primario" | "sucesso" | "alerta" | "erro";
 
@@ -41,6 +41,7 @@ export function Secoes({ secoes }: { secoes: planejamento.SecaoDocumento[] }) {
         <details key={secao.id} className="px-5 py-3 text-sm">
           <summary className="cursor-pointer font-medium">
             {secao.id} — {secao.titulo}
+            {secao.justificada && <span className="ml-2 align-middle"><Selo tom="neutro">Não contemplado, com justificativa</Selo></span>}
             {secao.pendente && <span className="ml-2 align-middle"><Selo tom={secao.obrigatoria ? "erro" : "alerta"}>Sem conteúdo</Selo></span>}
           </summary>
           <p className="mt-2 whitespace-pre-wrap text-texto-suave">{secao.texto}</p>
@@ -53,13 +54,24 @@ export function Secoes({ secoes }: { secoes: planejamento.SecaoDocumento[] }) {
 export function CamposDocumento({ campos, valores }: { campos: readonly CampoDocumento[]; valores: Record<string, string> }) {
   return (
     <>
-      {campos.map((c) => (
-        <CampoControle key={c.nome} rotulo={c.obrigatorio ? `${c.rotulo} (obrigatório)` : c.rotulo} dica={c.dica} amplo={!c.curto}>
-          {c.curto
-            ? <input name={c.nome} maxLength={200} required={c.obrigatorio} defaultValue={valores[c.nome]} className={campoControle} />
-            : <textarea name={c.nome} rows={3} maxLength={6000} defaultValue={valores[c.nome]} className={campoControle} />}
-        </CampoControle>
-      ))}
+      {campos.map((c) => {
+        // Art. 18, §2º: inciso não obrigatório do ETP aceita justificativa no lugar do texto.
+        const justificavel = c.inciso !== undefined && INCISOS_JUSTIFICAVEIS.includes(c.inciso);
+        return (
+          <div key={c.nome} className={c.curto ? undefined : "space-y-2 sm:col-span-2"}>
+            <CampoControle rotulo={`${c.inciso ? `${c.inciso} — ` : ""}${c.obrigatorio ? `${c.rotulo} (obrigatório)` : c.rotulo}`} dica={c.dica} amplo={!c.curto}>
+              {c.curto
+                ? <input name={c.nome} maxLength={200} required={c.obrigatorio} defaultValue={valores[c.nome]} className={campoControle} />
+                : <textarea name={c.nome} rows={3} maxLength={6000} defaultValue={valores[c.nome]} className={campoControle} />}
+            </CampoControle>
+            {justificavel && (
+              <CampoControle rotulo={`Justificativa de não contemplação do inciso ${c.inciso}`} dica="Preencha só se o campo acima ficar em branco (art. 18, §2º)." amplo>
+                <input name={campoJustificativa(c.inciso!)} maxLength={2000} defaultValue={valores[campoJustificativa(c.inciso!)]} className={campoControle} />
+              </CampoControle>
+            )}
+          </div>
+        );
+      })}
     </>
   );
 }

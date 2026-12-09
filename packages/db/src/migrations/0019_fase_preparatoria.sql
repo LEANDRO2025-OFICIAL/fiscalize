@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS processos_preparatorios (
   analise_precos jsonb,
   analise_em timestamptz,
   licitacao_id uuid,
+  revisao integer NOT NULL DEFAULT 0 CHECK (revisao >= 0),
   criado_por_id uuid NOT NULL REFERENCES usuario(id),
   criado_em timestamptz NOT NULL DEFAULT now(),
   atualizado_em timestamptz NOT NULL DEFAULT now(),
@@ -23,12 +24,27 @@ CREATE TABLE IF NOT EXISTS processos_preparatorios (
   UNIQUE (orgao_id, item_plano_id),
   UNIQUE (orgao_id, id)
 );
-CREATE INDEX IF NOT EXISTS processos_preparatorios_licitacao_idx ON processos_preparatorios(orgao_id, licitacao_id);
+-- Contador de revisão: sobe a cada mudança em DFD, cotações, método ou ETP. O documento gerado guarda a
+-- revisão em que nasceu; é atual enquanto ela coincidir com a do processo (sem depender de relógio).
+ALTER TABLE processos_preparatorios ADD COLUMN IF NOT EXISTS revisao integer NOT NULL DEFAULT 0 CHECK (revisao >= 0);
+-- Uma licitação instrui no máximo um processo. O índice único parcial substitui o índice simples anterior.
+DROP INDEX IF EXISTS processos_preparatorios_licitacao_idx;
+-- Banco que recebeu a versão anterior desta migração pode ter a mesma licitação em mais de um processo
+-- (era permitido). Fica o vínculo do processo mais antigo; os demais são desfeitos para o índice nascer.
+-- Depois do índice a duplicidade não se repete, então reaplicar não altera nada.
+UPDATE processos_preparatorios p SET licitacao_id = NULL
+WHERE p.licitacao_id IS NOT NULL AND EXISTS (
+  SELECT 1 FROM processos_preparatorios o
+  WHERE o.orgao_id = p.orgao_id AND o.licitacao_id = p.licitacao_id AND (o.criado_em, o.id) < (p.criado_em, p.id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS processos_preparatorios_licitacao_uq
+  ON processos_preparatorios(orgao_id, licitacao_id) WHERE licitacao_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS cotacoes_preco (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   orgao_id uuid NOT NULL REFERENCES organizacao(id),
   processo_id uuid NOT NULL,
+  item_indice integer NOT NULL DEFAULT 0 CHECK (item_indice >= 0),
   fonte text NOT NULL,
   tipo text NOT NULL CHECK (tipo IN ('painel_precos', 'contratacao_similar', 'midia_especializada', 'fornecedor', 'nota_fiscal')),
   valor numeric(15,2) NOT NULL CHECK (valor > 0),
@@ -38,6 +54,8 @@ CREATE TABLE IF NOT EXISTS cotacoes_preco (
   FOREIGN KEY (orgao_id, processo_id) REFERENCES processos_preparatorios(orgao_id, id)
 );
 CREATE INDEX IF NOT EXISTS cotacoes_preco_processo_idx ON cotacoes_preco(orgao_id, processo_id);
+-- Cada cotação pertence a um item do DFD (posição do item na lista, a partir de 0).
+ALTER TABLE cotacoes_preco ADD COLUMN IF NOT EXISTS item_indice integer NOT NULL DEFAULT 0 CHECK (item_indice >= 0);
 
 CREATE TABLE IF NOT EXISTS documentos_preparatorios (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -51,11 +69,13 @@ CREATE TABLE IF NOT EXISTS documentos_preparatorios (
   pendencias jsonb NOT NULL,
   insumos jsonb NOT NULL,
   status text NOT NULL DEFAULT 'rascunho' CHECK (status IN ('rascunho', 'concluido')),
+  revisao_processo integer NOT NULL DEFAULT 0 CHECK (revisao_processo >= 0),
   gerado_por_id uuid NOT NULL REFERENCES usuario(id),
   gerado_em timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (orgao_id, processo_id) REFERENCES processos_preparatorios(orgao_id, id),
   UNIQUE (orgao_id, processo_id, tipo)
 );
+ALTER TABLE documentos_preparatorios ADD COLUMN IF NOT EXISTS revisao_processo integer NOT NULL DEFAULT 0 CHECK (revisao_processo >= 0);
 
 DO $$ DECLARE t text; BEGIN
   FOREACH t IN ARRAY ARRAY['processos_preparatorios','cotacoes_preco','documentos_preparatorios'] LOOP
