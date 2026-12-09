@@ -72,7 +72,7 @@ interface Linha {
   celulas: string[];
 }
 
-function tokenizar(texto: string): { linhas: Linha[]; sep: string } {
+function tokenizar(texto: string): { linhas: Linha[]; erro?: ErroCsv } {
   const t = texto.replace(/^﻿/, "");
   const primeira = t.split(/\r?\n/, 1)[0] ?? "";
   let pv = 0;
@@ -88,6 +88,7 @@ function tokenizar(texto: string): { linhas: Linha[]; sep: string } {
   let cel = "";
   let atual: string[] = [];
   let emAspas = false;
+  let aposAspas = false;
   let nLinha = 1;
   let inicio = 1;
   const fecharLinha = () => {
@@ -103,24 +104,33 @@ function tokenizar(texto: string): { linhas: Linha[]; sep: string } {
         if (t[i + 1] === '"') {
           cel += '"';
           i++;
-        } else emAspas = false;
+        } else {
+          emAspas = false;
+          aposAspas = true;
+        }
       } else {
         if (c === "\n") nLinha++;
         cel += c;
       }
-    } else if (c === '"') emAspas = true;
-    else if (c === sep) {
+    } else if (c === sep) {
       atual.push(cel);
       cel = "";
+      aposAspas = false;
     } else if (c === "\n" || c === "\r") {
       if (c === "\r" && t[i + 1] === "\n") i++;
       fecharLinha();
+      aposAspas = false;
       nLinha++;
       inicio = nLinha;
+    } else if (c === '"' && !aposAspas && cel.trim() === "") {
+      emAspas = true;
+    } else if (c === '"' || (aposAspas && c.trim() !== "")) {
+      return { linhas, erro: { linha: inicio, motivo: "Aspas em posição inválida." } };
     } else cel += c;
   }
+  if (emAspas) return { linhas, erro: { linha: inicio, motivo: "Campo entre aspas sem fechamento." } };
   if (cel !== "" || atual.length > 0) fecharLinha();
-  return { linhas, sep };
+  return { linhas };
 }
 
 export function parseCsvErp(
@@ -129,7 +139,8 @@ export function parseCsvErp(
 ): { registros: RegistroErp[]; erros: ErroCsv[] } {
   const registros: RegistroErp[] = [];
   const erros: ErroCsv[] = [];
-  const { linhas } = tokenizar(texto);
+  const { linhas, erro } = tokenizar(texto);
+  if (erro) return { registros, erros: [erro] };
   const cab = linhas[0];
   if (!cab) return { registros, erros: [{ linha: 1, motivo: "Arquivo vazio ou sem cabeçalho." }] };
 
@@ -160,6 +171,10 @@ export function parseCsvErp(
   };
 
   for (const l of linhas.slice(1)) {
+    if (l.celulas.length !== cab.celulas.length) {
+      erros.push({ linha: l.numero, motivo: "Quantidade de colunas diferente do cabeçalho." });
+      continue;
+    }
     const problemas: string[] = [];
     const numeroContrato = get(l, "numeroContrato");
     if (!numeroContrato) problemas.push("número do contrato vazio");

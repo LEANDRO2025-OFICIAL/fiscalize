@@ -58,6 +58,18 @@ describe("parsers", () => {
     expect(r.registros).toHaveLength(1);
     expect(r.erros[0]?.linha).toBe(4);
   });
+  it("rejeita aspas malformadas e linhas com quantidade incorreta de colunas", () => {
+    const cabecalho = "numero;cnpj;objeto;valor;data assinatura";
+    const semFechamento = parseCsvErp(`${cabecalho}\n1/2025;00000000000000;X;10;"2025-02-01`);
+    expect(semFechamento.registros).toEqual([]);
+    expect(semFechamento.erros).toEqual([{ linha: 2, motivo: "Campo entre aspas sem fechamento." }]);
+    const aspasInvalidas = parseCsvErp(`${cabecalho}\n1/2025;00000000000000;"X"extra;10;2025-02-01`);
+    expect(aspasInvalidas.registros).toEqual([]);
+    expect(aspasInvalidas.erros).toEqual([{ linha: 2, motivo: "Aspas em posição inválida." }]);
+    const colunaExtra = parseCsvErp(`${cabecalho}\n1/2025;00000000000000;X;10;2025-02-01;extra`);
+    expect(colunaExtra.registros).toEqual([]);
+    expect(colunaExtra.erros).toEqual([{ linha: 2, motivo: "Quantidade de colunas diferente do cabeçalho." }]);
+  });
 });
 
 describe("dias úteis e prazo", () => {

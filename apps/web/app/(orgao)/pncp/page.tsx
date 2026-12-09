@@ -5,6 +5,8 @@ import { contrato } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 import { formatarMoeda, formatarData } from "@/lib/formatar";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
+import { podeConciliarPncp } from "@/lib/pncp-conciliacao";
+import { ConciliacaoPncp } from "./conciliacao";
 
 const rotuloSituacao: Record<string, string> = {
   vigente: "Vigente",
@@ -89,6 +91,14 @@ export default async function PaginaPncp() {
             )}
           </Cartao>
         </div>
+
+        <Cartao titulo="Conciliação com o PNCP" className="mt-6">
+          {podeConciliarPncp(sessao.papel) ? <ConciliacaoPncp /> : (
+            <p className="px-5 py-3 text-sm text-texto-suave">
+              A conciliação de contratos está disponível para administradores e controladores.
+            </p>
+          )}
+        </Cartao>
 
         <div className="mt-6">
           <Cartao titulo="Sobre o PNCP">
