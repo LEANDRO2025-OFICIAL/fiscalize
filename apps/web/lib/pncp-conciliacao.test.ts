@@ -95,6 +95,9 @@ describe("POST /api/pncp/conciliacao", () => {
     expect(resultado.casados).toEqual([]);
     expect(resultado.soNoErp).toMatchObject([{ prazoLimite: "2025-03-03", situacao: "publicacao_atrasada" }]);
     expect(resultado.csv).toContain("so_no_erp_atrasado");
+    expect(resultado.csv).toContain("Sem vínculo no cadastro local");
+    expect(resultado.csv).toContain("# Indicador da comparação local:");
+    expect(resultado.csv).not.toMatch(/Não localizado no PNCP|# Conformidade:/);
     expect(resultado.csv).not.toMatch(/art\. 94|conclusão jurídica/);
     expect(resultado).not.toHaveProperty("fundamento");
     expect(resultado).not.toHaveProperty("nota");

@@ -20,8 +20,8 @@ function linhasDeDivergencia(resultado: RespostaConciliacaoPncp) {
     ...resultado.soNoErp.map(({ erp, situacao, prazoLimite }) => ({
       numero: erp.numeroContrato,
       divergencia: situacao === "publicacao_atrasada"
-        ? "Publicação não localizada · prazo vencido"
-        : "Publicação não localizada",
+        ? "Sem vínculo na base local · prazo de publicação vencido"
+        : "Sem vínculo na base local",
       erp: "—",
       pncp: "—",
       prazo: formatarData(prazoLimite),
@@ -108,7 +108,7 @@ export function ConciliacaoPncp() {
       <form action="/api/pncp/conciliacao" method="post" onSubmit={enviar} className="px-5 py-4">
         <p className="text-sm text-texto-suave">
           Compare o CSV do sistema de contratos com os registros do seu órgão vinculados ao PNCP.
-          A comparação usa a base local, que não guarda a data de publicação.
+          A comparação usa a base local, que não guarda a data de publicação. Se faltar um vínculo, confira a publicação no portal do PNCP.
         </p>
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <div>

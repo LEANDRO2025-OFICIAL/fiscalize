@@ -97,7 +97,7 @@ export async function POST(request: Request) {
     soNoPncp: resultado.soNoPncp,
     publicadosForaDoPrazo: resultado.publicadosForaDoPrazo,
     resumo: resultado.resumo,
-    csv: exportarCsv(resultado, { incluirReferencias: false }),
+    csv: exportarCsv(resultado, { incluirReferencias: false, fonteLocal: true }),
   };
   return Response.json(resposta, { headers: { "Cache-Control": "no-store" } });
 }
