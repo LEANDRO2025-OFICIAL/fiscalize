@@ -4,7 +4,7 @@ import { db } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { verificarSenha } from "@contratacao/db/senha";
 import { criarSessao } from "@/lib/sessao";
-import { MarcaFiscalize } from "@/components/marca";
+import { MarcaCicloGov } from "@/components/marca";
 
 // Contagem de tentativas por e-mail (em memória: suficiente para uma instância; use Redis ao escalar).
 const tentativas = new Map<string, { falhas: number; proximo: number; ate: number }>();
@@ -49,10 +49,11 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="relative hidden flex-col justify-between bg-marinho p-12 text-white lg:flex">
-        <MarcaFiscalize claro />
+        <MarcaCicloGov claro />
         <div>
-          <h1 className="max-w-md text-[2.5rem] leading-[1.12] tracking-[-0.02em]">Fiscalização de contratos com prova que se sustenta no Tribunal de Contas.</h1>
-          <ul className="mt-8 space-y-3 text-slate-300">
+          <h1 className="max-w-md text-[2.5rem] leading-[1.12] tracking-[-0.02em]">Gestão do ciclo das contratações públicas.</h1>
+          <p className="mt-8 text-slate-300">Fiscalize é o módulo de contratos e medições do CicloGov.</p>
+          <ul className="mt-3 space-y-3 text-slate-300">
             <li className="flex gap-3"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#3fbf87]" aria-hidden />Evidências com hash SHA-256 e geolocalização</li>
             <li className="flex gap-3"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#3fbf87]" aria-hidden />Memória de cálculo auditável em cada medição</li>
             <li className="flex gap-3"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#3fbf87]" aria-hidden />Trilha encadeada: toda alteração é detectável</li>
@@ -63,6 +64,7 @@ export default async function PaginaLogin({ searchParams }: { searchParams: Prom
 
       <section className="flex items-center justify-center bg-fundo p-8">
         <form action={autenticar} className="w-full max-w-sm">
+          <div className="mb-6 lg:hidden"><MarcaCicloGov /></div>
           <h2 className="font-serif text-[1.75rem] font-semibold tracking-[-0.01em]">Entrar</h2>
           <p className="mt-1 text-sm text-texto-suave">Acesse com o e-mail institucional e a senha.</p>
           {mensagem && <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-erro-suave px-3 py-2 text-sm text-erro">{mensagem}</p>}

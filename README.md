@@ -1,102 +1,84 @@
-<p align="center"><img src="docs/imagens/banner.png" alt="Fiscalize: fiscalização de contratos públicos com prova para o Tribunal de Contas" width="100%"></p>
+<p align="center"><img src="docs/imagens/banner.png" alt="CicloGov: ciclo das contratações públicas, com o módulo Fiscalize para contratos e medições" width="100%"></p>
 
-# fiscalize — Open-source Brazilian public contract management & oversight
+# CicloGov — Open-source suite for the Brazilian public procurement cycle
 
 [![CI](https://github.com/LEANDRO2025-OFICIAL/fiscalize/actions/workflows/ci.yml/badge.svg)](https://github.com/LEANDRO2025-OFICIAL/fiscalize/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Node.js 20+](https://img.shields.io/badge/node-20+-green.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
 
+> **EN** — CicloGov is an open-source suite for Brazilian public bodies to run the whole procurement cycle under **Law 14.133/2021**: planning (annual procurement plan with risk matrix), contracts and measurements (the **Fiscalize** module: fiscal designation, per-item balance, glosa, approval with segregation of duties, receipt, SHA-256 evidence, geolocated occurrences, 3D works map and a PDF dossier for the Court of Accounts), audit-body determinations (TCU/TCE/CGU follow-up with deadlines and evidence) and PNCP integration. Multi-tenant with PostgreSQL Row-Level Security and a hash-chained, tamper-evident audit trail. Maintained by [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL).
 
-**Live demo (fictitious data, no sign-up) / Demonstração online:** [https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/demo/fiscalize/](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/demo/fiscalize/) · **Product page:** [LS AGI Brasil](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/produtos/fiscalize.html)
+O CicloGov é uma suíte de código aberto para órgãos públicos gerenciarem o ciclo das contratações públicas sob a Lei nº 14.133/2021. O Fiscalize é o módulo de contratos e medições da suíte.
 
-> **EN** — Open-source platform for managing and overseeing Brazilian public procurement contracts under **Law 14.133/2021**: contract registration (manual or PNCP import), items, fiscal designation, measurements with per-item balance, glosa, approval with segregation of duties, receipt, evidence (PDF/TXT/Word/PNG/JPG) with SHA-256, occurrences with photo and geolocation, 3D works map, tamper-evident audit trail, and a **PDF dossier for the Court of Accounts (TCE)**. Multi-tenant with Row-Level Security. Maintained by [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL).
+- **Planejamento** — plano de contratações anual por exercício, itens com classe de risco calculada (criticidade, dependência, histórico e folga) e relatório de risco versionado; cadastro de licitações e sinais de risco no RadarCompras.
+- **Contratos (Fiscalize)** — cadastro de contratos e itens, designação de fiscais, medições com saldo por item, glosas, recebimentos, registro de ocorrências com foto e geolocalização e mapa de obras. O módulo reúne evidências com SHA-256 e gera o dossiê em PDF para o Tribunal de Contas. O modo Empresa permite ao fornecedor consultar os próprios contratos.
+- **Determinações** — recomendações do TCU, do TCE, da CGU e da auditoria interna com responsável, prazo, situação, reincidência e evidências versionadas com SHA-256. O pacote de domínio inclui o MonitorTCE, com extração de itens de deliberações, cálculo de prazos e planos de ação.
+- **PNCP** — consulta e importação de contratos públicos do órgão a partir do Portal Nacional de Contratações Públicas.
 
-> **PT-BR** — Plataforma open-source para gestão e fiscalização de contratos públicos conforme a **Lei 14.133/2021**: cadastro de contratos (manual ou importação do PNCP), itens, designação de fiscal, medições com saldo por item, glosa, aprovação com segregação de funções, recebimento, evidências (PDF/TXT/Word/PNG/JPG) com SHA-256, ocorrências com foto e geolocalização, mapa 3D da obra, trilha de auditoria encadeada e **dossiê em PDF para o Tribunal de Contas (TCE)**. Multi-tenant com Row-Level Security. Mantido por [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL).
+A suíte usa segregação de funções na aprovação de medições e isolamento de dados por órgão com Row-Level Security (RLS) no PostgreSQL.
 
-## Why this matters / Por que importa
+[Demonstração online com dados fictícios](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/demo/fiscalize/) · [Página do produto na LS AGI Brasil](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/produtos/fiscalize.html)
 
-Brazilian public contract oversight is one of the most audit-intensive activities in public administration. Fiscal agents must track measurements, glosas, receipts, evidence and occurrences for every contract, and produce a complete dossier for the Court of Accounts (TCE/TCM/TCU). Most of this is still done with spreadsheets and paper, leading to audit findings, fines and nullified contracts.
+## Telas
 
-`fiscalize` provides a complete, auditable, multi-tenant platform with:
-- **Segregation of duties** (fiscal / controller / administrator).
-- **Tamper-evident audit trail** (hash-chained SHA-256 events).
-- **Evidence integrity** (SHA-256 checksums on every uploaded file).
-- **Row-Level Security** (PostgreSQL RLS) — each organization only sees its own data.
-- **PNCP integration** (read-only import of public contracts).
-
-## Screens / Telas
-
-<img src="docs/imagens/contratos.png" alt="Lista de contratos do órgão, com dados de demonstração" width="100%">
+<img src="docs/imagens/contratos.png" alt="Lista de contratos do órgão no módulo Fiscalize, com dados de demonstração" width="100%">
 <sub>Contratos do órgão, com dados de demonstração.</sub>
 
-<img src="docs/imagens/login.png" alt="Tela de entrada do Fiscalize" width="100%">
+<img src="docs/imagens/login.png" alt="Tela de entrada do CicloGov" width="100%">
 
-## Features / Funcionalidades
+## Início rápido
 
-- Contracts: manual registration or PNCP import
-- Items and fiscal designation
-- Measurements: per-item balance, glosa, approval with segregation of duties, receipt
-- Evidence (PDF, TXT, Word, PNG, JPG) with SHA-256
-- Occurrences with photo and geolocation
-- 3D works map (MapLibre)
-- Tamper-evident audit trail (hash-chained)
-- PDF dossier for the Court of Accounts
-- Multi-tenant with Row-Level Security
-- Supplier portal (read-only view by CNPJ)
-
-## Quick start / Início rápido
-
-Prerequisites: Node.js 20+, pnpm 9+, PostgreSQL 16 (or Docker).
+Pré-requisitos de execução incluem Node.js 20+, pnpm 9+ e PostgreSQL 16 (ou Docker).
 
 ```sh
 git clone https://github.com/LEANDRO2025-OFICIAL/fiscalize.git
 cd fiscalize
 pnpm install
-cp .env.example .env   # set DATABASE_URL, DIRECT_DATABASE_URL, AUTH_SECRET
-pnpm db:migrate && pnpm db:seed   # demo users, password Demo@2026
+cp .env.example .env   # configure DATABASE_URL, DIRECT_DATABASE_URL e AUTH_SECRET
+pnpm db:migrate && pnpm db:seed   # cria os usuários de demonstração
 pnpm dev   # http://localhost:3000
 ```
 
-Or with Docker:
+Para iniciar com Docker, execute o comando abaixo.
 
 ```sh
 docker compose up -d
 ```
 
-## Tests / Testes
+## Testes
 
 ```sh
-pnpm test          # unit tests (Vitest)
-pnpm typecheck     # TypeScript strict
-pnpm build         # production build
-pnpm test:e2e      # end-to-end (Playwright)
+pnpm test          # testes com Vitest
+pnpm typecheck     # checagem de tipos com TypeScript
+pnpm build         # build de produção
+pnpm test:e2e      # testes de ponta a ponta com Playwright
 ```
 
-## Architecture / Arquitetura
+## Arquitetura
 
-Monorepo (pnpm workspaces):
-- `apps/web` — Next.js 16 (App Router) web application
-- `packages/db` — Drizzle ORM schema, migrations, RLS
-- `packages/domain` — business logic (measurements, designation)
-- `packages/audit` — SHA-256, canonical JSON, hash-chained audit events
-- `e2e` — Playwright end-to-end tests
-- `docs` — documentation
+O monorepo usa pnpm workspaces.
+- `apps/web` — aplicação web em Next.js 16 (App Router)
+- `packages/db` — schema do Drizzle ORM, migrações e RLS
+- `packages/domain` — regras de negócio
+- `packages/audit` — SHA-256, JSON canônico e eventos de auditoria encadeados por hash
+- `e2e` — testes de ponta a ponta com Playwright
+- `docs` — documentação e vitrine do GitHub Pages
 
-## Contributing / Contribuindo
+## Como contribuir
 
-Pull requests are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md) first. This project follows a TDD-first workflow.
+O projeto aceita pull requests e segue o desenvolvimento orientado a testes (TDD). Consulte o [guia de contribuição](./CONTRIBUTING.md).
 
-## Security / Segurança
+## Segurança
 
-See [SECURITY.md](./SECURITY.md) for the security policy and responsible disclosure.
+Consulte a política de segurança e o processo de divulgação responsável em [SECURITY.md](./SECURITY.md).
 
-## License
+## Licença
 
-MIT — see [LICENSE](./LICENSE).
+O projeto usa a [licença MIT](./LICENSE).
 
-## Maintainer / Mantenedor
+## Mantenedor
 
 Leandro Santos — [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL) — lslicitacoes22@gmail.com
 
-Part of the **LS AGI BRASIL** GovTech initiative (open-sourcing Brazilian public-contract tooling).
+O CicloGov faz parte da iniciativa **LS AGI Brasil** de ferramentas abertas para contratações públicas.

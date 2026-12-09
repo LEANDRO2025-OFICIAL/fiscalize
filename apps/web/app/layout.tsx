@@ -23,8 +23,8 @@ const sans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Fiscalize",
-  description: "Gestão e fiscalização de contratos públicos com evidências auditáveis",
+  title: "CicloGov",
+  description: "Suíte para órgãos públicos com planejamento, fiscalização de contratos, acompanhamento de determinações e integração com o PNCP",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

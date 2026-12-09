@@ -24,12 +24,15 @@ const itens = [
   { href: "/vinculos-fornecedores", rotulo: "Vínculos de fornecedor", icone: "M13 10V13M4 4l11.115 11.115M4 16l11.115-11.115M14 9V4l5 5m0 0v5m-5 5H4" },
 ];
 
-// Grupos do menu, pela ordem do trabalho do fiscal: o contrato, o controle e as fontes externas.
 const GRUPOS: { titulo: string | null; hrefs: string[] }[] = [
-  { titulo: null, hrefs: ["/inicio", "/planejamento"] },
-  { titulo: "Execução do contrato", hrefs: ["/contratos", "/medicoes", "/obrigacoes", "/recebimentos", "/vencimentos", "/mapa-obras"] },
-  { titulo: "Controle e prova", hrefs: ["/checklists", "/ocorrencias", "/evidencias/nova", "/determinacoes", "/auditoria"] },
-  { titulo: "Radar e integrações", hrefs: ["/sinais-risco", "/sentinela", "/licitacoes", "/pncp", "/vinculos-fornecedores"] },
+  { titulo: null, hrefs: ["/inicio"] },
+  { titulo: "Planejamento", hrefs: ["/planejamento", "/licitacoes", "/sinais-risco"] },
+  {
+    titulo: "Contratos (Fiscalize)",
+    hrefs: ["/contratos", "/medicoes", "/obrigacoes", "/recebimentos", "/vencimentos", "/mapa-obras", "/ocorrencias", "/evidencias/nova", "/vinculos-fornecedores"],
+  },
+  { titulo: "Determinações", hrefs: ["/determinacoes", "/checklists", "/auditoria", "/sentinela"] },
+  { titulo: "PNCP", hrefs: ["/pncp"] },
 ];
 
 export function Navegacao() {
