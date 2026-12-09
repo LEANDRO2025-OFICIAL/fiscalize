@@ -44,12 +44,12 @@ export async function POST(request: Request) {
     organizacaoId: org, contratoId, tipo, gravidade, descricao, prazo: prazo || null,
     latitude: lat === null ? null : lat.toFixed(6), longitude: lon === null ? null : lon.toFixed(6), criadoPorId: sessao.usuarioId,
   }).returning({ id: ocorrencia.id });
-  await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "ocorrencia", entidadeId: o!.id, atorId: sessao.usuarioId, payload: { contrato: c.numero, tipo, gravidade, geolocalizada: lat !== null } });
+  await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "ocorrencia", entidadeId: o!.id, atorId: sessao.usuarioId, payload: { contrato: c.numero, tipo, gravidade, geolocalizada: lat !== null } }, db);
 
   if (anexo) {
     const { chave, sha256 } = await gravarArquivo(org, anexo.bytes);
     const [ev] = await db.insert(evidencia).values({ organizacaoId: org, contratoId, enviadoPorId: sessao.usuarioId, tipo: anexo.tipo, nomeArquivo: anexo.nome, mime: anexo.mime, chaveS3: chave, sha256, tamanhoBytes: anexo.bytes.byteLength, observacao: `Ocorrência ${o!.id.slice(0, 8)}`, ocorrenciaId: o!.id }).returning({ id: evidencia.id });
-    await registrarEvento({ organizacaoId: org, tipo: "evidencia", entidade: "evidencia", entidadeId: ev!.id, atorId: sessao.usuarioId, payload: { ocorrencia: o!.id, nome: anexo.nome, sha256 } });
+    await registrarEvento({ organizacaoId: org, tipo: "evidencia", entidade: "evidencia", entidadeId: ev!.id, atorId: sessao.usuarioId, payload: { ocorrencia: o!.id, nome: anexo.nome, sha256 } }, db);
   }
   return NextResponse.json({ id: o!.id }, { status: 201 });
   });

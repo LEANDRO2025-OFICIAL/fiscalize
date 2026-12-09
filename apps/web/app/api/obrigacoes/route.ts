@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       dataLimite,
     } as any).returning({ id: obrigacao.id });
 
-    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "criacao", entidade: "obrigacao", entidadeId: novo!.id, atorId: sessao.usuarioId, payload: { contratoId, tipo, descricao, prazoDias, dataLimite } });
+    await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "criacao", entidade: "obrigacao", entidadeId: novo!.id, atorId: sessao.usuarioId, payload: { contratoId, tipo, descricao, prazoDias, dataLimite } }, db);
 
     return NextResponse.json({ id: novo!.id }, { status: 201 });
   });

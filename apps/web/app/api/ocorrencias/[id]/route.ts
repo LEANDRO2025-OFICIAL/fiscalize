@@ -21,7 +21,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const [o] = await db.update(ocorrencia).set({ status: "resolvida", resolucao, resolvidaEm: new Date() })
     .where(and(eq(ocorrencia.id, id), eq(ocorrencia.organizacaoId, sessao.organizacaoId), eq(ocorrencia.status, "aberta"))).returning({ id: ocorrencia.id });
   if (!o) return NextResponse.json({ erro: "Ocorrência não encontrada ou já resolvida." }, { status: 404 });
-  await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "alteracao", entidade: "ocorrencia", entidadeId: id, atorId: sessao.usuarioId, payload: { status: "resolvida", resolucao } });
+  await registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "alteracao", entidade: "ocorrencia", entidadeId: id, atorId: sessao.usuarioId, payload: { status: "resolvida", resolucao } }, db);
   return NextResponse.json({ ok: true });
   });
 }

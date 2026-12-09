@@ -72,7 +72,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       entidadeId: id,
       atorId: sessao.usuarioId,
       payload: { situacao: destino, acao: body.acao },
-    });
+    }, db);
 
     return NextResponse.json({ ok: true, situacao: destino });
   });

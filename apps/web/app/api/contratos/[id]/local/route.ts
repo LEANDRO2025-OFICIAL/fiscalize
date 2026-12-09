@@ -39,7 +39,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     entidadeId: id,
     atorId: sessao.usuarioId,
     payload: { campo: "local_da_obra", endereco, latitude: lat, longitude: lon },
-  });
+  }, db);
   return NextResponse.json({ ok: true });
   });
 }

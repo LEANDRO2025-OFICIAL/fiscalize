@@ -21,7 +21,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const [m] = await db.select().from(medicao).where(and(eq(medicao.id, id), eq(medicao.organizacaoId, org)));
   if (!m) return NextResponse.json({ erro: "Medição não encontrada." }, { status: 404 });
 
-  const evento = (payload: Record<string, unknown>) => registrarEvento({ organizacaoId: org, tipo: "medicao", entidade: "medicao", entidadeId: id, atorId: sessao.usuarioId, payload: { numero: m.numero, ...payload } });
+  const evento = (payload: Record<string, unknown>) => registrarEvento({ organizacaoId: org, tipo: "medicao", entidade: "medicao", entidadeId: id, atorId: sessao.usuarioId, payload: { numero: m.numero, ...payload } }, db);
   const erro = (t: string, s = 409) => NextResponse.json({ erro: t }, { status: s });
 
   switch (b?.acao) {

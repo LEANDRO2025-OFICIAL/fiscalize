@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
   // Item único inicial; os itens detalhados da planilha são cadastrados depois.
   await db.insert(itemContratado).values({ organizacaoId: org, contratoId: c!.id, descricao: objeto.slice(0, 200), unidadeMedida: "vb", quantidadeTotal: "1", valorUnitario: valor.toFixed(2), ordem: 1 });
-  await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId, payload: { numero, valor, origem: pncp ? "pncp" : "manual", pncp } });
+  await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId, payload: { numero, valor, origem: pncp ? "pncp" : "manual", pncp } }, db);
   return NextResponse.json({ id: c!.id }, { status: 201 });
   });
 }
