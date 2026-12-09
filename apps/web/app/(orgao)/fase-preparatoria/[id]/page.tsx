@@ -8,7 +8,9 @@ import {
 import { planejamento } from "@contratacao/domain";
 import { CampoControle, campoControle, linkControle } from "@/components/campos-controle";
 import { FormularioControle } from "@/components/formulario-controle";
+import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
+import { carregarCiclo } from "@/lib/ciclo-carga";
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formatar";
 import { CAMPOS_ETP, CAMPOS_TR, MAX_ITENS_DFD, analiseDoProcesso, estadoDoProcesso, itensParaCotacao } from "@/lib/fase-preparatoria";
 import { podeGerirControle, uuidValido } from "@/lib/planejamento-controle";
@@ -26,7 +28,7 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
   if (!uuidValido(id) || sessao.papel === "fornecedor") notFound();
   const orgaoId = sessao.organizacaoId;
 
-  const { processo, origem, cotacoes, documentos, licitacoes } = await comOrganizacao(orgaoId, async (tx) => {
+  const { processo, origem, cotacoes, documentos, licitacoes, elos } = await comOrganizacao(orgaoId, async (tx) => {
     const [processo] = await tx.select().from(processosPreparatorios)
       .where(and(eq(processosPreparatorios.orgaoId, orgaoId), eq(processosPreparatorios.id, id)));
     if (!processo) notFound();
@@ -43,12 +45,14 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
       .where(and(eq(documentosPreparatorios.orgaoId, orgaoId), eq(documentosPreparatorios.processoId, id)));
     const licitacoes = await tx.select({ id: licitacao.id, numero: licitacao.numero, objeto: licitacao.objeto }).from(licitacao)
       .where(eq(licitacao.organizacaoId, orgaoId)).orderBy(asc(licitacao.numero)).limit(200);
-    return { processo, origem, cotacoes, documentos, licitacoes };
+    const elos = await carregarCiclo(tx, orgaoId, sessao.papel, { processoId: id });
+    return { processo, origem, cotacoes, documentos, licitacoes, elos };
   });
 
   const gestor = podeGerirControle(sessao.papel);
   // Processo vinculado a uma licitação fica congelado: só o vínculo pode ser desfeito.
   const travado = !!processo.licitacaoId;
+  const contratoGerado = !!elos?.find((e) => e.chave === "contrato")?.existe;
   const pode = gestor && !travado;
   const campos = { processoId: id };
   const estado = estadoDoProcesso(processo, cotacoes.length, documentos);
@@ -90,6 +94,8 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
         acao={vinculada
           ? <Link href={`/licitacoes/${vinculada.id}`} className={linkControle}>Licitação {vinculada.numero}</Link>
           : <Link href={ROTA} className={linkControle}>Todos os processos</Link>} />
+
+      <CicloContratacao elos={elos} />
 
       <div className="space-y-5">
         <Cartao titulo="Andamento">
@@ -303,8 +309,9 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
                 : "TR concluído: o processo pode ser vinculado a uma licitação cadastrada. Depois do vínculo, DFD, cotações, ETP e TR ficam travados até desvincular."}
             </p>
           )}
-          {gestor && travado && (
-            <FormularioControle rota={ROTA} acao="desvincular_licitacao" campos={campos} botao="Desvincular licitação" />
+          {gestor && travado && (contratoGerado
+            ? <p className="px-5 pb-4 text-sm text-texto-suave">A licitação já gerou um contrato: o vínculo não pode mais ser desfeito.</p>
+            : <FormularioControle rota={ROTA} acao="desvincular_licitacao" campos={campos} botao="Desvincular licitação" />
           )}
           {gestor && !travado && !impedimentosVinculo.length && (licitacoes.length ? (
             <FormularioControle rota={ROTA} acao="vincular_licitacao" campos={campos} botao="Vincular à licitação">

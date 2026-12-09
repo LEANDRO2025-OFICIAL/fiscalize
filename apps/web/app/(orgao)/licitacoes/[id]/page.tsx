@@ -6,6 +6,11 @@ import { licitacao, lance, organizacao, usuario } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 import { formatarData, formatarMoeda, formatarCnpj } from "@/lib/formatar";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
+import { CicloContratacao } from "@/components/ciclo-contratacao";
+import { carregarCiclo } from "@/lib/ciclo-carga";
+import { PODE_GERAR_CONTRATO } from "@/lib/contrato-da-licitacao";
+import { carregarOrigemDoContrato } from "@/lib/origem-contrato";
+import { uuidValido } from "@/lib/planejamento-controle";
 
 const rotuloModalidade: Record<string, string> = {
   pregao: "Pregão",
@@ -35,6 +40,7 @@ export default async function PaginaLicitacaoDetalhe({
 }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sessao = await getSessao();
+  if (!uuidValido(id)) notFound();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     const org = sessao.organizacaoId;
 
@@ -44,7 +50,8 @@ export default async function PaginaLicitacaoDetalhe({
       .where(and(eq(licitacao.id, id), eq(licitacao.organizacaoId, org)));
     if (!l) notFound();
 
-    const [autor] = await db.select({ nome: usuario.nome }).from(usuario).where(eq(usuario.id, l.criadoPorId ?? ""));
+    // Licitação sem autor registrado: não consulta (texto vazio não é uuid e derrubava a página).
+    const [autor] = l.criadoPorId ? await db.select({ nome: usuario.nome }).from(usuario).where(eq(usuario.id, l.criadoPorId)) : [];
 
     const lances = await db
       .select()
@@ -61,13 +68,28 @@ export default async function PaginaLicitacaoDetalhe({
 
     const melhorLance = lances.length > 0 ? lances[0] : null;
 
+    // Elo com a fiscalização: contrato já gerado, ou a ação de gerá-lo quando a situação permite.
+    const origem = await carregarOrigemDoContrato(db, org, id);
+    const elos = await carregarCiclo(db, org, sessao.papel, { licitacaoId: id });
+    const podeGerar = PODE_GERAR_CONTRATO.includes(sessao.papel);
+    const contratoGerado = sessao.papel === "fornecedor" ? null : origem?.contratoExistente ?? null;
+
     return (
       <>
         <p className="mb-2 text-sm"><Link href="/licitacoes" className="text-texto-suave hover:text-primario">← Licitações</Link></p>
         <Cabecalho
           titulo={`Licitação ${l.numero}`}
           descricao={l.objeto}
+          acao={contratoGerado
+            ? <Link href={`/contratos/${contratoGerado.id}`} className="text-sm font-semibold text-primario hover:underline">Contrato {contratoGerado.numero}</Link>
+            : podeGerar && origem && !origem.recusa
+              ? <Link href={`/contratos/novo?licitacao=${l.id}`} className="inline-flex items-center rounded-lg bg-primario px-4 py-2 text-sm font-semibold text-white hover:bg-primario-escuro">Gerar contrato</Link>
+              : undefined}
         />
+        <CicloContratacao elos={elos} />
+        {podeGerar && !contratoGerado && origem?.recusa && (
+          <p role="status" className="mb-5 rounded-lg border border-borda bg-white px-5 py-3 text-sm text-texto-suave">{origem.recusa}</p>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Cartao titulo="Órgão" className="lg:col-span-1">

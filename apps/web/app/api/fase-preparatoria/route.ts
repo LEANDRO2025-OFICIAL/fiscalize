@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { Tx } from "@contratacao/db/client";
 import {
-  cotacoesPreco, documentosPreparatorios, itensPlano, licitacao, processosPreparatorios,
+  contrato, cotacoesPreco, documentosPreparatorios, itensPlano, licitacao, processosPreparatorios,
   type DfdPreparatorio,
 } from "@contratacao/db/schema";
 import { planejamento } from "@contratacao/domain";
@@ -269,6 +269,7 @@ function gravar(request: Request) {
       });
       if (recusa) rejeitar(recusa, 409);
       if (processo.licitacaoId === alvo.id) return resposta;
+      if (await contratoDaLicitacao(tx, orgaoId, alvo.id)) rejeitar("Esta licitação já gerou um contrato e não pode mais ser vinculada a um processo.", 409);
       await tx.update(processosPreparatorios).set({ licitacaoId: alvo.id, atualizadoEm: agora }).where(doProcesso(orgaoId, processo.id));
       await auditar("alteracao", "processo_preparatorio", processo.id, {
         etapa: "licitacao", acao: "vincular_licitacao", licitacaoId: alvo.id, licitacaoNumero: alvo.numero,
@@ -278,6 +279,8 @@ function gravar(request: Request) {
 
     if (acao === "desvincular_licitacao") {
       if (!processo.licitacaoId) rejeitar("O processo não está vinculado a nenhuma licitação.", 409);
+      // Depois do contrato, o vínculo é o registro de origem dele: desfazê-lo reabriria o TR que o instruiu.
+      if (await contratoDaLicitacao(tx, orgaoId, processo.licitacaoId!)) rejeitar("A licitação deste processo já gerou um contrato: o vínculo não pode mais ser desfeito.", 409);
       await tx.update(processosPreparatorios).set({ licitacaoId: null, atualizadoEm: agora }).where(doProcesso(orgaoId, processo.id));
       await auditar("alteracao", "processo_preparatorio", processo.id, {
         etapa: "licitacao", acao: "desvincular_licitacao", licitacaoAnteriorId: processo.licitacaoId,
@@ -287,4 +290,15 @@ function gravar(request: Request) {
 
     rejeitar("Ação inválida.");
   });
+}
+
+/**
+ * Contrato já gerado pela licitação. Trava a linha da licitação, a mesma que a geração do contrato
+ * trava: vínculo e geração nunca se cruzam, um espera o outro terminar.
+ */
+async function contratoDaLicitacao(tx: Tx, orgaoId: string, licitacaoId: string): Promise<boolean> {
+  await tx.select({ id: licitacao.id }).from(licitacao).where(and(eq(licitacao.organizacaoId, orgaoId), eq(licitacao.id, licitacaoId))).for("update");
+  const [gerado] = await tx.select({ id: contrato.id }).from(contrato)
+    .where(and(eq(contrato.organizacaoId, orgaoId), eq(contrato.licitacaoId, licitacaoId)));
+  return !!gerado;
 }

@@ -18,9 +18,9 @@ export function Selo({ tom = "neutro", children }: { tom?: Tom; children: ReactN
   );
 }
 
-export function Cartao({ titulo, acao, children, className = "" }: { titulo?: string; acao?: ReactNode; children: ReactNode; className?: string }) {
+export function Cartao({ titulo, acao, children, className = "", id }: { titulo?: string; acao?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
-    <section className={`rounded-card border border-borda bg-superficie shadow-card ${className}`}>
+    <section id={id} className={`rounded-card border border-borda bg-superficie shadow-card ${className}`}>
       {titulo && (
         <header className="flex items-center justify-between border-b border-borda px-5 py-3.5">
           <h2 className="text-sm font-semibold text-texto">{titulo}</h2>
