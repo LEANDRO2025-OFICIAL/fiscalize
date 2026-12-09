@@ -20,6 +20,7 @@ const itens = [
   { href: "/obrigacoes", rotulo: "Obrigações", icone: "M5 13l4 4L19 7" },
   { href: "/recebimentos", rotulo: "Recebimentos", icone: "M5 19L19 5M7 7h10v10H7z" },
   { href: "/mapa-obras", rotulo: "Mapa de obras", icone: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-1.343 3-3m-3 3c0 1.657-1.343 3-3 3" },
+  { href: "/esfinge", rotulo: "Corretor do e-Sfinge", icone: "M9 12l2 2 4-4M4 4h16v16H4z" },
   { href: "/pncp", rotulo: "PNCP", icone: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" },
   { href: "/vinculos-fornecedores", rotulo: "Vínculos de fornecedor", icone: "M13 10V13M4 4l11.115 11.115M4 16l11.115-11.115M14 9V4l5 5m0 0v5m-5 5H4" },
 ];
@@ -32,6 +33,7 @@ const GRUPOS: { titulo: string | null; hrefs: string[] }[] = [
     hrefs: ["/contratos", "/medicoes", "/obrigacoes", "/recebimentos", "/vencimentos", "/mapa-obras", "/ocorrencias", "/evidencias/nova", "/vinculos-fornecedores"],
   },
   { titulo: "Determinações", hrefs: ["/determinacoes", "/checklists", "/auditoria", "/sentinela"] },
+  { titulo: "Prestação ao TCE", hrefs: ["/esfinge"] },
   { titulo: "PNCP", hrefs: ["/pncp"] },
 ];
 

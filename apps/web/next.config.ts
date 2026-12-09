@@ -42,7 +42,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: cabecalhosSeguranca }];
   },
   serverExternalPackages: ["pdfkit"],
-  transpilePackages: ["@contratacao/db", "@contratacao/domain", "@contratacao/audit"],
+  transpilePackages: ["@contratacao/db", "@contratacao/domain", "@contratacao/audit", "@contratacao/esfinge"],
 };
 
 export default nextConfig;

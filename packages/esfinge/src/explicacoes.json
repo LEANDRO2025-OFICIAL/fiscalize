@@ -1,0 +1,2936 @@
+{
+ "CON001": {
+  "significado": "O sistema não encontrou o Plano Plurianual na remessa do primeiro mês do ano em que o PPA começa a valer. Sem o PPA, a remessa fica barrada.",
+  "comoCorrigir": [
+   "Confira se o PPA aprovado está cadastrado no sistema de planejamento com o período de vigência correto.",
+   "Verifique se os dados do PPA foram incluídos na remessa do primeiro mês do ano inicial do plano.",
+   "Gere o pacote novamente com o PPA e reenvie."
+  ]
+ },
+ "CON002": {
+  "significado": "O PPA foi enviado, mas sem nenhum Programa de Governo dentro dele.",
+  "comoCorrigir": [
+   "Confira no cadastro do PPA se os Programas de Governo estão lançados e vinculados ao plano enviado.",
+   "Verifique se o arquivo de programas foi gerado junto com o PPA.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON003": {
+  "significado": "Existe Programa de Governo sem nenhuma Ação de Governo ligada a ele. Todo programa precisa ter pelo menos uma ação.",
+  "comoCorrigir": [
+   "Identifique o programa apontado na mensagem do erro.",
+   "Cadastre ou vincule ao menos uma Ação de Governo a esse programa, conforme o PPA aprovado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON004": {
+  "significado": "O PPA foi enviado sem os dados da Audiência Pública vinculada a ele.",
+  "comoCorrigir": [
+   "Localize os registros da audiência pública realizada na elaboração do PPA.",
+   "Cadastre a audiência e vincule ao PPA enviado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON005": {
+  "significado": "Existe Ação de Governo sem Meta Física associada, ou seja, sem a quantidade prevista do que será entregue.",
+  "comoCorrigir": [
+   "Identifique a ação apontada na mensagem do erro.",
+   "Cadastre a Meta Física da ação, conforme consta no PPA aprovado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON006": {
+  "significado": "Há Meta Física Planejada sem a correspondente Meta Física Realizada informada na remessa de dezembro.",
+  "comoCorrigir": [
+   "Levante com as áreas responsáveis o quanto foi executado de cada meta física no ano.",
+   "Lance a Meta Física Realizada para cada meta planejada, inclusive quando a execução for zero, se o sistema permitir.",
+   "Gere o pacote de dezembro novamente e reenvie."
+  ]
+ },
+ "CON011": {
+  "significado": "O sistema não encontrou a LDO na remessa do primeiro mês do exercício a que ela se refere. Sem a LDO, a remessa fica barrada.",
+  "comoCorrigir": [
+   "Confira se a LDO aprovada está cadastrada com o exercício correto.",
+   "Verifique se os dados da LDO foram incluídos na remessa do primeiro mês do exercício.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON012": {
+  "significado": "Faltam os dados da Audiência Pública da LDO na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Localize os registros da audiência pública realizada na elaboração da LDO.",
+   "Cadastre a audiência vinculada à LDO do exercício.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON013": {
+  "significado": "A LDO foi enviada sem nenhuma Ação de Governo na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Confira no cadastro da LDO se as Ações de Governo estão lançadas para o exercício.",
+   "Verifique se o arquivo de ações foi gerado junto com a LDO.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON014": {
+  "significado": "A LDO foi enviada sem as metas e prioridades na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Confira no texto da LDO aprovada quais são as metas e prioridades definidas.",
+   "Cadastre essas metas e prioridades no registro da LDO do exercício.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON015": {
+  "significado": "A LDO foi enviada sem as Metas Fiscais na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Localize o demonstrativo de Metas Fiscais que acompanha a LDO aprovada.",
+   "Lance os valores das Metas Fiscais no cadastro da LDO do exercício.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON016": {
+  "significado": "O total informado de renúncia de receita ou de aumento de despesa de caráter continuado é maior que o total informado como compensação. Os valores de compensação não cobrem o que foi renunciado ou aumentado.",
+  "comoCorrigir": [
+   "Confira os valores de renúncia de receita e de aumento de despesa lançados na LDO.",
+   "Confira os valores de compensação lançados e veja se algum ficou faltando ou foi digitado errado.",
+   "Ajuste os lançamentos para refletirem o demonstrativo aprovado na LDO.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON017": {
+  "significado": "O total informado de receita de alienação de ativos é maior que o total informado como aplicação desses recursos. Parte do recurso de alienação ficou sem destinação informada.",
+  "comoCorrigir": [
+   "Confira os valores de alienação de ativos lançados na LDO.",
+   "Confira os valores de aplicação dos recursos de alienação e veja se algum ficou faltando ou foi digitado errado.",
+   "Ajuste os lançamentos conforme o demonstrativo aprovado na LDO.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON031": {
+  "significado": "O sistema não encontrou o Orçamento (LOA) na remessa do primeiro mês do exercício. Sem ele, a remessa fica barrada.",
+  "comoCorrigir": [
+   "Confira se a LOA aprovada está cadastrada com o exercício correto.",
+   "Verifique se os dados do orçamento foram incluídos na remessa do primeiro mês do exercício.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON032": {
+  "significado": "Faltam os dados da Audiência Pública da LOA na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Localize os registros da audiência pública realizada na elaboração da LOA.",
+   "Cadastre a audiência vinculada à LOA do exercício.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON033": {
+  "significado": "O orçamento foi enviado sem nenhum Órgão ou Unidade Orçamentária na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Confira o cadastro de Órgãos e Unidades Orçamentárias do exercício.",
+   "Verifique se esse cadastro foi incluído na geração da remessa da LOA.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON034": {
+  "significado": "O orçamento foi enviado sem nenhum Projeto/Atividade na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Confira o cadastro de Projetos e Atividades do exercício, conforme a LOA aprovada.",
+   "Verifique se esse cadastro foi incluído na geração da remessa da LOA.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON035": {
+  "significado": "O orçamento foi enviado sem a Previsão da Receita na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Confira se a previsão inicial da receita está lançada para o exercício, conforme a LOA aprovada.",
+   "Verifique se a previsão da receita foi incluída na geração da remessa.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON036": {
+  "significado": "O orçamento foi enviado sem as Dotações Orçamentárias detalhadas por Fonte de Recursos na remessa do primeiro mês do exercício.",
+  "comoCorrigir": [
+   "Confira se as dotações iniciais da despesa estão lançadas para o exercício.",
+   "Verifique se cada dotação tem a Fonte de Recursos informada.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON037": {
+  "significado": "O total da receita prevista não é igual ao total da despesa fixada nas dotações do orçamento. O orçamento enviado está desequilibrado.",
+  "comoCorrigir": [
+   "Some o total da Previsão da Receita e o total das Dotações Orçamentárias enviados e compare com a LOA aprovada.",
+   "Localize o lançamento faltante, duplicado ou com valor digitado errado.",
+   "Corrija o lançamento na previsão da receita ou na dotação.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON038": {
+  "significado": "Em um mesmo decreto ou resolução, o total das fontes de recursos indicadas para o crédito adicional não é igual ao total das alterações dos tipos 01 (Crédito Suplementar), 02 (Crédito Especial) e 06 (Incremento por Transposição, Transferência ou Remanejamento). O crédito aberto não está totalmente coberto pela fonte indicada, ou a fonte está maior que o crédito.",
+  "comoCorrigir": [
+   "Identifique o número do decreto ou resolução apontado no erro.",
+   "Some os valores das fontes de recursos do crédito adicional e compare com a soma dos créditos dos tipos 01, 02 e 06 desse mesmo ato.",
+   "Corrija o lançamento que estiver faltando ou com valor diferente do que consta no ato publicado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON039": {
+  "significado": "Em um mesmo decreto ou resolução, o total das reduções por transposição ou remanejamento (tipo 05) não é igual ao total dos incrementos (tipo 06). O que saiu de uma dotação tem que ser igual ao que entrou em outra.",
+  "comoCorrigir": [
+   "Identifique o número do decreto ou resolução apontado no erro.",
+   "Compare a soma das reduções do tipo 05 com a soma dos incrementos do tipo 06 desse ato.",
+   "Corrija o lançamento faltante ou com valor divergente, conforme o ato publicado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON044": {
+  "significado": "Todas as dotações do orçamento foram enviadas apenas com as fontes 500, 501, 753 e 759. O sistema exige ao menos uma dotação com fonte de recursos diferente dessas. A regra não se aplica a Consórcio Público.",
+  "comoCorrigir": [
+   "Confira a Fonte de Recursos informada nas dotações iniciais da despesa.",
+   "Verifique se as dotações custeadas com recursos vinculados estão com a fonte correta, e não lançadas em fonte genérica.",
+   "Corrija a fonte nas dotações que estiverem erradas.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON045": {
+  "significado": "Em um mesmo decreto ou resolução, o total das fontes dos tipos 03 (Anulação de Créditos Ordinários) e 05 (Anulação da Reserva de Contingência) não é igual ao total das alterações dos tipos 04 (Anulação) e 05 (Redução por Transposição ou Remanejamento). O valor anulado indicado como fonte não bate com as anulações lançadas nas dotações.",
+  "comoCorrigir": [
+   "Identifique o número do decreto ou resolução apontado no erro.",
+   "Compare a soma das fontes de anulação (tipos 03 e 05) com a soma das anulações e reduções lançadas (tipos 04 e 05) nesse ato.",
+   "Corrija o lançamento faltante ou com valor divergente, conforme o ato publicado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON046": {
+  "significado": "Na previsão inicial da receita existe uma Natureza de Receita combinada com uma Fonte de Recursos que não é aceita para ela.",
+  "comoCorrigir": [
+   "Identifique a natureza de receita e a fonte apontadas no erro.",
+   "Confira a combinação esperada no arquivo 'Compatibilidade Natureza Receita x Fonte Recursos', indicado no manual na Documentação Contábil.",
+   "Corrija a fonte ou a natureza na previsão da receita.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON159": {
+  "significado": "Existe crédito suplementar (tipo 01) ou especial (tipo 02) sem nenhuma Fonte de Recursos de Crédito Adicional vinculada. Todo crédito aberto precisa dizer de onde vem o recurso.",
+  "comoCorrigir": [
+   "Identifique o número do decreto ou resolução apontado no erro.",
+   "Confira no ato publicado qual é a origem do recurso do crédito.",
+   "Cadastre a Fonte de Recursos de Crédito Adicional e vincule ao crédito.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON174": {
+  "significado": "A quantidade de registros da LOA informada na remessa não confere com a quantidade de registros efetivamente recebida nas tabelas da LOA.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos da LOA foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON175": {
+  "significado": "A quantidade de registros da LDO informada na remessa não confere com a quantidade de registros efetivamente recebida nas tabelas da LDO.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos da LDO foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON176": {
+  "significado": "A quantidade de registros do PPA informada na remessa não confere com a quantidade de registros efetivamente recebida nas tabelas do PPA.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos do PPA foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON177": {
+  "significado": "A quantidade de registros da Alteração do PPA informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos da Alteração do PPA foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON178": {
+  "significado": "A quantidade de registros de Meta Física Realizada informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos de Meta Física Realizada foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON179": {
+  "significado": "A quantidade de registros do detalhamento da Alteração Orçamentária informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos do detalhamento das alterações orçamentárias do mês foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON180": {
+  "significado": "A quantidade de registros da Lei Autorizadora da Alteração Orçamentária informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos das leis autorizadoras das alterações orçamentárias foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON655": {
+  "significado": "Há previsão inicial de receita na fonte 880 (Recursos Próprios dos Consórcios) em uma Unidade Gestora que não é Consórcio Público. Essa fonte é exclusiva de consórcios.",
+  "comoCorrigir": [
+   "Identifique a previsão de receita lançada na fonte 880.",
+   "Troque para a fonte de recursos correta para a sua Unidade Gestora, conferindo a tabela de fontes no manual.",
+   "Se a unidade for de fato um consórcio, confira o tipo da Unidade Gestora no cadastro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON656": {
+  "significado": "Há dotação inicial de despesa na fonte 880 (Recursos Próprios dos Consórcios) em uma Unidade Gestora que não é Consórcio Público. Essa fonte é exclusiva de consórcios.",
+  "comoCorrigir": [
+   "Identifique a dotação lançada na fonte 880.",
+   "Troque para a fonte de recursos correta para a sua Unidade Gestora, conferindo a tabela de fontes no manual.",
+   "Se a unidade for de fato um consórcio, confira o tipo da Unidade Gestora no cadastro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON657": {
+  "significado": "Há alteração orçamentária em despesa na fonte 880 (Recursos Próprios dos Consórcios) em uma Unidade Gestora que não é Consórcio Público. Essa fonte é exclusiva de consórcios.",
+  "comoCorrigir": [
+   "Identifique a alteração orçamentária lançada na fonte 880.",
+   "Troque para a fonte de recursos correta para a sua Unidade Gestora, conferindo a tabela de fontes no manual.",
+   "Se a unidade for de fato um consórcio, confira o tipo da Unidade Gestora no cadastro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON660": {
+  "significado": "O detalhamento da alteração orçamentária não bate com a lei que a autoriza: o tipo de alteração é diferente do informado na lei, ou o valor somado das alterações passa do valor autorizado. Quando a lei autorizativa é a própria LOA, só são aceitos os tipos 01 (Crédito Suplementar) e 04 (Anulação de Dotação), dentro do limite autorizado para créditos suplementares.",
+  "comoCorrigir": [
+   "Identifique o decreto ou resolução e a lei autorizativa apontados no erro.",
+   "Confira se o tipo de alteração lançado é o mesmo informado no cadastro da lei autorizadora.",
+   "Some as alterações já vinculadas a essa lei e compare com o valor autorizado nela. Se a lei for a LOA, compare com o limite de créditos suplementares.",
+   "Corrija o tipo, o valor ou a lei vinculada, gere o pacote novamente e reenvie. Crédito extraordinário (tipo 03) não exige lei autorizativa cadastrada antes."
+  ]
+ },
+ "CON662": {
+  "significado": "Existe dotação inicial da despesa informada com Grupo Fonte igual a 2 (Exercícios Anteriores). O sistema sinaliza esse uso no orçamento inicial.",
+  "comoCorrigir": [
+   "Identifique as dotações iniciais lançadas com Grupo Fonte 2.",
+   "Confira se o correto não seria o grupo de recursos do exercício corrente, já que se trata do orçamento inicial.",
+   "Corrija o Grupo Fonte nas dotações lançadas por engano.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON688": {
+  "significado": "O tipo de ato usado na alteração orçamentária não é aceito para a sua Unidade Gestora. Consórcio Público só aceita 03 (Resolução), Câmara de Vereadores aceita 01 (Decreto) e 03 (Resolução), e as demais unidades só aceitam 01 (Decreto).",
+  "comoCorrigir": [
+   "Identifique o número do ato apontado no erro.",
+   "Confira o tipo de texto jurídico lançado na alteração orçamentária e compare com o ato realmente publicado.",
+   "Corrija o tipo do texto jurídico ou a Unidade Gestora da despesa, o que estiver errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON693": {
+  "significado": "A soma das alterações orçamentárias vinculadas à LOA como lei autorizativa passou do valor que a LOA autoriza para abertura de créditos suplementares.",
+  "comoCorrigir": [
+   "Confira o valor autorizado para créditos suplementares informado no cadastro da LOA.",
+   "Some as alterações do exercício vinculadas à LOA e compare com esse limite.",
+   "Verifique se alguma alteração deveria estar vinculada a outra lei autorizativa específica e corrija o vínculo.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "RNE007": {
+  "significado": "Existe Ação de Governo que consta na LDO, mas não aparece na LOA.",
+  "comoCorrigir": [
+   "Identifique a ação apontada no erro.",
+   "Confira se o código da ação está igual na LDO e na LOA, pois diferença de código gera esse apontamento.",
+   "Se a ação ficou de fora do orçamento por engano de cadastro, corrija na origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "RNE008": {
+  "significado": "Existe Ação de Governo que consta no PPA, mas não aparece na LDO.",
+  "comoCorrigir": [
+   "Identifique a ação apontada no erro.",
+   "Confira se o código da ação está igual no PPA e na LDO, pois diferença de código gera esse apontamento.",
+   "Se a ação ficou de fora da LDO por engano de cadastro, corrija na origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "RNE012": {
+  "significado": "O total da receita prevista ou da despesa fixada na LOA é diferente da receita total ou da despesa total informada nas Metas Fiscais da LDO.",
+  "comoCorrigir": [
+   "Compare os totais de receita e despesa da LOA enviada com os totais lançados nas Metas Fiscais da LDO.",
+   "Verifique se houve erro de digitação em algum dos dois cadastros, conferindo com os textos aprovados.",
+   "Corrija o cadastro que estiver diferente do documento aprovado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "RNE015": {
+  "significado": "Nenhuma despesa da LOA está marcada com o tipo de dotação 01 (Dotação destinada à conservação do Patrimônio Público).",
+  "comoCorrigir": [
+   "Identifique no orçamento as dotações destinadas à conservação do patrimônio público.",
+   "Marque essas dotações com o tipo de dotação 01.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON051": {
+  "significado": "Não foi enviado nenhum Empenho no mês da remessa.",
+  "comoCorrigir": [
+   "Confira se houve empenhos emitidos no mês na contabilidade.",
+   "Se houve, verifique se o arquivo de empenhos foi gerado para o mês correto e incluído no pacote.",
+   "Gere o pacote novamente e reenvie. Se de fato não houve empenho no mês, o apontamento é apenas um aviso."
+  ]
+ },
+ "CON052": {
+  "significado": "Não foi enviada nenhuma Liquidação de Empenho no mês da remessa.",
+  "comoCorrigir": [
+   "Confira se houve liquidações registradas no mês na contabilidade.",
+   "Se houve, verifique se o arquivo de liquidações foi gerado para o mês correto e incluído no pacote.",
+   "Gere o pacote novamente e reenvie. Se de fato não houve liquidação no mês, o apontamento é apenas um aviso."
+  ]
+ },
+ "CON053": {
+  "significado": "Não foi enviado nenhum Pagamento de Empenho no mês da remessa.",
+  "comoCorrigir": [
+   "Confira se houve pagamentos registrados no mês na contabilidade.",
+   "Se houve, verifique se o arquivo de pagamentos foi gerado para o mês correto e incluído no pacote.",
+   "Gere o pacote novamente e reenvie. Se de fato não houve pagamento no mês, o apontamento é apenas um aviso."
+  ]
+ },
+ "CON054": {
+  "significado": "Para um mesmo empenho, o valor liquidado (já descontados os estornos) está maior que o valor empenhado (já descontados os estornos). Não se pode liquidar mais do que foi empenhado.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Confira o valor do empenho, seus estornos, as liquidações e os estornos de liquidação.",
+   "Corrija o lançamento errado: liquidação em duplicidade, estorno de empenho indevido ou valor digitado errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON055": {
+  "significado": "Para um mesmo empenho, o valor pago (já descontados os estornos) está maior que o valor empenhado (já descontados os estornos). Não se pode pagar mais do que foi empenhado.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Confira o valor do empenho, seus estornos, os pagamentos e os estornos de pagamento.",
+   "Corrija o lançamento errado: pagamento em duplicidade, estorno de empenho indevido ou valor digitado errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON056": {
+  "significado": "Para um mesmo empenho, o valor dos subempenhos (já descontados os estornos) está maior que o valor empenhado (já descontados os estornos).",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Confira o valor do empenho, seus estornos, os subempenhos e os estornos de subempenho.",
+   "Corrija o subempenho lançado em duplicidade ou com valor errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON057": {
+  "significado": "O valor estornado de liquidação está maior que o valor liquidado no mesmo empenho. Não se pode estornar mais do que foi liquidado.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Compare o total das liquidações com o total dos estornos de liquidação desse empenho.",
+   "Corrija o estorno lançado em duplicidade ou com valor errado, ou inclua a liquidação que ficou faltando na remessa.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON058": {
+  "significado": "O valor estornado de pagamento está maior que o valor bruto pago no mesmo empenho. Não se pode estornar mais do que foi pago.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Compare o total bruto dos pagamentos com o total dos estornos de pagamento desse empenho.",
+   "Corrija o estorno lançado em duplicidade ou com valor errado, ou inclua o pagamento que ficou faltando na remessa.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON059": {
+  "significado": "O valor estornado do empenho está maior que o valor bruto empenhado. Não se pode estornar mais do que foi empenhado.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Compare o valor bruto do empenho com o total dos estornos desse empenho.",
+   "Corrija o estorno lançado em duplicidade ou com valor errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON060": {
+  "significado": "O valor estornado do subempenho está maior que o valor bruto do subempenho, no mesmo empenho.",
+  "comoCorrigir": [
+   "Identifique o empenho e o subempenho apontados no erro.",
+   "Compare o valor bruto do subempenho com o total dos seus estornos.",
+   "Corrija o estorno lançado em duplicidade ou com valor errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON063": {
+  "significado": "A numeração dos empenhos do mês tem um salto: falta algum número na sequência.",
+  "comoCorrigir": [
+   "Liste os empenhos do mês em ordem de número e localize o número que está faltando.",
+   "Verifique se o empenho faltante existe na contabilidade e ficou fora da remessa, ou se a numeração realmente foi pulada.",
+   "Inclua o empenho que ficou de fora ou regularize a numeração na origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON064": {
+  "significado": "Em um mesmo pagamento de empenho, o valor do desembolso informado é diferente do valor pago.",
+  "comoCorrigir": [
+   "Identifique o pagamento apontado no erro.",
+   "Compare o valor pago com a soma dos desembolsos vinculados a esse pagamento.",
+   "Corrija o desembolso faltante, duplicado ou com valor errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON160": {
+  "significado": "O saldo do empenho (valor empenhado, menos estornos, mais reforços) não fecha com as liquidações e os pagamentos líquidos de estornos informados para ele.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Monte a conta do empenho: valor inicial, reforços, estornos, liquidações, estornos de liquidação, pagamentos e estornos de pagamento.",
+   "Localize o lançamento faltante, duplicado ou com valor errado e corrija na contabilidade.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON163": {
+  "significado": "O empenho informa uma Licitação que o sistema não encontrou entre os dados enviados pelo módulo Atos Jurídicos.",
+  "comoCorrigir": [
+   "Confira o número da licitação informado no empenho, exatamente como foi digitado.",
+   "Verifique com o setor de licitações se o processo já foi enviado no módulo Atos Jurídicos e com qual número.",
+   "Corrija o número no empenho ou providencie o envio da licitação em Atos Jurídicos.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON164": {
+  "significado": "O empenho informa um Contrato que o sistema não encontrou entre os dados enviados pelo módulo Atos Jurídicos.",
+  "comoCorrigir": [
+   "Confira o número do contrato informado no empenho, exatamente como foi digitado.",
+   "Verifique com o setor de contratos se o contrato já foi enviado no módulo Atos Jurídicos e com qual número.",
+   "Corrija o número no empenho ou providencie o envio do contrato em Atos Jurídicos.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON165": {
+  "significado": "O empenho informa um Convênio que o sistema não encontrou entre os dados enviados pelo módulo Atos Jurídicos.",
+  "comoCorrigir": [
+   "Confira o número do convênio informado no empenho, exatamente como foi digitado.",
+   "Verifique se o convênio já foi enviado no módulo Atos Jurídicos e com qual número.",
+   "Corrija o número no empenho ou providencie o envio do convênio em Atos Jurídicos.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON166": {
+  "significado": "A soma dos documentos comprobatórios (notas fiscais, recibos e similares) é menor que o valor da liquidação do empenho. Falta comprovante para parte do valor liquidado.",
+  "comoCorrigir": [
+   "Identifique a liquidação apontada no erro.",
+   "Some os documentos comprobatórios vinculados a ela e compare com o valor liquidado.",
+   "Inclua o documento que ficou faltando ou corrija o valor digitado errado no documento ou na liquidação.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON167": {
+  "significado": "Há liquidação sem nenhum documento comprobatório em empenho das modalidades de aplicação 90, 91, 93, 94, 95 e 96, nos elementos de despesa 30, 32, 34, 35, 36, 37, 39, 40, 51, 52 e 62, com 'Indicativo de Prestação de Contas' igual a 'N'. Nesses casos o comprovante é obrigatório.",
+  "comoCorrigir": [
+   "Identifique a liquidação apontada no erro.",
+   "Cadastre o documento comprobatório (nota fiscal, recibo ou equivalente) vinculado a essa liquidação.",
+   "Confira se o campo 'Indicativo de Prestação de Contas' do empenho está preenchido corretamente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON168": {
+  "significado": "Existe empenho na Função de Governo 01 (Legislativa) em Unidade Gestora que não é a Câmara Municipal.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Confira a classificação funcional da dotação usada nesse empenho.",
+   "Corrija a função na dotação ou a Unidade Gestora do empenho, o que estiver errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON169": {
+  "significado": "Existe empenho em que o credor tem o mesmo CNPJ da própria Unidade Gestora, fora dos elementos de despesa em que isso é aceito.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro e confira o CNPJ do credor.",
+   "Verifique se o credor foi cadastrado por engano com o CNPJ da própria unidade e corrija para o credor real.",
+   "Se o credor for mesmo a própria unidade, confira no manual a lista de elementos de despesa aceitos nessa regra e revise a classificação do empenho.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON170": {
+  "significado": "Há documento comprobatório da liquidação em que o CNPJ do emitente é igual ao CNPJ da própria Unidade Gestora. Isso só é aceito quando o documento é do tipo 15 (Guia de Recolhimento).",
+  "comoCorrigir": [
+   "Identifique o documento comprobatório apontado no erro.",
+   "Confira o campo 'Código do CIC do emitente' e corrija para o CNPJ ou CPF de quem realmente emitiu o documento.",
+   "Se o documento for uma guia de recolhimento, corrija o tipo do documento para 15, conferindo a tabela de Tipo de Documento Comprobatório no manual.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON171": {
+  "significado": "Existe empenho na Função/Subfunção 99.999 ou 99.997, que são da Reserva de Contingência e da Reserva do RPPS. A reserva não pode ser empenhada diretamente.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Confira a dotação usada e sua classificação funcional.",
+   "Corrija o empenho para a dotação correta. Se o recurso veio da reserva, ele deve ter sido transferido antes para outra dotação por alteração orçamentária.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON172": {
+  "significado": "A quantidade de registros de Liquidação informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos de liquidação do mês foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON173": {
+  "significado": "A quantidade de registros de Pagamento de Empenho informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos de pagamento de empenho do mês foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON625": {
+  "significado": "O empenho foi informado como 'Sem licitação' no campo 'Número do Edital ou Código de Registro do processo licitatório', mas não atende à regra que permite esse preenchimento.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Confira no manual a regra do campo 'Número do Edital ou Código de Registro do processo licitatório' para o preenchimento 'Sem licitação'.",
+   "Se a despesa veio de licitação, dispensa ou inexigibilidade, informe o número do processo no empenho. Se não veio, ajuste os demais campos para atender à regra.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON626": {
+  "significado": "O empenho foi informado como 'Sem Contrato' no campo 'Número do Contrato ou Termo Aditivo', mas não atende à regra que permite esse preenchimento.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Confira no manual a regra do campo 'Número do Contrato ou Termo Aditivo' para o preenchimento 'Sem Contrato'.",
+   "Se existe contrato para a despesa, informe o número dele no empenho. Se não existe, ajuste os demais campos para atender à regra.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON654": {
+  "significado": "O CPF ou CNPJ do credor informado no empenho está com situação cadastral irregular.",
+  "comoCorrigir": [
+   "Identifique o empenho e o credor apontados no erro.",
+   "Confira se o CPF ou CNPJ foi digitado corretamente no cadastro do credor.",
+   "Se o número estiver certo, consulte a situação cadastral do credor e peça a regularização a ele.",
+   "Corrija o cadastro se houver erro, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON658": {
+  "significado": "Existe empenho na fonte 880 (Recursos Próprios dos Consórcios) em Unidade Gestora que não é Consórcio Público. Essa fonte é exclusiva de consórcios.",
+  "comoCorrigir": [
+   "Identifique o empenho lançado na fonte 880.",
+   "Confira a fonte de recursos da dotação usada e troque para a fonte correta da sua Unidade Gestora, conferindo a tabela de fontes no manual.",
+   "Se a unidade for de fato um consórcio, confira o tipo da Unidade Gestora no cadastro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON670": {
+  "significado": "O empenho está vinculado a um contrato, mas o CPF/CNPJ do credor do empenho é diferente do CPF/CNPJ do fornecedor contratado.",
+  "comoCorrigir": [
+   "Identifique o empenho e o contrato apontados no erro.",
+   "Compare o credor do empenho com o contratado informado no contrato.",
+   "Corrija o credor do empenho ou o número do contrato vinculado, o que estiver errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON671": {
+  "significado": "O empenho está vinculado a uma licitação cuja situação não permite empenhar, conforme a lista de situações descrita no campo do número do edital ou processo do Empenho.",
+  "comoCorrigir": [
+   "Identifique o empenho e a licitação apontados no erro.",
+   "Confira no manual, na descrição do campo 'Número do Edital de Licitação, Número do Processo/Termo (Dispensa ou Inexigibilidade), ou Código de Registro' do Empenho, quais situações de licitação geram esse apontamento.",
+   "Verifique com o setor de licitações a situação atual do processo e se ela foi enviada corretamente em Atos Jurídicos.",
+   "Corrija o vínculo do empenho ou a situação da licitação, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON672": {
+  "significado": "O empenho está vinculado a um contrato cuja situação não permite empenhar, conforme a lista de situações descrita no campo do número do contrato do Empenho.",
+  "comoCorrigir": [
+   "Identifique o empenho e o contrato apontados no erro.",
+   "Confira no manual, na descrição do campo 'Número do Contrato ou Termo Aditivo' do Empenho, quais situações de contrato geram esse apontamento.",
+   "Verifique com o setor de contratos a situação atual do contrato e se ela foi enviada corretamente em Atos Jurídicos.",
+   "Corrija o vínculo do empenho ou a situação do contrato, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON674": {
+  "significado": "O número da licitação informado no empenho é diferente do número da licitação informado no contrato ao qual o empenho está vinculado.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no erro.",
+   "Compare o número do edital ou processo informado no empenho com o que consta no cadastro do contrato.",
+   "Corrija o número no empenho ou no contrato, deixando os dois iguais ao processo real.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON689": {
+  "significado": "Existe empenho vinculado à fonte de recursos 541 (Transferências do FUNDEB, Complementação da União, VAAF). O sistema não aceita empenho nessa fonte e barra a remessa.",
+  "comoCorrigir": [
+   "Identifique o empenho lançado na fonte 541.",
+   "Confira com a contabilidade de qual recurso a despesa realmente foi paga e qual fonte deve ser usada, consultando a tabela de fontes no manual.",
+   "Corrija a fonte de recursos na dotação e no empenho.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "RNE088": {
+  "significado": "A dotação informada no empenho não existe no orçamento inicial nem nas alterações orçamentárias enviadas.",
+  "comoCorrigir": [
+   "Identifique o empenho e a dotação apontados no erro.",
+   "Confira se a classificação da dotação no empenho está igual à enviada na LOA ou na alteração orçamentária, campo a campo.",
+   "Se a dotação foi criada por crédito adicional, verifique se a alteração orçamentária correspondente foi enviada.",
+   "Corrija a dotação do empenho ou envie a alteração faltante, gere o pacote novamente e reenvie."
+  ]
+ },
+ "RNE094": {
+  "significado": "Existe pagamento com data anterior à data do empenho. A despesa aparece como paga antes de ser empenhada.",
+  "comoCorrigir": [
+   "Identifique o pagamento e o empenho apontados no erro.",
+   "Confira as datas dos dois lançamentos com os documentos originais.",
+   "Se houve erro de digitação na data, corrija na contabilidade.",
+   "Gere o pacote novamente e reenvie. Se as datas estiverem certas, o apontamento permanece e convém registrar a justificativa internamente."
+  ]
+ },
+ "CON153": {
+  "significado": "A licitação foi enviada sem o arquivo de texto do edital. O Texto Jurídico da licitação precisa ter um arquivo com natureza 08 (Texto de Edital, Convite, Dispensa ou Inexigibilidade de Licitação).",
+  "comoCorrigir": [
+   "Identifique a licitação apontada no erro.",
+   "Anexe o arquivo do edital (ou do convite, dispensa ou inexigibilidade) ao Texto Jurídico da licitação.",
+   "Confira se a natureza do arquivo foi marcada como 08.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON241": {
+  "significado": "Há processo licitatório homologado (convite, tomada de preços, concorrência, leilão, concurso, pregão presencial ou eletrônico) sem nenhuma Cotação enviada para ele.",
+  "comoCorrigir": [
+   "Identifique o processo licitatório apontado no erro.",
+   "Lance as cotações (propostas dos participantes) vinculadas a esse processo.",
+   "Confira se a situação do processo está correta como homologada.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON250": {
+  "significado": "O convênio foi enviado sem o documento com natureza Plano de Trabalho.",
+  "comoCorrigir": [
+   "Identifique o convênio apontado no erro.",
+   "Anexe o Plano de Trabalho como Documento Convênio.",
+   "Confira se a natureza do arquivo foi marcada como Plano de Trabalho para Convênio.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON253": {
+  "significado": "Há contrato de Obras e Serviços de Arquitetura e Engenharia, com valor de contrato mais aditivos acima de R$ 330.000,00, sem nenhum registro de Situação da Obra ou Serviço de Engenharia.",
+  "comoCorrigir": [
+   "Identifique o contrato apontado no erro.",
+   "Levante com a fiscalização da obra a situação atual da execução.",
+   "Cadastre a Situação Obra Serviço Engenharia vinculada ao contrato.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON254": {
+  "significado": "O valor total previsto para a licitação é menor que 90% da soma das cotações vencedoras. O estimado informado ficou muito abaixo do que foi efetivamente homologado.",
+  "comoCorrigir": [
+   "Identifique a licitação apontada no erro.",
+   "Confira o valor total previsto informado e compare com o valor estimado que consta no processo.",
+   "Confira as cotações marcadas como vencedoras e seus valores, procurando duplicidade ou erro de digitação.",
+   "Corrija o valor errado, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON256": {
+  "significado": "A quantidade de registros de Edital Licitação, Pré-publicação, informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos da pré-publicação do edital foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON257": {
+  "significado": "A remessa de pré-publicação do edital veio incompleta. É preciso enviar ao menos os dados de Item de Licitação e de Documento Licitação.",
+  "comoCorrigir": [
+   "Identifique a licitação apontada no erro.",
+   "Cadastre os itens da licitação e anexe os documentos do processo.",
+   "Confira se os arquivos de itens e de documentos foram incluídos no pacote.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON258": {
+  "significado": "A quantidade de registros de Edital Licitação, Publicidade, informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos da publicação do processo licitatório foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON259": {
+  "significado": "A quantidade de registros de Edital Licitação, Homologação, informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos da homologação ou ratificação foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON260": {
+  "significado": "A quantidade de registros de Contratos informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos de contratos, aditivos e apostilas foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON261": {
+  "significado": "A quantidade de registros de Convênio informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos de convênio foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON266": {
+  "significado": "Os arquivos enviados na compra direta ou na pré-publicação do edital não seguem as regras dos Quadros 2 e 3 do manual. A mensagem traz o código Rx (R1: falta arquivo obrigatório; R2: formato errado; R3: falta assinatura; R4: arquivo a mais que não deveria ter sido enviado) e o código Lyy, que é a linha da planilha do quadro.",
+  "comoCorrigir": [
+   "Leia os códigos Rx e Lyy no final da mensagem do erro.",
+   "Abra os Quadros 2 e 3 do manual e localize a linha indicada pelo Lyy.",
+   "Corrija conforme a regra: inclua o arquivo obrigatório (R1), converta para o formato exigido (R2), assine o arquivo (R3) ou retire o arquivo que está sobrando (R4).",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON267": {
+  "significado": "A quantidade de registros de Compras Diretas (Dispensa e Inexigibilidade de Licitação) informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos da dispensa ou inexigibilidade foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON268": {
+  "significado": "O Valor Total Previsto da licitação não é igual à soma de Valor Orçado do Item multiplicado pela Quantidade do Item Licitado.",
+  "comoCorrigir": [
+   "Identifique a licitação apontada no erro.",
+   "Multiplique o valor orçado pela quantidade de cada item, some tudo e compare com o Valor Total Previsto informado.",
+   "Corrija o item com valor ou quantidade errados, ou ajuste o Valor Total Previsto.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON269": {
+  "significado": "Foram enviados dois ou mais arquivos com a mesma Natureza do Arquivo Texto na mesma remessa. Só podem se repetir as naturezas 51 (Comprovante de Publicação), 98 (Anexo de Edital de Licitação) e 99 (Outros).",
+  "comoCorrigir": [
+   "Liste os arquivos anexados na remessa e a natureza marcada em cada um.",
+   "Confira a natureza correta de cada arquivo na Tabela 59 (Natureza do Arquivo Texto) do manual.",
+   "Corrija a natureza marcada errada ou junte em um só arquivo os documentos de mesma natureza.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON271": {
+  "significado": "A quantidade de um item no contrato está maior que a quantidade desse item na licitação. Foi contratado mais do que foi licitado.",
+  "comoCorrigir": [
+   "Identifique o contrato e o item apontados no erro.",
+   "Compare a 'Quantidade do Item Contratado' com a 'Quantidade do Item Licitado' enviada na pré-publicação.",
+   "Corrija a quantidade digitada errada no contrato ou no item da licitação.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON272": {
+  "significado": "O valor contratado de um item está maior que o valor total cotado desse item na homologação, para o mesmo fornecedor. A regra vale para os critérios de julgamento 01, 02, 03, 21 e 26.",
+  "comoCorrigir": [
+   "Identifique o contrato e o item apontados no erro.",
+   "Compare o 'Valor Contratado do Item' com o 'Valor Total Cotado do Item' da homologação para o mesmo CPF/CNPJ.",
+   "Corrija o valor digitado errado no contrato ou na cotação. Confira o critério de julgamento na Tabela 49 do manual.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON273": {
+  "significado": "O 'Valor do Contrato' é diferente da soma dos valores dos itens contratados.",
+  "comoCorrigir": [
+   "Identifique o contrato ou aditivo apontado no erro.",
+   "Some o valor de todos os itens contratados e compare com o 'Valor do Contrato'.",
+   "Corrija o item faltante, duplicado ou com valor errado, ou ajuste o valor total do contrato.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON274": {
+  "significado": "O CPF/CNPJ do contratado não aparece entre os participantes com cotação na homologação, e o campo 'Indicativo Contratação com CNPJ diferente do homologado' está como 'Não'.",
+  "comoCorrigir": [
+   "Identifique o contrato apontado no erro.",
+   "Confira o 'Código do CIC do Contratado' e compare com os participantes informados na homologação.",
+   "Corrija o CPF/CNPJ digitado errado. Se a contratação foi mesmo com CNPJ diferente do homologado, marque o indicativo como 'Sim'.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON275": {
+  "significado": "O contrato ou aditivo tem dados incompatíveis com o seu tipo. Exemplos: contrato principal com 'Item Contratado Adicional'; aditivo de prazo ou de reajuste com itens; aditivo de prazo em contrato por escopo com valor diferente de zero; aditivo sem mudança de prazo com data de vencimento diferente da do contrato principal; item de aditivo com valor unitário maior que o do contrato principal; ou acréscimo ou supressão acima dos percentuais que a regra confere (25%, ou 50% em obras e serviços de engenharia).",
+  "comoCorrigir": [
+   "Identifique o contrato ou aditivo apontado e leia a lista de situações da CON275 no manual para ver qual delas se aplica.",
+   "Confira se o tipo do contrato ou aditivo foi marcado corretamente, conforme o termo assinado.",
+   "Ajuste os itens, o valor, a data de vencimento ou as quantidades para ficarem compatíveis com o tipo informado e com o contrato principal.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON276": {
+  "significado": "Foi enviado aditivo do tipo 11 (Prazo) em contrato do tipo 01 (Por Escopo) com 'Valor do Contrato' diferente de R$ 0,00. Aditivo só de prazo em contrato por escopo deve ir com valor zero.",
+  "comoCorrigir": [
+   "Identifique o aditivo apontado no erro.",
+   "Se o aditivo só prorroga o prazo, informe R$ 0,00 no campo 'Valor do Contrato' do aditivo.",
+   "Se o aditivo também altera valor, corrija o tipo do aditivo, conferindo as Tabelas 106 e 107 do manual.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON277": {
+  "significado": "Em aditivo do tipo 11 (Prazo) de contrato do tipo 02 (Por Prazo), o valor do aditivo não está proporcional ao prazo acrescentado. O sistema compara o valor por dia do aditivo com o valor por dia do contrato original, com tolerância de 5%.",
+  "comoCorrigir": [
+   "Identifique o aditivo apontado no erro.",
+   "Calcule o valor por dia do contrato original (valor dividido pelos dias entre a assinatura e o vencimento) e faça a mesma conta para o aditivo.",
+   "Corrija o valor, a data de assinatura ou a data de vencimento que estiver digitada errada.",
+   "Se houve mudança de valor além do prazo, corrija o tipo do aditivo. Depois gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON278": {
+  "significado": "Algum documento enviado na pré-publicação do edital ou na dispensa ou inexigibilidade não tem nenhuma assinatura de servidor do próprio ente.",
+  "comoCorrigir": [
+   "Identifique o documento apontado no erro.",
+   "Providencie a assinatura do documento por ao menos um servidor do ente.",
+   "Confira se o assinante está cadastrado como servidor do ente.",
+   "Substitua o arquivo, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON279": {
+  "significado": "O CPF/CNPJ do contratado não está entre os participantes com cotação vencedora na homologação, e o campo 'Indicativo Contratação com CNPJ diferente do homologado' está como 'Não'.",
+  "comoCorrigir": [
+   "Identifique o contrato apontado no erro.",
+   "Confira o 'Código do CIC do Contratado' e compare com os vencedores informados na homologação.",
+   "Corrija o CPF/CNPJ digitado errado ou a marcação de cotação vencedora. Se a contratação foi mesmo com CNPJ diferente do homologado, marque o indicativo como 'Sim'.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON280": {
+  "significado": "Não foi enviada nenhuma medição no mês para contrato em que a medição é obrigatória.",
+  "comoCorrigir": [
+   "Confira no manual, no serviço Medição do Contrato, em quais casos a medição é obrigatória.",
+   "Levante com a fiscalização do contrato a medição do período.",
+   "Cadastre a medição do ano/mês e anexe o arquivo correspondente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON281": {
+  "significado": "O CPF/CNPJ do contratado no aditivo ou apostila é diferente do CPF/CNPJ do contrato principal, e o campo 'Indicativo Contratação com CPF/CNPJ diferente do homologado' está como 'Não'.",
+  "comoCorrigir": [
+   "Identifique o aditivo ou apostila apontado no erro.",
+   "Compare o 'Código do CIC do Contratado' do aditivo com o do contrato principal.",
+   "Corrija o CPF/CNPJ digitado errado. Se houve mesmo mudança do contratado, marque o indicativo como 'Sim'.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON282": {
+  "significado": "O valor total previsto da licitação, ou o valor da dispensa ou inexigibilidade, é maior que o orçamento do ente no ano, apurado pelo saldo da conta contábil 6.2.2.1. A regra não se aplica a credenciamento nem a consórcio.",
+  "comoCorrigir": [
+   "Identifique o processo apontado no erro.",
+   "Confira o valor total previsto ou o valor da dispensa ou inexigibilidade, procurando erro de digitação, como casas decimais ou zeros a mais.",
+   "Confira com a contabilidade se os dados do orçamento do exercício foram enviados corretamente.",
+   "Corrija o valor errado, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON283": {
+  "significado": "Foi enviada uma medição de contrato sem nenhum documento do tipo 60 (Documentos de Medição do Contrato) anexado.",
+  "comoCorrigir": [
+   "Identifique a medição apontada no erro.",
+   "Anexe o documento da medição, como o boletim ou a planilha de medição.",
+   "Confira se o tipo do documento foi marcado como 60.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON071": {
+  "significado": "Não há registro da publicação do Relatório Resumido da Execução Orçamentária (RREO) para o bimestre da remessa.",
+  "comoCorrigir": [
+   "Confirme a data e o meio em que o RREO do bimestre foi publicado.",
+   "Cadastre o registro de publicidade do RREO para o bimestre correspondente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON072": {
+  "significado": "Não há registro da publicação do Relatório de Gestão Fiscal (RGF) para o quadrimestre da remessa.",
+  "comoCorrigir": [
+   "Confirme a data e o meio em que o RGF do quadrimestre foi publicado.",
+   "Cadastre o registro de publicidade do RGF para o quadrimestre correspondente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON074": {
+  "significado": "Falta na remessa algum componente fiscal que é obrigatório para o período.",
+  "comoCorrigir": [
+   "Veja na mensagem do erro qual componente fiscal está faltando.",
+   "Confira no manual a lista de componentes fiscais obrigatórios para o período.",
+   "Informe o valor do componente faltante, mesmo que seja zero, se o manual assim permitir.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON076": {
+  "significado": "A quantidade de registros de Gestão Fiscal informada na remessa não confere com a quantidade de registros efetivamente recebida.",
+  "comoCorrigir": [
+   "Confira se todos os arquivos de Gestão Fiscal foram gerados e incluídos no pacote, sem faltar nem duplicar.",
+   "Não edite os arquivos manualmente depois de gerados, pois isso altera a contagem.",
+   "Gere o pacote completo novamente a partir do sistema de origem e reenvie."
+  ]
+ },
+ "CON077": {
+  "significado": "O componente fiscal 6098 foi informado com valor diferente de zero. Segundo a mensagem da regra, isso indica que o município contratou operação de crédito de forma irregular.",
+  "comoCorrigir": [
+   "Confira no manual o que deve ser informado no componente 6098.",
+   "Verifique com a contabilidade se o valor foi lançado nesse componente por engano e, se foi, corrija para o componente correto ou para zero.",
+   "Gere o pacote novamente e reenvie.",
+   "Se o valor estiver correto, o apontamento permanece. Leve o caso ao responsável pela contabilidade e ao jurídico do ente."
+  ]
+ },
+ "CON083": {
+  "significado": "O sistema não encontrou nenhum registro de Atualização do Cargo ou Função no primeiro mês de funcionamento da Unidade Gestora ou do e-Sfinge. Na prática, o plano de cargos não foi enviado.",
+  "comoCorrigir": [
+   "Confira no sistema de pessoal se os cargos e funções da Unidade Gestora estão cadastrados e ativos.",
+   "Gere o arquivo de Atualização do Cargo ou Função com todos os cargos existentes no primeiro mês de envio.",
+   "Reenvie o pacote de Atos de Pessoal com esse arquivo incluído."
+  ]
+ },
+ "CON084": {
+  "significado": "Não há registro de Atualização do Cargo ou Função no primeiro mês de funcionamento da Unidade Gestora ou do e-Sfinge. É um alerta de que o plano de cargos da autarquia, fundação, empresa ou consórcio não foi informado.",
+  "comoCorrigir": [
+   "Verifique no sistema de pessoal se os cargos e funções da entidade estão cadastrados.",
+   "Gere o arquivo de Atualização do Cargo ou Função referente ao primeiro mês de envio.",
+   "Reenvie o pacote de Atos de Pessoal com o plano de cargos."
+  ]
+ },
+ "CON097": {
+  "significado": "Há um Ingresso Estatutário em que o servidor aparece com menos de 18 anos na data da posse. Normalmente é erro na data de nascimento ou na data da posse.",
+  "comoCorrigir": [
+   "Abra o cadastro do servidor apontado e confira a data de nascimento com o documento de identificação.",
+   "Confira a data da posse com o termo de posse.",
+   "Corrija a data errada no sistema de pessoal e reenvie o pacote."
+  ]
+ },
+ "CON098": {
+  "significado": "A jornada semanal informada em Dados Funcionais do Agente Público Ativo passa de 60 horas em uma única matrícula. Em geral foi informada a carga mensal no lugar da semanal.",
+  "comoCorrigir": [
+   "Localize a matrícula apontada e confira a jornada semanal cadastrada.",
+   "Se o campo estiver com a carga mensal ou outro valor indevido, corrija para a jornada semanal real do vínculo.",
+   "Gere novamente os Dados Funcionais e reenvie o pacote."
+  ]
+ },
+ "CON099": {
+  "significado": "O servidor tem um vínculo cadastrado com código 02 ou 04 e, na mesma Unidade Gestora, aparece também como comissionado puro (código 05), mantendo o vínculo anterior. Os dois vínculos ativos ao mesmo tempo não combinam.",
+  "comoCorrigir": [
+   "Confira os códigos de tipo de vínculo na Tabela 103 do manual.",
+   "Verifique se o servidor é de fato ocupante de cargo em comissão puro ou se é servidor com vínculo anterior que exerce comissão.",
+   "Ajuste o tipo de vínculo ou registre a movimentação correta do vínculo anterior no sistema de pessoal.",
+   "Reenvie o pacote com os Dados Funcionais corrigidos."
+  ]
+ },
+ "CON103": {
+  "significado": "Foi enviada folha de pagamento para um agente ativo cuja última movimentação em Dados Funcionais indica que ele está afastado sem direito a pagamento pela unidade ou já teve o vínculo extinto.",
+  "comoCorrigir": [
+   "Identifique a matrícula e veja qual é a última movimentação informada em Dados Funcionais (grupo, tipo de movimentação, tipo de ônus e data).",
+   "Compare com a lista de situações da regra no manual para saber se o pagamento é esperado naquele mês.",
+   "Se o servidor voltou ou ainda está em atividade, registre a movimentação que falta (retorno ou ingresso); se o pagamento foi indevido, acerte a folha.",
+   "Reenvie o pacote com Dados Funcionais e Folha de Pagamento coerentes."
+  ]
+ },
+ "CON104": {
+  "significado": "Há folha de pagamento para um inativo cujo registro em Dados do Vínculo de Inativo indica extinção do vínculo.",
+  "comoCorrigir": [
+   "Localize o inativo apontado e confira a situação do vínculo no sistema de pessoal.",
+   "Se o vínculo realmente foi extinto, verifique por que ainda há pagamento e acerte a folha.",
+   "Se a extinção foi informada por engano, corrija os Dados do Vínculo de Inativo.",
+   "Reenvie o pacote corrigido."
+  ]
+ },
+ "CON105": {
+  "significado": "Há folha de pagamento para um pensionista cujo registro em Dados do Vínculo de Pensionista indica extinção do vínculo.",
+  "comoCorrigir": [
+   "Localize o pensionista apontado e confira a situação do vínculo no sistema de pessoal.",
+   "Se a pensão realmente foi encerrada, verifique por que ainda há pagamento e acerte a folha.",
+   "Se a extinção foi informada por engano, corrija os Dados do Vínculo de Pensionista.",
+   "Reenvie o pacote corrigido."
+  ]
+ },
+ "CON106": {
+  "significado": "A data da posse (ou da alteração da posse do tipo 7) está anterior à data de homologação do resultado do concurso. Ninguém pode tomar posse antes de o concurso ser homologado.",
+  "comoCorrigir": [
+   "Confira a data da posse no termo de posse do servidor apontado.",
+   "Confira a data de homologação do resultado informada no cadastro do concurso.",
+   "Corrija a data que estiver errada no sistema de pessoal.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON107": {
+  "significado": "A data do laudo de saúde está posterior à data da posse (ou da prorrogação da posse, quando houver). O laudo deve ser anterior ou da mesma data da posse.",
+  "comoCorrigir": [
+   "Confira a data do laudo de saúde no documento do servidor apontado.",
+   "Confira a data da posse ou da prorrogação da posse (alteração do tipo 7).",
+   "Corrija a data digitada errada no cadastro do ingresso.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON108": {
+  "significado": "A data da declaração de bens está posterior à data da posse (ou da prorrogação da posse, quando houver). A declaração deve ser anterior ou da mesma data da posse.",
+  "comoCorrigir": [
+   "Confira a data da declaração de bens no documento do servidor apontado.",
+   "Confira a data da posse ou da prorrogação da posse (alteração do tipo 7).",
+   "Corrija a data digitada errada no cadastro do ingresso.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON109": {
+  "significado": "A data do ato de admissão ou nomeação está depois do fim da validade do concurso, já considerada a prorrogação, quando existe.",
+  "comoCorrigir": [
+   "Confira a data do ato de admissão ou nomeação do servidor apontado.",
+   "Confira a data de validade do concurso e, se houve prorrogação, se ela foi informada.",
+   "Corrija a data errada ou envie a Prorrogação do Concurso que estiver faltando.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON110": {
+  "significado": "A data do ato de admissão ou nomeação está anterior à data de homologação do resultado do concurso.",
+  "comoCorrigir": [
+   "Confira a data do ato de admissão ou nomeação no documento oficial.",
+   "Confira a data de homologação do resultado no cadastro do concurso.",
+   "Corrija a data que estiver errada no sistema de pessoal.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON111": {
+  "significado": "A data da prorrogação do concurso está posterior à data de validade do concurso. A prorrogação precisa ocorrer antes de a validade original terminar.",
+  "comoCorrigir": [
+   "Confira a data do ato de prorrogação do concurso.",
+   "Confira a data de validade original informada no cadastro do concurso.",
+   "Corrija a data errada no sistema de pessoal.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON112": {
+  "significado": "A data do efetivo exercício está anterior à data da posse. O servidor só entra em exercício depois de tomar posse ou no mesmo dia.",
+  "comoCorrigir": [
+   "Confira a data da posse no termo de posse do servidor apontado.",
+   "Confira a data do efetivo exercício no registro funcional.",
+   "Corrija a data que estiver invertida ou digitada errada.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON113": {
+  "significado": "As vagas reservadas para pessoas com deficiência informadas no edital estão abaixo de 5% ou acima de 20% do total de vagas.",
+  "comoCorrigir": [
+   "Confira no edital o total de vagas e o número de vagas reservadas para pessoas com deficiência.",
+   "Verifique se os números foram digitados corretamente no cadastro do concurso ou processo seletivo.",
+   "Corrija o cadastro, se o erro for de digitação, e reenvie o pacote.",
+   "Se os números enviados estão iguais ao edital, guarde a justificativa para eventual questionamento."
+  ]
+ },
+ "CON114": {
+  "significado": "Para o mesmo ato e a mesma matrícula foram informados tipos de parecer do controle interno que não podem existir juntos (tipos 1 e 2 ao mesmo tempo, ou combinação dos tipos 3 a 14).",
+  "comoCorrigir": [
+   "Localize o ato e a matrícula apontados e veja quais pareceres do controle interno foram enviados.",
+   "Confira os tipos de parecer na tabela correspondente do manual e defina qual é o correto.",
+   "Exclua ou corrija o parecer informado em duplicidade ou com tipo conflitante.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON115": {
+  "significado": "A lista de aprovados do concurso não segue a ordem de classificação informada. A exceção é o candidato de reserva de vagas especial quando há cláusula de barreira para a especialidade.",
+  "comoCorrigir": [
+   "Compare a lista de aprovados enviada com o resultado homologado do concurso.",
+   "Corrija a numeração de classificação que estiver fora de ordem, repetida ou faltando.",
+   "Se houver cláusula de barreira para a especialidade, confira se ela foi indicada no cadastro.",
+   "Reenvie o pacote com o Resultado do Concurso corrigido."
+  ]
+ },
+ "CON116": {
+  "significado": "O cargo informado no registro de admissão é diferente do cargo para o qual o servidor foi aprovado no concurso.",
+  "comoCorrigir": [
+   "Confira o cargo do servidor no resultado do concurso enviado.",
+   "Confira o cargo informado no Ingresso Estatutário.",
+   "Corrija o código do cargo no ingresso ou no resultado do concurso, conforme o que estiver errado.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON117": {
+  "significado": "O número de admissões informadas é maior que o número de aprovados no concurso ou processo seletivo.",
+  "comoCorrigir": [
+   "Conte as admissões vinculadas ao concurso ou processo seletivo apontado.",
+   "Confira se todos os aprovados foram informados no Resultado do Concurso.",
+   "Verifique se alguma admissão foi vinculada ao concurso errado ou enviada em duplicidade.",
+   "Corrija os registros e reenvie o pacote."
+  ]
+ },
+ "CON118": {
+  "significado": "A validade do concurso, depois da prorrogação, ficou superior a 2 anos.",
+  "comoCorrigir": [
+   "Confira a data de validade original do concurso.",
+   "Confira a nova data limite informada na Prorrogação do Concurso.",
+   "Corrija a data digitada errada no sistema de pessoal.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON119": {
+  "significado": "O emprego público informado na admissão é diferente daquele para o qual o servidor foi aprovado no concurso ou no processo seletivo público.",
+  "comoCorrigir": [
+   "Confira o emprego do servidor no resultado do concurso ou do processo seletivo público enviado.",
+   "Confira o emprego informado no Ingresso Emprego Público.",
+   "Corrija o código do emprego no ingresso ou no resultado, conforme o que estiver errado.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON150": {
+  "significado": "O contratado aparece com menos de 18 anos na data da contratação (ou menos de 16 anos, se for estagiário). Normalmente é erro na data de nascimento ou na data da contratação.",
+  "comoCorrigir": [
+   "Confira a data de nascimento do contratado com o documento de identificação.",
+   "Confira a data da contratação no contrato ou termo.",
+   "Corrija a data errada no sistema de pessoal e reenvie o pacote."
+  ]
+ },
+ "CON152": {
+  "significado": "Existem cargos ativos (efetivo, comissionado, emprego público ou contratação por tempo determinado, estagiário ou agente político), mas o Quadro de Vagas do mês não foi informado.",
+  "comoCorrigir": [
+   "Confira se o arquivo de Quadro de Vagas foi gerado para o mês de referência.",
+   "Verifique se todos os cargos ativos têm quantidade de vagas cadastrada.",
+   "Gere o Quadro de Vagas do mês e reenvie o pacote."
+  ]
+ },
+ "CON156": {
+  "significado": "Não foi informado o Parecer do Controle Interno para um Ingresso Estatutário de cargo efetivo dentro de 60 dias após o efetivo exercício.",
+  "comoCorrigir": [
+   "Identifique o servidor e o ato de ingresso apontados.",
+   "Solicite ao controle interno a emissão do parecer sobre a admissão, se ainda não existir.",
+   "Cadastre o parecer vinculado ao ato e à matrícula corretos.",
+   "Reenvie o pacote com o Parecer do Controle Interno."
+  ]
+ },
+ "CON157": {
+  "significado": "Não foi informado o Parecer do Controle Interno para uma Contratação por Tempo Determinado dentro de 60 dias após o início da vigência do ato ou do contrato.",
+  "comoCorrigir": [
+   "Identifique o contratado e o ato ou contrato apontados.",
+   "Solicite ao controle interno a emissão do parecer sobre a contratação, se ainda não existir.",
+   "Cadastre o parecer vinculado ao ato e à matrícula corretos.",
+   "Reenvie o pacote com o Parecer do Controle Interno."
+  ]
+ },
+ "CON190": {
+  "significado": "Existe ato de admissão ou contratação para uma matrícula/CPF, mas não há o registro correspondente em Dados Funcionais do Agente Público Ativo.",
+  "comoCorrigir": [
+   "Localize a matrícula/CPF apontada.",
+   "Confira se o registro funcional do servidor foi cadastrado com a mesma matrícula e o mesmo CPF do ato de ingresso.",
+   "Inclua ou corrija os Dados Funcionais com a movimentação de ingresso.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON191": {
+  "significado": "Foi informado mais de um ato de admissão ou contratação para a mesma matrícula e o mesmo cargo.",
+  "comoCorrigir": [
+   "Localize a matrícula e o cargo apontados e liste os atos de ingresso enviados.",
+   "Verifique se houve envio em duplicidade ou se um novo vínculo foi cadastrado com a matrícula antiga.",
+   "Exclua o ato duplicado ou corrija a matrícula do novo vínculo.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON192": {
+  "significado": "O tipo de cargo e o tipo de vínculo informados em Dados Funcionais do Agente Público Ativo não combinam entre si.",
+  "comoCorrigir": [
+   "Veja qual tipo de cargo e qual tipo de vínculo foram informados para a matrícula apontada.",
+   "Compare com a lista de combinações aceitas descrita na regra no manual.",
+   "Corrija o tipo de cargo no cadastro do cargo ou o tipo de vínculo no cadastro do servidor.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON700": {
+  "significado": "O valor da folha de pagamento (proventos menos os descontos indicados na regra) não bate com a despesa de pessoal liquidada na contabilidade somada à despesa de pessoal não executada orçamentariamente.",
+  "comoCorrigir": [
+   "Some os proventos e os descontos da folha do mês conforme as especificações da Tabela 74 do manual.",
+   "Confira na contabilidade a liquidação líquida de estornos dos empenhos de pessoal nos elementos de despesa citados na regra.",
+   "Verifique se a especificação dos componentes da folha está correta e se alguma folha ou liquidação ficou sem lançar ou foi lançada em outro mês.",
+   "Acerte a origem da diferença (folha ou contabilidade) e reenvie os pacotes."
+  ]
+ },
+ "CON701": {
+  "significado": "Em uma matrícula, no mês, a soma dos descontos ficou maior que a soma dos proventos. A folha de um servidor não pode ter líquido negativo.",
+  "comoCorrigir": [
+   "Localize a matrícula e o mês apontados.",
+   "Confira se cada rubrica está classificada corretamente como provento ou desconto no cadastro de componentes da folha.",
+   "Verifique se algum desconto foi lançado em valor errado ou em duplicidade.",
+   "Corrija a folha ou a classificação da rubrica e reenvie o pacote."
+  ]
+ },
+ "CON702": {
+  "significado": "A folha normal da Câmara Municipal foi enviada sem nenhum agente com tipo de vínculo 9, 15 ou 16, ou seja, sem vereadores.",
+  "comoCorrigir": [
+   "Confira se os vereadores estão cadastrados com o tipo de vínculo correto, conforme a tabela de tipos de vínculo do manual.",
+   "Verifique se os subsídios dos vereadores foram incluídos na folha do tipo 1 (Normal) do mês.",
+   "Corrija o cadastro ou inclua os registros que faltam e reenvie o pacote."
+  ]
+ },
+ "CON703": {
+  "significado": "Foi enviada folha de pagamento por uma Unidade Gestora do tipo Fundo, o que em regra não é esperado.",
+  "comoCorrigir": [
+   "Confira o tipo da Unidade Gestora na Tabela 48 do manual.",
+   "Verifique se a folha deveria ter sido enviada pela unidade à qual o fundo está vinculado.",
+   "Se foi enviada na unidade errada, gere a folha na Unidade Gestora correta e reenvie o pacote."
+  ]
+ },
+ "CON704": {
+  "significado": "Existe folha de pagamento para um CPF/matrícula que não tem registro em Dados Funcionais do Agente Público Ativo, nem em Dados do Vínculo de Inativo, nem em Dados do Vínculo de Pensionista.",
+  "comoCorrigir": [
+   "Localize o CPF/matrícula apontado na folha.",
+   "Confira se a pessoa está cadastrada como ativo, inativo ou pensionista e se a matrícula e o CPF estão iguais aos da folha.",
+   "Inclua o registro funcional ou de vínculo que falta, ou corrija a matrícula/CPF divergente.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON705": {
+  "significado": "Uma matrícula/CPF não tem folha de pagamento no mês, mas a última situação informada não indica desligamento, cessão sem ônus ou extinção do vínculo. O sistema entende que a pessoa continua vinculada e deveria receber.",
+  "comoCorrigir": [
+   "Localize a matrícula/CPF apontada e veja a última movimentação ou vínculo informado.",
+   "Confira os códigos nas Tabelas 104, 102, 79 e 80 do manual, conforme o caso (ativo, inativo ou pensionista).",
+   "Se a pessoa foi desligada, registre a movimentação de desligamento ou extinção; se continua vinculada, inclua a folha que faltou.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON707": {
+  "significado": "Há registro de folha de pagamento com ano/mês fora do intervalo de janeiro a dezembro (mês diferente de 01 a 12).",
+  "comoCorrigir": [
+   "Localize o registro de folha com a competência inválida.",
+   "Corrija o ano/mês da folha para um mês entre 01 e 12 no formato AAAAMM.",
+   "Gere o arquivo novamente e reenvie o pacote."
+  ]
+ },
+ "CON708": {
+  "significado": "Há Dados Funcionais com movimento de ingresso a partir de 01/09/2021 para uma matrícula/CPF, mas não foi enviado o ato de admissão ou contratação correspondente.",
+  "comoCorrigir": [
+   "Localize a matrícula/CPF apontada.",
+   "Confira se o ato de admissão ou contratação foi cadastrado com a mesma matrícula e o mesmo CPF.",
+   "Inclua o ato de ingresso que falta (estatutário, emprego público ou contratação temporária) ou corrija a data do movimento, se estiver errada.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON709": {
+  "significado": "Existe servidor com tipo de vínculo 05 (comissionado) em Dados Funcionais que não aparece na folha de pagamento.",
+  "comoCorrigir": [
+   "Localize o CPF/matrícula apontado e confira o tipo de vínculo na Tabela 103 do manual.",
+   "Verifique se o servidor foi pago no mês e se a folha dele foi incluída no arquivo.",
+   "Se ele foi exonerado, registre o desligamento em Dados Funcionais; se foi pago, inclua a folha.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON712": {
+  "significado": "A quantidade de registros informada nos totalizadores de Atualização Cargo/Função não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Atualização Cargo/Função no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON713": {
+  "significado": "A quantidade de registros informada nos totalizadores do Quadro de Vagas não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Quadro de Vagas no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON714": {
+  "significado": "A quantidade de registros informada nos totalizadores de Concurso/Processo Seletivo não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Concurso/Processo Seletivo no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON715": {
+  "significado": "A quantidade de registros informada nos totalizadores de Alteração/Desistência da Posse não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Alteração/Desistência da Posse no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON716": {
+  "significado": "A quantidade de registros informada nos totalizadores de Identificação de Agente Público Ativo/Inativo e Pensionista não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Identificação de Agente Público Ativo/Inativo e Pensionista no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON717": {
+  "significado": "A quantidade de registros informada nos totalizadores de Dados Funcionais do Agente Público Ativo não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Dados Funcionais do Agente Público Ativo no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON718": {
+  "significado": "A quantidade de registros informada nos totalizadores de Dados Vínculo Inativo não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Dados Vínculo Inativo no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON719": {
+  "significado": "A quantidade de registros informada nos totalizadores de Dados Vínculo Pensionista não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Dados Vínculo Pensionista no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON720": {
+  "significado": "A quantidade de registros informada nos totalizadores de Componentes da Folha de Pagamento não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Componentes da Folha de Pagamento no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON721": {
+  "significado": "A quantidade de registros informada nos totalizadores da Folha de Pagamento não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Folha de Pagamento no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON723": {
+  "significado": "Um agente ativo que, pela última movimentação em Dados Funcionais, está em atividade ou em afastamento com direito a pagamento não tem folha de pagamento no mês.",
+  "comoCorrigir": [
+   "Identifique a matrícula e veja a última movimentação informada em Dados Funcionais (grupo, tipo de movimentação, tipo de ônus e data).",
+   "Compare com a lista de situações da regra no manual para confirmar que o pagamento era esperado.",
+   "Se o servidor foi pago, inclua a folha que faltou; se foi desligado ou afastado sem remuneração, registre a movimentação correta.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON724": {
+  "significado": "A quantidade de inativos com vínculo vigente (códigos 01, 02 e 03) é diferente da quantidade de inativos que aparecem na folha de pagamento.",
+  "comoCorrigir": [
+   "Confira os códigos de vínculo de inativo na Tabela 79 do manual.",
+   "Compare a lista de inativos com vínculo vigente com a lista de inativos da folha do mês e identifique quem sobra ou falta.",
+   "Inclua a folha que faltou ou registre a extinção do vínculo de quem não recebe mais.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON725": {
+  "significado": "A quantidade de pensionistas com vínculo vigente (códigos 01 e 02) é diferente da quantidade de pensionistas que aparecem na folha de pagamento.",
+  "comoCorrigir": [
+   "Confira os códigos de vínculo de pensionista na Tabela 80 do manual.",
+   "Compare a lista de pensionistas com vínculo vigente com a lista de pensionistas da folha do mês e identifique quem sobra ou falta.",
+   "Inclua a folha que faltou ou registre a extinção do vínculo de quem não recebe mais.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON726": {
+  "significado": "Não foi enviada, no mês, nenhuma folha do tipo 01 (Normal de ativos) nem do tipo 05 (Rescisão de ativos).",
+  "comoCorrigir": [
+   "Confira se a folha normal dos servidores ativos do mês foi fechada no sistema de pessoal.",
+   "Verifique se o tipo de folha foi informado corretamente no arquivo.",
+   "Gere a folha do mês com o tipo correto e reenvie o pacote."
+  ]
+ },
+ "CON728": {
+  "significado": "O cargo informado em Dados Funcionais no movimento de ingresso é diferente do cargo que consta no ato de ingresso do mesmo servidor.",
+  "comoCorrigir": [
+   "Localize a matrícula apontada e compare o cargo dos Dados Funcionais com o cargo do ato de ingresso (estatutário ou emprego público/contratação).",
+   "Verifique qual dos dois está correto conforme o ato de nomeação ou o contrato.",
+   "Corrija o código do cargo no registro errado.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON729": {
+  "significado": "O ato de ingresso em emprego público ou contratação temporária foi enviado sem indicar o concurso ou processo seletivo e o respectivo resultado.",
+  "comoCorrigir": [
+   "Localize o ato de ingresso apontado.",
+   "Confira se o concurso ou processo seletivo e o resultado já foram cadastrados e enviados.",
+   "Vincule o ato de ingresso ao concurso ou processo seletivo e ao resultado correspondentes.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON742": {
+  "significado": "A quantidade de registros informada nos totalizadores de Edital de Concurso/Processo Seletivo não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Edital de Concurso/Processo Seletivo no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON743": {
+  "significado": "A quantidade de registros informada nos totalizadores de Convocação do Concurso/Processo Seletivo não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de Totalizadores do layout de Convocação do Concurso/Processo Seletivo no manual.",
+   "Gere o arquivo novamente pelo sistema de pessoal, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON744": {
+  "significado": "Foi enviado ato de admissão ou contratação para um servidor que tem alteração da posse registrada com tipo diferente de 2 (final de fila) e 7 (prorrogação por motivo de saúde). Esses outros tipos de alteração não combinam com a admissão.",
+  "comoCorrigir": [
+   "Localize o servidor e veja qual tipo de alteração da posse foi informado, conferindo na Tabela 99 do manual.",
+   "Verifique se o tipo de alteração foi digitado errado ou se o registro de alteração foi enviado por engano.",
+   "Corrija o tipo de alteração da posse ou o ato de admissão, conforme o que realmente ocorreu.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON776": {
+  "significado": "A folha de pagamento usa componentes (rubricas) que estão sem a Especificação da Natureza da Rubrica eSocial.",
+  "comoCorrigir": [
+   "Liste as rubricas usadas na folha que estão sem a natureza de rubrica do eSocial.",
+   "Preencha a Especificação da Natureza da Rubrica eSocial no cadastro de cada componente, conforme a tabela correspondente do manual.",
+   "Gere novamente os Componentes da Folha e a Folha de Pagamento e reenvie o pacote."
+  ]
+ },
+ "CON814": {
+  "significado": "A Prefeitura tentou ratificar o módulo Atos de Pessoal antes de o RPPS ratificar o mesmo módulo.",
+  "comoCorrigir": [
+   "Confirme com o RPPS se o módulo Atos de Pessoal do mês já foi ratificado por ele.",
+   "Aguarde ou solicite a ratificação do RPPS.",
+   "Depois disso, faça a ratificação do módulo na Prefeitura."
+  ]
+ },
+ "CON815": {
+  "significado": "O RPPS tentou cancelar a ratificação do módulo Atos de Pessoal sem que a ratificação da Prefeitura tivesse sido cancelada antes.",
+  "comoCorrigir": [
+   "Verifique se a ratificação do módulo Atos de Pessoal na Prefeitura está ativa para o mês.",
+   "Solicite à Prefeitura o cancelamento da ratificação dela.",
+   "Depois disso, cancele a ratificação no RPPS, faça as correções necessárias e ratifique novamente na ordem correta."
+  ]
+ },
+ "CON711": {
+  "significado": "Um lançamento de crédito tributário está com data posterior à data de uma revisão, baixa ou arrecadação ligada a ele. O lançamento precisa vir antes dessas operações.",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e confira a data dele no sistema tributário.",
+   "Confira as datas das revisões, baixas e arrecadações vinculadas a esse lançamento.",
+   "Corrija a data errada ou o vínculo feito com o lançamento errado.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON730": {
+  "significado": "A quantidade de registros informada nos totalizadores do Tributário não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de totalizadores do layout do Tributário no manual.",
+   "Gere o arquivo novamente pelo sistema tributário, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON731": {
+  "significado": "Foi enviado um lançamento com tipo de operação 04 (implantação de saldos por migração de sistema) sem a baixa do tipo 12 (zerar saldo por migração de sistema) apontando para o lançamento original.",
+  "comoCorrigir": [
+   "Localize os lançamentos com tipo de operação 04 enviados no pacote.",
+   "Para cada um, confira se o campo do lançamento original está preenchido e se existe a baixa do tipo 12 para esse lançamento original.",
+   "Inclua a baixa que falta ou corrija o vínculo com o lançamento original.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON732": {
+  "significado": "No Diário Geral de Arrecadação, o tipo da natureza de receita informado não combina com o tipo de arrecadação.",
+  "comoCorrigir": [
+   "Localize o registro de arrecadação apontado.",
+   "Compare o tipo da natureza de receita e o tipo de arrecadação com o Quadro 8 que acompanha o layout dos arquivos no manual.",
+   "Corrija o campo que estiver classificado errado no sistema tributário.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON733": {
+  "significado": "A natureza de receita informada no Diário Geral de Arrecadação não combina com o tipo de crédito informado no lançamento de crédito tributário correspondente.",
+  "comoCorrigir": [
+   "Localize a arrecadação e o lançamento de crédito tributário apontados.",
+   "Compare a natureza de receita e o tipo de crédito com o Quadro 7 que acompanha o layout dos arquivos no manual.",
+   "Corrija a natureza de receita da arrecadação ou o tipo de crédito do lançamento.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON734": {
+  "significado": "O pacote da Prefeitura foi enviado sem nenhum registro do Diário de Arrecadação.",
+  "comoCorrigir": [
+   "Confira se a arrecadação do mês foi processada e fechada no sistema tributário.",
+   "Gere o arquivo do Diário de Arrecadação para o mês de referência.",
+   "Inclua o arquivo no pacote e reenvie."
+  ]
+ },
+ "CON735": {
+  "significado": "Para um mesmo código de operação de arrecadação, a soma de estornos e restituições é maior que o valor arrecadado.",
+  "comoCorrigir": [
+   "Localize a operação de arrecadação apontada e some os estornos e restituições vinculados a ela.",
+   "Verifique se há estorno ou restituição em duplicidade, com valor errado ou vinculado à arrecadação errada.",
+   "Corrija os registros no sistema tributário.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON736": {
+  "significado": "Para um mesmo lançamento de crédito tributário, o valor estornado de uma baixa é maior que o valor original da baixa.",
+  "comoCorrigir": [
+   "Localize o lançamento e a baixa apontados.",
+   "Some os estornos dessa baixa e compare com o valor original dela.",
+   "Corrija o estorno em duplicidade, com valor errado ou vinculado à baixa errada.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON737": {
+  "significado": "Um lançamento de crédito tributário ficou com saldo negativo: o valor do lançamento mais as revisões é menor que a soma das baixas e arrecadações (sem contar pagamento a maior).",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e levante o valor original, as revisões, as baixas e as arrecadações.",
+   "Verifique se falta enviar alguma revisão de valor ou se há baixa ou arrecadação em duplicidade.",
+   "Se o contribuinte pagou a mais, confira se a arrecadação foi classificada com o tipo de pagamento a maior.",
+   "Corrija os registros e reenvie o pacote do Tributário."
+  ]
+ },
+ "CON738": {
+  "significado": "Há lançamento de crédito tributário em que o contribuinte tem o mesmo CNPJ da própria Unidade Gestora que envia os dados. Isso só é aceito para ISS retido.",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e confira o CNPJ do contribuinte.",
+   "Verifique se o contribuinte foi cadastrado errado ou se o tipo de crédito deveria ser ISS retido.",
+   "Corrija o contribuinte ou o tipo de crédito no sistema tributário.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON750": {
+  "significado": "A quantidade de registros informada nos totalizadores de Nota Fiscal de Serviço não confere com a quantidade de registros realmente enviada.",
+  "comoCorrigir": [
+   "Consulte a seção de totalizadores do layout de Nota Fiscal de Serviço no manual.",
+   "Gere o arquivo novamente pelo sistema de notas fiscais, sem editar o conteúdo manualmente.",
+   "Confira se a quantidade de registros bate com o totalizador e reenvie o pacote.",
+   "Se a diferença continuar, acione o fornecedor do sistema para corrigir a geração do arquivo."
+  ]
+ },
+ "CON751": {
+  "significado": "Os valores da nota fiscal de serviço não fecham: a base de cálculo ou o valor do ISS da nota difere da soma dos itens, ou o ISS de algum item não corresponde à base do item multiplicada pela alíquota.",
+  "comoCorrigir": [
+   "Localize a nota apontada e recalcule a base: valor do serviço vezes quantidade, menos desconto incondicionado e deduções, item a item.",
+   "Confira se a soma do ISS dos itens é igual ao ISS total da nota e se a alíquota de cada item está correta.",
+   "Verifique se o tipo de exigibilidade do ISS está correto, pois alguns tipos dispensam a conferência do cálculo.",
+   "Corrija os dados na origem e reenvie o pacote."
+  ]
+ },
+ "CON752": {
+  "significado": "Existe nota fiscal de serviço enviada sem nenhum item.",
+  "comoCorrigir": [
+   "Localize a nota apontada.",
+   "Confira no sistema de notas fiscais os serviços que compõem essa nota.",
+   "Gere novamente o arquivo com os itens da nota e reenvie o pacote."
+  ]
+ },
+ "CON760": {
+  "significado": "No Diário Geral de Arrecadação há registro cuja data da operação é de mês/ano diferente do mês de referência do pacote.",
+  "comoCorrigir": [
+   "Localize os registros de arrecadação com data fora do mês de referência.",
+   "Confira se a data foi digitada errada ou se o registro pertence a outro mês.",
+   "Corrija a data ou retire o registro deste pacote e envie no mês correto.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON761": {
+  "significado": "Há estorno ou restituição de arrecadação com data de mês/ano diferente do mês de referência do pacote.",
+  "comoCorrigir": [
+   "Localize os estornos ou restituições com data fora do mês de referência.",
+   "Confira se a data foi digitada errada ou se o registro pertence a outro mês.",
+   "Corrija a data ou envie o registro no pacote do mês correto.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON762": {
+  "significado": "Há lançamento de crédito tributário (tipo de operação 01 ou 05) com data de mês/ano diferente do mês de referência do pacote.",
+  "comoCorrigir": [
+   "Localize os lançamentos com data fora do mês de referência e confira o tipo de operação na Tabela 84 do manual.",
+   "Verifique se a data foi digitada errada ou se o lançamento pertence a outro mês.",
+   "Corrija a data ou envie o lançamento no pacote do mês correto.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON763": {
+  "significado": "Há revisão de valor de lançamento de crédito tributário com data de mês/ano diferente do mês de referência do pacote.",
+  "comoCorrigir": [
+   "Localize as revisões com data fora do mês de referência.",
+   "Confira se a data foi digitada errada ou se a revisão pertence a outro mês.",
+   "Corrija a data ou envie a revisão no pacote do mês correto.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON764": {
+  "significado": "Há baixa de crédito tributário com data de mês/ano diferente do mês de referência do pacote.",
+  "comoCorrigir": [
+   "Localize as baixas com data fora do mês de referência.",
+   "Confira se a data foi digitada errada ou se a baixa pertence a outro mês.",
+   "Corrija a data ou envie a baixa no pacote do mês correto.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON765": {
+  "significado": "Uma mesma Certidão de Dívida Ativa está vinculada a dois processos judiciais com cobrança em situação ativa.",
+  "comoCorrigir": [
+   "Localize a certidão apontada e veja os processos judiciais vinculados a ela.",
+   "Verifique qual processo é o correto e se o outro foi encerrado ou vinculado por engano.",
+   "Corrija o vínculo ou atualize a situação da cobrança que não está mais ativa.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON767": {
+  "significado": "Há inscrição em dívida ativa (tipo de operação 03) sem a baixa correspondente do crédito tributário original com tipo de baixa 10 (inscrição em dívida ativa).",
+  "comoCorrigir": [
+   "Localize a inscrição em dívida ativa apontada e o crédito tributário que deu origem a ela.",
+   "Confira se o crédito original foi baixado com o tipo 10 e se a baixa está vinculada à inscrição.",
+   "Inclua a baixa que falta ou corrija o vínculo.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON769": {
+  "significado": "Um lançamento vinculado a cobrança de dívida ativa por protesto extrajudicial ou execução fiscal não está vinculado a uma Certidão de Dívida Ativa.",
+  "comoCorrigir": [
+   "Localize o lançamento e a cobrança apontados.",
+   "Confira se a Certidão de Dívida Ativa foi emitida e cadastrada no sistema tributário.",
+   "Vincule a certidão ao lançamento e inclua seus dados no arquivo.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON770": {
+  "significado": "Há cobrança de dívida ativa sem a situação do tipo de cobrança informada.",
+  "comoCorrigir": [
+   "Localize a cobrança de dívida ativa apontada.",
+   "Informe a situação atual dessa cobrança conforme a tabela de situações do manual.",
+   "Gere o arquivo novamente e reenvie o pacote do Tributário."
+  ]
+ },
+ "CON771": {
+  "significado": "Um crédito tributário que já foi inscrito em dívida ativa ainda aparece com saldo diferente de zero no lançamento original.",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e apure seu saldo (lançamento, revisões, baixas e arrecadações).",
+   "Confira se a baixa por inscrição em dívida ativa foi feita pelo valor total do saldo.",
+   "Ajuste a baixa ou a revisão para que o lançamento original fique zerado após a inscrição.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON772": {
+  "significado": "Um lançamento com tipo de operação 03 (dívida ativa) foi enviado sem a informação de início do prazo prescricional.",
+  "comoCorrigir": [
+   "Localize o lançamento de dívida ativa apontado.",
+   "Levante com o setor responsável a data de início do prazo prescricional desse crédito.",
+   "Cadastre a informação e vincule ao lançamento.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON773": {
+  "significado": "Uma arrecadação vinculada a cobrança de dívida ativa está sem o número/ano do tipo de cobrança ou, sendo parcelamento, sem o número da parcela.",
+  "comoCorrigir": [
+   "Localize a arrecadação apontada no Diário Geral de Arrecadação.",
+   "Preencha o número/ano do tipo de cobrança a que o pagamento se refere.",
+   "Se a cobrança for parcelamento, informe também o número da parcela paga.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON774": {
+  "significado": "Existe mais de uma cobrança de dívida ativa do mesmo tipo com situação ativa (01 ou 08) ao mesmo tempo.",
+  "comoCorrigir": [
+   "Localize as cobranças do mesmo tipo que estão com situação ativa.",
+   "Verifique qual está realmente em andamento e qual foi encerrada, substituída ou cadastrada em duplicidade.",
+   "Atualize a situação da cobrança que não está mais ativa ou exclua a duplicada.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON775": {
+  "significado": "Há cancelamento de nota fiscal de serviço por substituição (tipo 10) sem nenhuma nota fiscal substituída associada.",
+  "comoCorrigir": [
+   "Localize o cancelamento apontado.",
+   "Identifique qual nota foi substituída e qual é a nota que a substituiu.",
+   "Informe a nota fiscal de serviço substituída vinculada ao cancelamento ou corrija o tipo do cancelamento, se não foi substituição.",
+   "Reenvie o pacote."
+  ]
+ },
+ "CON777": {
+  "significado": "O número do protesto extrajudicial ou da execução fiscal está vazio ou, no caso de execução fiscal, não segue o padrão de numeração de processos judiciais.",
+  "comoCorrigir": [
+   "Localize a cobrança de dívida ativa apontada.",
+   "Obtenha o número correto do protesto ou do processo de execução fiscal com o setor jurídico ou o cartório.",
+   "Preencha o campo com o número completo; na execução fiscal, use a numeração única do processo judicial.",
+   "Reenvie o pacote do Tributário."
+  ]
+ },
+ "CON650": {
+  "significado": "A dotação inicial registrada na contabilidade (conta de crédito inicial) é diferente da dotação inicial da despesa enviada pelo módulo Planejamento.",
+  "comoCorrigir": [
+   "Apure o saldo da conta contábil de crédito inicial indicada na regra.",
+   "Compare com o total da dotação inicial da despesa enviada no Planejamento e identifique a diferença.",
+   "Corrija o lançamento contábil de abertura do orçamento ou os dados do orçamento enviados no Planejamento.",
+   "Reenvie o pacote corrigido e refaça a ratificação."
+  ]
+ },
+ "CON651": {
+  "significado": "Os créditos adicionais registrados na contabilidade são diferentes do total de suplementações, créditos especiais, extraordinários, transposições e reaberturas enviadas pelo módulo Planejamento.",
+  "comoCorrigir": [
+   "Apure o saldo das contas contábeis de dotação adicional por tipo de crédito indicadas na regra.",
+   "Some as alterações orçamentárias dos tipos 01, 02, 03, 06 e 07 (Tabela 07 do manual) enviadas no Planejamento.",
+   "Identifique o decreto ou a alteração que está em um lado e não no outro, ou com valor ou tipo diferente.",
+   "Corrija a contabilização ou o registro da alteração orçamentária e reenvie os pacotes."
+  ]
+ },
+ "CON652": {
+  "significado": "Os cancelamentos e remanejamentos de dotação registrados na contabilidade são diferentes do total de anulações e reduções enviadas pelo módulo Planejamento.",
+  "comoCorrigir": [
+   "Apure o saldo das contas contábeis de cancelamento/remanejamento de dotação indicadas na regra.",
+   "Some as alterações orçamentárias dos tipos 04 e 05 (Tabela 07 do manual) enviadas no Planejamento.",
+   "Identifique a anulação ou redução que está em um lado e não no outro, ou com valor ou tipo diferente.",
+   "Corrija a contabilização ou o registro da alteração orçamentária e reenvie os pacotes."
+  ]
+ },
+ "CON653": {
+  "significado": "Havia saldo do FUNDEB do exercício anterior e a despesa executada com essas fontes de recursos está maior que os créditos adicionais abertos por superávit financeiro do FUNDEB.",
+  "comoCorrigir": [
+   "Apure os créditos adicionais contabilizados com o detalhamento de superávit financeiro do FUNDEB.",
+   "Apure a despesa executada nas contas e fontes de recursos de exercício anterior indicadas na regra.",
+   "Verifique se falta registrar crédito adicional por superávit ou se alguma despesa foi classificada na fonte ou no grupo de fonte errado.",
+   "Corrija os lançamentos e reenvie os pacotes."
+  ]
+ },
+ "CON673": {
+  "significado": "O total empenhado em um contrato (empenhos menos estornos) é maior que o valor do contrato somado aos seus aditivos.",
+  "comoCorrigir": [
+   "Localize o contrato apontado e some os empenhos líquidos vinculados a ele.",
+   "Confira o valor do contrato e de todos os aditivos cadastrados.",
+   "Verifique se falta informar algum aditivo ou se há empenho vinculado ao contrato errado.",
+   "Corrija o cadastro do contrato ou o vínculo do empenho e reenvie os pacotes."
+  ]
+ },
+ "CON675": {
+  "significado": "Em contrato de obras e serviços de engenharia, o total liquidado (incluindo restos a pagar) é maior que o total das medições informadas.",
+  "comoCorrigir": [
+   "Localize o contrato apontado e some as liquidações líquidas de estornos dos empenhos e restos a pagar.",
+   "Some as medições do contrato já informadas.",
+   "Verifique se falta enviar alguma medição ou se houve liquidação sem medição correspondente.",
+   "Inclua a medição que falta ou corrija a liquidação e reenvie os pacotes."
+  ]
+ },
+ "CON682": {
+  "significado": "O total das transferências financeiras concedidas (intra) não bate com o total das transferências financeiras recebidas (intra) na visão consolidada do município.",
+  "comoCorrigir": [
+   "Apure o saldo da conta de transferências concedidas e da conta de transferências recebidas indicadas na regra, por Unidade Gestora.",
+   "Concilie cada repasse concedido com o recebimento correspondente na unidade de destino.",
+   "Corrija o lançamento que falta, está em duplicidade ou foi feito em conta diferente.",
+   "Reenvie os Registros Contábeis das unidades envolvidas e refaça a ratificação."
+  ]
+ },
+ "CON683": {
+  "significado": "As restituições de receita de impostos, taxas e contribuições de melhoria registradas na contabilidade são diferentes das restituições informadas pelo módulo Tributário.",
+  "comoCorrigir": [
+   "Apure o movimento mensal da conta de outras deduções da receita com detalhamento de restituições, por natureza de receita.",
+   "Some as restituições informadas no Diário Geral de Arrecadação do Tributário para as mesmas naturezas.",
+   "Identifique a restituição que está em um lado e não no outro, ou classificada como estorno em vez de restituição.",
+   "Corrija a contabilidade ou o registro tributário e reenvie os pacotes."
+  ]
+ },
+ "CON800": {
+  "significado": "A ratificação geral do mês não pôde ser feita porque falta alguma etapa anterior: ratificação de algum módulo, assinatura dos balancetes mensais, envio do pacote de Gestão Fiscal ou ratificação geral do mês anterior.",
+  "comoCorrigir": [
+   "Confira se todos os módulos do mês já foram ratificados.",
+   "Verifique se os balancetes mensais foram assinados e se o pacote de Gestão Fiscal foi enviado.",
+   "Confirme se a ratificação geral do mês anterior foi concluída.",
+   "Resolva a pendência encontrada e faça a ratificação geral novamente."
+  ]
+ },
+ "CON801": {
+  "significado": "A ratificação do Planejamento não pôde ser feita porque faltam os pacotes da LOA e da LDO (no mês de janeiro) ou porque o mês anterior deste módulo não foi ratificado.",
+  "comoCorrigir": [
+   "Se for janeiro, confira se os pacotes da LOA e da LDO foram enviados e aceitos.",
+   "Verifique se o Planejamento do mês anterior está ratificado.",
+   "Envie o que falta e faça a ratificação novamente."
+  ]
+ },
+ "CON802": {
+  "significado": "A ratificação da Execução Orçamentária não pôde ser feita porque não há pacote de dados no mês ou porque o mês anterior deste módulo não foi ratificado.",
+  "comoCorrigir": [
+   "Confira se ao menos um pacote da Execução Orçamentária do mês foi enviado e aceito.",
+   "Verifique se a Execução Orçamentária do mês anterior está ratificada.",
+   "Envie o pacote ou ratifique o mês anterior e depois faça a ratificação do mês."
+  ]
+ },
+ "CON803": {
+  "significado": "A ratificação dos Atos Jurídicos não pôde ser feita porque não há pacote de dados no mês ou porque o mês anterior deste módulo não foi ratificado.",
+  "comoCorrigir": [
+   "Confira se ao menos um pacote de Atos Jurídicos do mês foi enviado e aceito.",
+   "Verifique se os Atos Jurídicos do mês anterior estão ratificados.",
+   "Envie o pacote ou ratifique o mês anterior e depois faça a ratificação do mês."
+  ]
+ },
+ "CON804": {
+  "significado": "A ratificação dos Atos de Pessoal não pôde ser feita porque não há pacote no mês, a Execução Orçamentária do mês não está ratificada ou o mês anterior deste módulo não foi ratificado.",
+  "comoCorrigir": [
+   "Confira se ao menos um pacote de Atos de Pessoal do mês foi enviado e aceito.",
+   "Verifique se a Execução Orçamentária do mesmo mês já está ratificada.",
+   "Confirme se os Atos de Pessoal do mês anterior estão ratificados.",
+   "Resolva a pendência e faça a ratificação novamente."
+  ]
+ },
+ "CON805": {
+  "significado": "A ratificação dos Registros Contábeis não pôde ser feita porque falta o pacote do mês, a Execução Orçamentária do mês não está ratificada ou o mês anterior deste módulo não foi ratificado.",
+  "comoCorrigir": [
+   "Confira se o pacote de Registros Contábeis do mês foi enviado e aceito.",
+   "Verifique se a Execução Orçamentária do mesmo mês já está ratificada.",
+   "Confirme se os Registros Contábeis do mês anterior estão ratificados.",
+   "Resolva a pendência e faça a ratificação novamente."
+  ]
+ },
+ "CON806": {
+  "significado": "A ratificação dos Tributos não pôde ser feita porque falta o pacote de dados do mês ou porque o mês anterior deste módulo não foi ratificado.",
+  "comoCorrigir": [
+   "Confira se o pacote do Tributário do mês foi enviado e aceito.",
+   "Verifique se o módulo Tributos do mês anterior está ratificado.",
+   "Envie o pacote ou ratifique o mês anterior e depois faça a ratificação do mês."
+  ]
+ },
+ "CON807": {
+  "significado": "A arrecadação de impostos enviada pelo módulo Tributário não atinge o percentual mínimo de compatibilidade com a arrecadação registrada na contabilidade (não entra o imposto sobre a renda).",
+  "comoCorrigir": [
+   "Compare, por natureza de receita de impostos, o total arrecadado no Tributário com o total registrado nos Registros Contábeis no mês.",
+   "Verifique o percentual mínimo exigido para o período na descrição da regra no manual.",
+   "Identifique arrecadações que faltam no Diário Geral de Arrecadação ou que estão com natureza de receita errada em um dos lados.",
+   "Corrija a origem da diferença e reenvie os pacotes antes de ratificar."
+  ]
+ },
+ "CON808": {
+  "significado": "O valor das folhas de pagamento enviadas pelo módulo Atos de Pessoal não atinge o percentual mínimo de compatibilidade com a despesa de pessoal registrada na contabilidade. O cálculo é o mesmo da regra CON700.",
+  "comoCorrigir": [
+   "Refaça a conferência da CON700: folha (proventos menos descontos indicados) contra a despesa de pessoal liquidada e a não executada orçamentariamente.",
+   "Verifique o percentual mínimo exigido para o período na descrição da regra no manual.",
+   "Identifique folhas não enviadas, rubricas com especificação errada ou liquidações de pessoal lançadas em outro mês ou elemento.",
+   "Corrija a origem da diferença e reenvie os pacotes antes de ratificar."
+  ]
+ },
+ "CON809": {
+  "significado": "A arrecadação de taxas enviada pelo módulo Tributário não atinge o percentual mínimo de compatibilidade com a arrecadação de taxas registrada na contabilidade.",
+  "comoCorrigir": [
+   "Compare, por natureza de receita de taxas, o total arrecadado no Tributário com o total registrado nos Registros Contábeis no mês.",
+   "Verifique o percentual mínimo exigido para o período na descrição da regra no manual.",
+   "Identifique arrecadações que faltam no Diário Geral de Arrecadação ou que estão com natureza de receita errada em um dos lados.",
+   "Corrija a origem da diferença e reenvie os pacotes antes de ratificar."
+  ]
+ },
+ "CON811": {
+  "significado": "O saldo a receber de dívida ativa de impostos (como IPTU e ITBI) registrado na contabilidade é diferente do saldo de dívida ativa apurado nos lançamentos do módulo Tributário.",
+  "comoCorrigir": [
+   "Apure, por imposto, o saldo das contas contábeis de dívida ativa tributária e das respectivas perdas indicadas na regra no manual.",
+   "Apure no sistema tributário o saldo dos lançamentos de dívida ativa do mesmo imposto, pelos tipos de operação e de crédito indicados na regra.",
+   "Concilie os dois saldos e identifique inscrições, baixas, arrecadações ou ajustes de perdas registrados em apenas um dos lados.",
+   "Faça o ajuste contábil ou a correção no tributário e reenvie os pacotes."
+  ]
+ },
+ "CON812": {
+  "significado": "O saldo de créditos tributários a receber de impostos (como IPTU e ITBI) registrado na contabilidade é diferente do saldo apurado nos lançamentos do módulo Tributário.",
+  "comoCorrigir": [
+   "Apure, por imposto, o saldo das contas contábeis de créditos tributários a receber e das respectivas perdas indicadas na regra no manual.",
+   "Apure no sistema tributário o saldo dos lançamentos não inscritos em dívida ativa do mesmo imposto, pelos tipos de operação e de crédito indicados na regra.",
+   "Concilie os dois saldos e identifique lançamentos, revisões, baixas ou arrecadações registrados em apenas um dos lados.",
+   "Faça o ajuste contábil ou a correção no tributário e reenvie os pacotes."
+  ]
+ },
+ "CON813": {
+  "significado": "Na ratificação de dezembro, o quadro de metas do PNE não foi preenchido pelo Controle Interno.",
+  "comoCorrigir": [
+   "Reúna com a área de educação os dados das metas do PNE do exercício.",
+   "O Controle Interno deve preencher o quadro das Metas do PNE no sistema.",
+   "Depois de preenchido, faça novamente a ratificação geral de dezembro."
+  ]
+ },
+ "CON139": {
+  "significado": "O saldo das contas de crédito empenhado (6.2.2.1.3.01.00, 6.2.2.1.3.02.00, 6.2.2.1.3.03.00 e 6.2.2.1.3.04.00) no movimento mensal não bate com o total empenhado no ano menos os estornos de empenho. A contabilidade e a execução orçamentária estão mostrando valores diferentes de despesa empenhada.",
+  "comoCorrigir": [
+   "Some os empenhos do ano, desconte os estornos e compare com o saldo das quatro contas 6.2.2.1.3.0X no tipo de movimento 02.",
+   "Localize o empenho ou estorno que ficou sem lançamento contábil, lançado em duplicidade ou com valor diferente.",
+   "Acerte o lançamento contábil ou o registro do empenho na origem, conforme o lado que estiver errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON141": {
+  "significado": "O valor empenhado e ainda não liquidado (empenhos menos estornos, menos liquidações líquidas de estornos) não bate com o saldo das contas 6.2.2.1.3.01.00 (a liquidar) e 6.2.2.1.3.02.00 (em liquidação) no movimento mensal.",
+  "comoCorrigir": [
+   "Apure empenhos menos estornos e liquidações menos estornos de liquidação, e calcule o valor não liquidado.",
+   "Compare com créditos menos débitos das contas 6.2.2.1.3.01.00 e 6.2.2.1.3.02.00, tipo de movimento 02.",
+   "Procure liquidações ou estornos sem reflexo contábil, ou lançamentos feitos nessas contas sem documento de execução correspondente, e corrija.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON142": {
+  "significado": "Algum empenho do mês usa uma dotação que não aparece no detalhamento de conta corrente da conta 6.2.2.1.1.00.00 (Crédito Disponível) em nenhum mês do ano. Ou seja, empenhou-se em uma dotação que a contabilidade nunca registrou como crédito disponível.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado e confira o conjunto: unidade orçamentária, tipo de ação, projeto/atividade, categoria econômica, grupo de natureza, modalidade de aplicação, grupo de destinação e fonte de recursos.",
+   "Verifique se essa mesma combinação existe no conta corrente da conta 6.2.2.1.1.00.00.",
+   "Corrija a classificação do empenho ou registre contabilmente a dotação (ou o crédito adicional) que faltou.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON145": {
+  "significado": "Existe lançamento contábil desbalanceado: para o mesmo Número de Controle e Data de Lançamento, a soma dos débitos é diferente da soma dos créditos.",
+  "comoCorrigir": [
+   "Localize o Número de Controle e a Data de Lançamento apontados no erro.",
+   "Confira todas as partidas desse lançamento e identifique a que está faltando, sobrando ou com valor errado.",
+   "Corrija o lançamento para que débitos e créditos fechem no mesmo número de controle e data.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON146": {
+  "significado": "Os lançamentos de abertura ou de encerramento do exercício estão desbalanceados: dentro do mesmo Tipo de Movimento Contábil, o total a débito é diferente do total a crédito.",
+  "comoCorrigir": [
+   "Separe os lançamentos pelo tipo de movimento apontado (abertura ou encerramento) e some débitos e créditos.",
+   "Encontre a conta cuja abertura ou encerramento ficou incompleto ou com valor divergente.",
+   "Acerte os lançamentos até o total a débito igualar o total a crédito naquele tipo de movimento.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON147": {
+  "significado": "O pacote do mês foi enviado sem nenhum lançamento contábil. É um alerta, pois o normal é haver movimentação contábil em todos os meses.",
+  "comoCorrigir": [
+   "Confirme se a unidade realmente não teve movimentação contábil no mês.",
+   "Se houve movimento, verifique se a geração do arquivo de lançamentos considerou o mês e a unidade gestora corretos.",
+   "Gere o pacote novamente com os lançamentos do mês e reenvie."
+  ]
+ },
+ "CON148": {
+  "significado": "Os lançamentos não fecham dentro de uma mesma natureza da informação (patrimonial, classes 1 a 4; orçamentária, classes 5 e 6; controle, classes 7 e 8). No mesmo mês e tipo de movimento, o total a débito difere do total a crédito naquela natureza.",
+  "comoCorrigir": [
+   "Some débitos e créditos do mês por natureza da informação e por tipo de movimento para achar qual grupo não fecha.",
+   "Procure lançamentos que debitam conta de uma natureza e creditam conta de outra (por exemplo, débito em classe 1 a 4 contra crédito em classe 5 a 8).",
+   "Refaça esses lançamentos para que cada natureza feche em si mesma.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON200": {
+  "significado": "Em alguma fonte de recursos, o saldo da DDR Disponível (contas 8.2.1.1.1.01.00 e 8.2.1.1.1.02.00) não bate com o Ativo Financeiro menos o Passivo Financeiro, menos os empenhos a liquidar (6.2.2.1.3.01.00) e os restos a pagar não processados a liquidar (6.3.1.1.0.00.00, 6.3.1.5.0.00.00, 6.3.1.6.0.00.00 e 6.3.1.7.1.00.00).",
+  "comoCorrigir": [
+   "Para a fonte apontada, apure os quatro valores da regra considerando os tipos de movimento 01 e 02.",
+   "Confira se as contas de ativo e passivo estão com o atributo financeiro (F) correto e com a fonte de recursos certa no conta corrente.",
+   "Verifique se os lançamentos de controle da DDR acompanharam cada receita, empenho, liquidação e pagamento daquela fonte, e corrija o que faltou ou foi para a fonte errada.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON201": {
+  "significado": "Em alguma fonte de recursos, o saldo da DDR Comprometida (contas 8.2.1.1.2.00.00, 8.2.1.1.3.01.00, 8.2.1.1.3.02.00 e 8.2.1.1.3.03.00) não bate com o Passivo Financeiro somado aos empenhos a liquidar (6.2.2.1.3.01.00) e aos restos a pagar não processados a liquidar.",
+  "comoCorrigir": [
+   "Para a fonte apontada, apure os três valores da regra considerando os tipos de movimento 01 e 02.",
+   "Confira se os passivos estão com o atributo financeiro (F) e a fonte de recursos corretos.",
+   "Verifique se o empenho, a liquidação, as retenções e as entradas compensatórias geraram o lançamento correspondente nas contas de DDR Comprometida, e corrija as diferenças.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON202": {
+  "significado": "Em alguma fonte de recursos, a soma da DDR Disponível com a DDR Comprometida (contas 8.2.1.1.1.01.00, 8.2.1.1.1.02.00, 8.2.1.1.2.00.00, 8.2.1.1.3.01.00, 8.2.1.1.3.02.00 e 8.2.1.1.3.03.00) é diferente do saldo do Ativo Financeiro.",
+  "comoCorrigir": [
+   "Para a fonte apontada, compare o saldo das contas de DDR (créditos menos débitos) com o Ativo Financeiro (débitos menos créditos), tipos de movimento 01 e 02.",
+   "Confira se as contas de ativo têm o atributo financeiro (F) e a fonte de recursos corretos no conta corrente.",
+   "Procure entradas ou saídas de recursos lançadas no ativo sem o controle de DDR correspondente (ou o contrário) e corrija.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON203": {
+  "significado": "Em alguma fonte de recursos, o saldo da conta 7.2.1.1.0.00.00 (Controle da Disponibilidade de Recursos) menos o saldo da conta 8.2.1.1.4.00.00 (DDR Utilizada) não bate com o Ativo Financeiro.",
+  "comoCorrigir": [
+   "Para a fonte apontada, apure os três valores da regra considerando os tipos de movimento 01 e 02.",
+   "Verifique se toda entrada de recurso gerou débito na conta 7.2.1.1.0.00.00 e se todo pagamento gerou crédito na conta 8.2.1.1.4.00.00 na mesma fonte.",
+   "Corrija os lançamentos de controle que faltam ou que foram feitos em fonte diferente da usada no ativo.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON204": {
+  "significado": "Em dezembro, a conta 8.2.1.1.4.00.00 (DDR Utilizada) ficou com saldo diferente de zero em alguma fonte de recursos. Essa conta precisa ser zerada no encerramento do exercício.",
+  "comoCorrigir": [
+   "Verifique o saldo da conta 8.2.1.1.4.00.00 por fonte de recursos em dezembro.",
+   "Confira se o lançamento de encerramento dessa conta foi feito para todas as fontes e pelo valor total.",
+   "Complete ou corrija o encerramento até o saldo ficar zero em cada fonte.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON205": {
+  "significado": "Os saldos de abertura lançados em janeiro (tipo de movimento 1) não batem com os saldos finais do exercício anterior, por conta analítica e por conta corrente. A regra também acusa abertura lançada nas classes 3 e 4, que não podem ter saldo de abertura.",
+  "comoCorrigir": [
+   "Compare, conta a conta, o saldo final de dezembro do exercício anterior com o lançamento de abertura de janeiro, incluindo o atributo F ou P nas classes 1 e 2 e o detalhamento de conta corrente.",
+   "Para as contas que o manual valida de forma agrupada, confira a soma do grupo listado na regra e não a conta isolada.",
+   "Exclua qualquer abertura nas classes 3 e 4 e ajuste os valores de abertura divergentes; se o erro estiver no ano anterior, corrija lá primeiro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON208": {
+  "significado": "Uma conta contábil de natureza devedora está apresentando saldo credor, ou seja, o saldo está invertido.",
+  "comoCorrigir": [
+   "Identifique a conta apontada e analise o razão para achar o lançamento que inverteu o saldo.",
+   "Verifique se houve crédito maior que o saldo existente, lançamento em duplicidade, estorno indevido ou uso da conta errada.",
+   "Corrija o lançamento na origem para a conta voltar ao saldo devedor ou zero.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON209": {
+  "significado": "Uma conta contábil de natureza credora está apresentando saldo devedor, ou seja, o saldo está invertido.",
+  "comoCorrigir": [
+   "Identifique a conta apontada e analise o razão para achar o lançamento que inverteu o saldo.",
+   "Verifique se houve débito maior que o saldo existente, lançamento em duplicidade, estorno indevido ou uso da conta errada.",
+   "Corrija o lançamento na origem para a conta voltar ao saldo credor ou zero.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON210": {
+  "significado": "A dedução para o FUNDEB lançada na conta 6.2.1.3.1.01.00 para a receita de FPM (natureza 1.7.1.1.51.1.X) não corresponde a 20% da receita realizada na conta 6.2.1.2.0.00.00, já descontadas as outras deduções da conta 6.2.1.3.9.00.00.",
+  "comoCorrigir": [
+   "Apure a receita de FPM realizada, subtraia as outras deduções (6.2.1.3.9.00.00) e calcule 20% do resultado.",
+   "Compare com o valor lançado na conta 6.2.1.3.1.01.00 para a mesma natureza de receita no conta corrente 1.",
+   "Corrija o valor da dedução ou a natureza de receita usada no lançamento da receita ou da dedução.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON211": {
+  "significado": "A dedução para o FUNDEB lançada na conta 6.2.1.3.1.01.00 para a receita de ITR (natureza 1.7.1.1.52.0.X) não corresponde a 20% da receita realizada na conta 6.2.1.2.0.00.00.",
+  "comoCorrigir": [
+   "Apure a receita de ITR realizada (créditos menos débitos) e calcule 20%.",
+   "Compare com a dedução lançada na conta 6.2.1.3.1.01.00 para a mesma natureza de receita no conta corrente 1.",
+   "Corrija o valor da dedução ou a natureza de receita informada na receita ou na dedução.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON213": {
+  "significado": "A dedução para o FUNDEB lançada na conta 6.2.1.3.1.01.00 para a receita de ICMS (natureza 1.7.2.1.50.0.X) não corresponde a 20% da receita realizada na conta 6.2.1.2.0.00.00.",
+  "comoCorrigir": [
+   "Apure a receita de ICMS realizada (créditos menos débitos) e calcule 20%.",
+   "Compare com a dedução lançada na conta 6.2.1.3.1.01.00 para a mesma natureza de receita no conta corrente 1.",
+   "Corrija o valor da dedução ou a natureza de receita informada na receita ou na dedução.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON214": {
+  "significado": "A dedução para o FUNDEB lançada na conta 6.2.1.3.1.01.00 para a receita de IPVA (natureza 1.7.2.1.51.0.X) não corresponde a 20% da receita realizada na conta 6.2.1.2.0.00.00.",
+  "comoCorrigir": [
+   "Apure a receita de IPVA realizada (créditos menos débitos) e calcule 20%.",
+   "Compare com a dedução lançada na conta 6.2.1.3.1.01.00 para a mesma natureza de receita no conta corrente 1.",
+   "Corrija o valor da dedução ou a natureza de receita informada na receita ou na dedução.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON215": {
+  "significado": "A dedução para o FUNDEB lançada na conta 6.2.1.3.1.01.00 para a receita de IPI Exportação (natureza 1.7.2.1.52.0.X) não corresponde a 20% da receita realizada na conta 6.2.1.2.0.00.00.",
+  "comoCorrigir": [
+   "Apure a receita de IPI Exportação realizada (créditos menos débitos) e calcule 20%.",
+   "Compare com a dedução lançada na conta 6.2.1.3.1.01.00 para a mesma natureza de receita no conta corrente 1.",
+   "Corrija o valor da dedução ou a natureza de receita informada na receita ou na dedução.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON216": {
+  "significado": "O detalhamento do Conta Corrente 1 (Célula da Receita) traz código que não existe nas tabelas de cadastro, ou combina uma natureza de receita com uma fonte de recursos que não é aceita nas contas de receita realizada e deduções (6.2.1.2.X e 6.2.1.3.X).",
+  "comoCorrigir": [
+   "Confira no lançamento apontado: tipo de dedução, natureza da receita, grupo de destinação, fonte de recursos e código de acompanhamento da execução orçamentária.",
+   "Valide cada código nas tabelas de cadastro do manual e a combinação natureza x fonte no arquivo Compatibilidade Natureza Receita x Fonte Recursos, da documentação contábil.",
+   "Corrija o cadastro ou a classificação da receita na origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON217": {
+  "significado": "O detalhamento do Conta Corrente 2 (Destinação de Recursos) traz grupo de destinação, fonte de recursos ou código de acompanhamento da execução orçamentária que não existe nas tabelas de cadastro.",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e confira os três códigos informados no conta corrente 2.",
+   "Valide cada um nas tabelas de cadastro correspondentes do manual.",
+   "Corrija o código inválido no cadastro ou no lançamento de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON218": {
+  "significado": "O detalhamento do Conta Corrente 3 (Célula da Despesa) traz código que não existe nas tabelas de cadastro, ou a combinação informada não corresponde a nenhuma dotação da LOA, considerados os créditos adicionais.",
+  "comoCorrigir": [
+   "Confira no lançamento: unidade orçamentária, tipo de dotação, projeto/atividade, natureza da despesa, grupo de destinação, fonte de recursos e código de acompanhamento.",
+   "Verifique se essa combinação existe exatamente igual nas dotações da LOA ou em crédito adicional já enviado.",
+   "Corrija a classificação do lançamento ou envie a dotação ou o crédito adicional que estiver faltando.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON219": {
+  "significado": "O detalhamento do Conta Corrente 4 (Fonte de Recurso para Abertura de Créditos) traz tipo de fonte para crédito adicional ou fonte de recursos que não existe nas tabelas de cadastro.",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e confira o tipo de fonte para crédito adicional e a fonte de recursos.",
+   "Valide o tipo na Tabela 20 do manual e a fonte na tabela de fontes de recursos.",
+   "Corrija o código inválido no registro de origem do crédito adicional.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON220": {
+  "significado": "O detalhamento do Conta Corrente 5 (Conta Bancária + FR) traz código de destinação inexistente nas tabelas de cadastro, ou os dados bancários informados não correspondem a uma conta bancária ativa até o mês.",
+  "comoCorrigir": [
+   "Confira grupo de destinação, fonte de recursos e código de acompanhamento nas tabelas de cadastro do manual.",
+   "Confira banco, agência, dígito da agência, conta e dígito da conta, exatamente como estão no cadastro de contas bancárias enviado.",
+   "Corrija o lançamento ou o cadastro da conta bancária (inclusive a situação de ativa) na origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON221": {
+  "significado": "O detalhamento do Conta Corrente 6 (Credor) contém CPF ou CNPJ inválido.",
+  "comoCorrigir": [
+   "Identifique o credor apontado no lançamento.",
+   "Confira o CPF ou CNPJ no cadastro do credor, incluindo quantidade de dígitos e dígitos verificadores.",
+   "Corrija o documento no cadastro de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON222": {
+  "significado": "O detalhamento do Conta Corrente 7 (Empenho) está inconsistente: há código inexistente nas tabelas de cadastro, o empenho ou subempenho não confere com o que foi enviado pela Execução Orçamentária, ou a fonte de recursos com código de acompanhamento (FR+CO) do lançamento difere da informada no empenho.",
+  "comoCorrigir": [
+   "Confira grupo de destinação, fonte de recursos e código de acompanhamento nas tabelas de cadastro do manual.",
+   "Verifique se o número do empenho (e do subempenho, se houver) existe nos dados enviados pelo módulo Execução Orçamentária.",
+   "Compare a FR+CO do lançamento com a do empenho, seguindo as validações 3, 4 e 5 da regra no manual; para restos a pagar emitidos antes de 2023, use a tabela de equivalência De - Para das fontes.",
+   "Corrija o lançamento ou o empenho na origem, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON223": {
+  "significado": "O detalhamento do Conta Corrente 8 (Dedução da Receita/Destinação de Recursos) traz tipo de dedução, grupo de destinação, fonte de recursos ou código de acompanhamento que não existe nas tabelas de cadastro.",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e confira os quatro códigos informados no conta corrente 8.",
+   "Valide cada um nas tabelas de cadastro correspondentes do manual.",
+   "Corrija o código inválido no cadastro ou no lançamento de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON224": {
+  "significado": "O detalhamento do Conta Corrente 9 (Especificação da Unidade Gestora) traz tipo de especificação, grupo de destinação, fonte de recursos ou código de acompanhamento que não existe nas tabelas de cadastro.",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e confira os códigos informados no conta corrente 9.",
+   "Valide o tipo de especificação na Tabela 55 do manual e os demais códigos nas respectivas tabelas de cadastro.",
+   "Corrija o código inválido no lançamento de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON225": {
+  "significado": "O detalhamento do Conta Corrente 10 (Precatório) traz origem ou natureza do precatório que não existe nas tabelas de cadastro, ou contém CPF ou CNPJ inválido.",
+  "comoCorrigir": [
+   "Confira a origem do precatório na Tabela 64 e a natureza na Tabela 65 do manual.",
+   "Confira o CPF ou CNPJ informado, incluindo os dígitos verificadores.",
+   "Corrija o dado inválido no cadastro do precatório ou no lançamento de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON226": {
+  "significado": "O detalhamento do Conta Corrente 11 (Dívida Fundada) traz tipo de instituição credora inexistente na tabela de cadastro, ou os dados de lei autorizativa e contrato não correspondem a nenhum contrato de dívida pública cadastrado.",
+  "comoCorrigir": [
+   "Confira o tipo de instituição credora na Tabela 85 do manual.",
+   "Confira ano e número da lei autorizativa e ano e número do contrato, exatamente como constam no cadastro do contrato da dívida pública.",
+   "Corrija o lançamento ou cadastre e envie o contrato da dívida que estiver faltando.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON227": {
+  "significado": "O detalhamento do Conta Corrente 12 (Responsáveis) contém CPF ou CNPJ inválido.",
+  "comoCorrigir": [
+   "Identifique o responsável apontado no lançamento.",
+   "Confira o CPF ou CNPJ no cadastro, incluindo quantidade de dígitos e dígitos verificadores.",
+   "Corrija o documento no cadastro de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON228": {
+  "significado": "O detalhamento do Conta Corrente 13 (Consórcios) traz código inexistente nas tabelas de cadastro, ou o CNPJ informado não corresponde a um consórcio público ativo no cadastro do tribunal.",
+  "comoCorrigir": [
+   "Confira função, subfunção, natureza da despesa, grupo de destinação, fonte de recursos e código de acompanhamento nas tabelas de cadastro do manual.",
+   "Confira se o CNPJ informado é o do consórcio público e se ele consta como ativo no cadastro.",
+   "Corrija o código ou o CNPJ no lançamento de origem; se o consórcio não estiver cadastrado, regularize o cadastro antes.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON229": {
+  "significado": "O detalhamento do Conta Corrente 14 (Contratos e Convênios) aponta um contrato ou convênio que não foi encontrado entre os enviados previamente pelo módulo Atos Jurídicos. É um alerta.",
+  "comoCorrigir": [
+   "Confira ano, número e CPF ou CNPJ do contratado (ou do participante do convênio) informados no lançamento.",
+   "Verifique se esse contrato ou convênio já foi enviado pelo módulo Atos Jurídicos com os mesmos dados.",
+   "Corrija os dados do lançamento ou envie antes o contrato ou convênio que estiver faltando.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON230": {
+  "significado": "O detalhamento do Conta Corrente 15 (Dívida Mobiliária) foi enviado com formatação incorreta, com tamanho ou posição de campos fora do padrão.",
+  "comoCorrigir": [
+   "Confira no manual o layout do Conta Corrente 15, com o tamanho e a posição de cada campo.",
+   "Compare com o conteúdo gerado para o lançamento apontado.",
+   "Corrija o dado de origem ou a geração do arquivo para respeitar o layout.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON231": {
+  "significado": "O detalhamento do Conta Corrente 16 (Ano + Credor + Nome do Credor) contém CPF ou CNPJ inválido.",
+  "comoCorrigir": [
+   "Identifique o credor apontado no lançamento.",
+   "Confira o CPF ou CNPJ no cadastro, incluindo quantidade de dígitos e dígitos verificadores.",
+   "Corrija o documento no cadastro de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON232": {
+  "significado": "O detalhamento do Conta Corrente 17 (Projeto/Atividade) traz tipo de ação inexistente na tabela de cadastro, ou o projeto/atividade informado não corresponde a uma ação de governo do PPA (contas 5.1.1 e 6.1.1) ou a um projeto/atividade da LOA (contas 5.1.2.X, 5.2.2.X, 6.1.2.X e 6.2.2.X).",
+  "comoCorrigir": [
+   "Confira o tipo de ação na Tabela 06 do manual.",
+   "Verifique se o projeto/atividade informado existe no PPA ou na LOA enviados, conforme a conta contábil do lançamento.",
+   "Corrija o código no lançamento ou envie a ação ou o projeto/atividade que estiver faltando no planejamento.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON233": {
+  "significado": "O detalhamento do Conta Corrente 18 (Credor + Destinação de Recursos) traz grupo de destinação, fonte de recursos ou código de acompanhamento inexistente nas tabelas de cadastro, ou contém CPF ou CNPJ inválido.",
+  "comoCorrigir": [
+   "Confira grupo de destinação, fonte de recursos e código de acompanhamento nas tabelas de cadastro do manual.",
+   "Confira o CPF ou CNPJ do credor, incluindo os dígitos verificadores.",
+   "Corrija o dado inválido no cadastro ou no lançamento de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON234": {
+  "significado": "Em conta contábil de natureza credora vinculada ao conta corrente 2 (Destinação de Recursos) ou 5 (Conta Bancária + FR), algum detalhamento de conta corrente ficou com saldo devedor. É um alerta de saldo invertido por fonte ou por conta bancária.",
+  "comoCorrigir": [
+   "Identifique a conta contábil e o detalhamento (fonte de recursos ou conta bancária) com saldo invertido.",
+   "Analise os lançamentos desse detalhamento e veja se algum foi feito na fonte ou conta bancária errada, ou acima do saldo existente.",
+   "Corrija o lançamento ou transfira o valor para o detalhamento correto.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON235": {
+  "significado": "Em dezembro, ficou saldo contábil ou de conta corrente diferente de zero em conta que deve ser encerrada ao final do exercício, como as classes 3 e 4, os grupos 5.2 e 6.2 e as demais contas listadas na regra.",
+  "comoCorrigir": [
+   "Identifique a conta e o detalhamento de conta corrente que ficaram com saldo em dezembro.",
+   "Confira no manual a lista completa de contas que precisam ser encerradas.",
+   "Faça ou corrija o lançamento de encerramento até zerar o saldo contábil e também cada detalhamento de conta corrente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON236": {
+  "significado": "No encerramento do exercício, o resultado apurado entre as contas de VPA (classe 4) e VPD (classe 3) não bate com o valor levado à conta de Superávits ou Déficits do Exercício (2.3.7.1.X.01.00) no mesmo nível de consolidação.",
+  "comoCorrigir": [
+   "Para cada nível de consolidação (quinto dígito de 1 a 5), apure o encerramento das contas 4.X.X.X e 3.X.X.X no tipo de movimento 03.",
+   "Compare com o valor lançado na conta 2.3.7.1.X.01.00 do mesmo nível, também no tipo de movimento 03.",
+   "Corrija o encerramento que foi lançado em nível de consolidação diferente ou com valor divergente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON237": {
+  "significado": "A inscrição em restos a pagar no encerramento não bate com a execução do ano: o saldo devedor da conta 5.3.2.7.0.00.00 difere da conta 6.2.2.1.3.03.00 (liquidado a pagar), ou o da conta 5.3.1.7.0.00.00 difere da soma das contas 6.2.2.1.3.01.00 e 6.2.2.1.3.02.00.",
+  "comoCorrigir": [
+   "Compare o saldo da conta 5.3.2.7.0.00.00 (movimento 03) com o da conta 6.2.2.1.3.03.00 (movimento 02).",
+   "Compare o saldo da conta 5.3.1.7.0.00.00 (movimento 03) com a soma das contas 6.2.2.1.3.01.00 e 6.2.2.1.3.02.00 (movimento 02).",
+   "Ajuste a inscrição em restos a pagar para o valor exato dos empenhos a pagar, ou corrija a execução se o erro estiver nela.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON238": {
+  "significado": "O cancelamento de restos a pagar de algum empenho (contas 6.3.1.9.X.XX.XX e 6.3.2.9.X.XX.XX) é maior que o valor desse empenho inscrito em restos a pagar na abertura do exercício.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no conta corrente 7.",
+   "Compare o total cancelado no movimento mensal com o valor inscrito na abertura (contas 6.3.1.1.0.00.00, 6.3.1.2.0.00.00, 6.3.1.3.0.00.00 e 6.3.2.1.0.00.00).",
+   "Corrija o cancelamento em duplicidade ou a maior, o número do empenho informado, ou o saldo de abertura que estiver faltando.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON239": {
+  "significado": "A soma das liquidações de algum empenho, inclusive inscrito em restos a pagar, ficou maior que o valor do próprio empenho já descontadas as anulações.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no conta corrente 7.",
+   "Some as liquidações (contas 6.2.2.1.3.03.00 e 6.3.1.3.0.00.00) e compare com o valor do empenho líquido de anulações.",
+   "Corrija a liquidação em duplicidade ou a maior, o estorno não registrado, ou o número do empenho informado no lançamento.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON240": {
+  "significado": "A soma dos pagamentos de algum empenho, inclusive inscrito em restos a pagar, ficou maior que a soma das liquidações desse empenho já descontadas as anulações.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado no conta corrente 7.",
+   "Some os pagamentos (contas 6.2.2.1.3.04.00, 6.3.1.4.0.00.00 e 6.3.2.2.0.00.00) e compare com o total liquidado líquido de anulações.",
+   "Corrija o pagamento em duplicidade ou a maior, registre a liquidação que faltou, ou acerte o número do empenho no lançamento.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON291": {
+  "significado": "O detalhamento do Conta Corrente 19 (Despesas Executadas sem Prévio Empenho) traz código inexistente nas tabelas de cadastro, CPF ou CNPJ inválido, ou mês inválido.",
+  "comoCorrigir": [
+   "Confira função, subfunção, natureza da despesa, grupo de destinação, fonte de recursos e código de acompanhamento nas tabelas de cadastro do manual.",
+   "Confira o CPF ou CNPJ informado e o mês indicado no detalhamento.",
+   "Corrija o dado inválido no lançamento de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON292": {
+  "significado": "O detalhamento do Conta Corrente 20 (Receitas a Receber) traz natureza de receita que não existe na tabela de cadastro ou que é sintética, quando deveria ser analítica.",
+  "comoCorrigir": [
+   "Localize o lançamento apontado e confira a natureza de receita informada.",
+   "Verifique na tabela de naturezas de receita se o código existe e se está no nível analítico.",
+   "Substitua pela natureza analítica correta no lançamento de origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON301": {
+  "significado": "Em dezembro, a movimentação do Balanço Financeiro não fecha: receita orçamentária, transferências recebidas, recebimentos extraorçamentários e saldo do exercício anterior, menos despesa orçamentária, transferências concedidas, pagamentos extraorçamentários e saldo para o exercício seguinte, não resulta em zero.",
+  "comoCorrigir": [
+   "Apure cada um dos oito itens da regra com as contas e os tipos de movimento indicados no manual.",
+   "Identifique qual item gera a diferença, conferindo principalmente o atributo F das contas de disponibilidades e os lançamentos extraorçamentários.",
+   "Corrija os lançamentos de ingresso ou dispêndio sem contrapartida correta nas contas do cálculo.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON302": {
+  "significado": "A quantidade de registros informada nos totalizadores do pacote não bate com a quantidade de registros efetivamente recebida nas tabelas de Registros Contábeis Municipais.",
+  "comoCorrigir": [
+   "Compare os totalizadores informados com a quantidade real de registros de cada arquivo do pacote.",
+   "Verifique se algum arquivo foi gerado incompleto, truncado ou alterado depois de calcular os totais.",
+   "Gere o pacote completo novamente, com os totalizadores recalculados, e reenvie."
+  ]
+ },
+ "CON303": {
+  "significado": "A quantidade de registros informada nos totalizadores do pacote não bate com a quantidade de registros efetivamente recebida nas tabelas de Registros Contábeis de Empresas e Associações.",
+  "comoCorrigir": [
+   "Compare os totalizadores informados com a quantidade real de registros de cada arquivo do pacote.",
+   "Verifique se algum arquivo foi gerado incompleto, truncado ou alterado depois de calcular os totais.",
+   "Gere o pacote completo novamente, com os totalizadores recalculados, e reenvie."
+  ]
+ },
+ "CON600": {
+  "significado": "Em alguma fonte de recursos, o saldo final da DDR (contas 8.2.1.1.1.01.00 e 8.2.1.1.1.02.00) não é explicado pela movimentação do exercício: saldo inicial mais receita, transferências recebidas e cancelamentos de passivos financeiros, menos despesa empenhada, transferências concedidas e demais saídas previstas na regra.",
+  "comoCorrigir": [
+   "Para a fonte apontada, apure os dez itens da regra com as contas e os tipos de movimento indicados no manual.",
+   "Identifique o item sem reflexo na DDR, como receita, empenho, cancelamento de restos a pagar ou transferência lançados em fonte diferente.",
+   "Corrija a fonte de recursos ou o lançamento de controle da DDR que faltou.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON601": {
+  "significado": "Alerta: em alguma fonte de recursos do exercício corrente (grupo de destinação 1), a despesa está maior que a receita arrecadada somada às transferências financeiras recebidas. Até o 5º bimestre compara-se a despesa liquidada; no 6º bimestre, a despesa empenhada.",
+  "comoCorrigir": [
+   "Para a fonte apontada, apure receita arrecadada, transferências recebidas, despesa empenhada e despesa liquidada com as contas indicadas na regra.",
+   "Verifique se a receita foi classificada na fonte correta e se os empenhos deveriam estar no grupo de destinação 1 ou em recursos de exercícios anteriores.",
+   "Corrija a classificação que estiver errada; se os números estiverem corretos, registre a justificativa e avalie a situação da fonte.",
+   "Se houver ajuste, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON602": {
+  "significado": "Alerta mensal na visão consolidada: as operações intraorçamentárias entre as unidades gestoras do município não se anulam. A soma de Ativo e VPD Intra OFSS (quinto dígito 2) difere da soma de Passivo e VPA Intra OFSS.",
+  "comoCorrigir": [
+   "Levante, por unidade gestora, os saldos das contas 1.X.X.X.2 e 3.X.X.X.2 (débitos menos créditos) e das contas 2.X.X.X.2 e 4.X.X.X.2 (créditos menos débitos) no movimento mensal.",
+   "Concilie cada operação intra entre a unidade que registrou o direito ou a despesa e a que registrou a obrigação ou a receita.",
+   "Corrija a unidade que deixou de registrar, registrou valor diferente ou usou conta fora do nível Intra OFSS.",
+   "Gere novamente os pacotes das unidades envolvidas e reenvie."
+  ]
+ },
+ "CON603": {
+  "significado": "No final do exercício, na visão consolidada, as operações intraorçamentárias entre as unidades gestoras do município não se anulam: a soma de Ativo e VPD Intra OFSS (quinto dígito 2) difere da soma de Passivo e VPA Intra OFSS. Aqui o erro impede a remessa.",
+  "comoCorrigir": [
+   "Levante, por unidade gestora, os saldos das contas 1.X.X.X.2 e 3.X.X.X.2 (débitos menos créditos) e das contas 2.X.X.X.2 e 4.X.X.X.2 (créditos menos débitos).",
+   "Concilie cada operação intra entre a unidade que registrou o direito ou a despesa e a que registrou a obrigação ou a receita.",
+   "Corrija a unidade que deixou de registrar, registrou valor diferente ou usou conta fora do nível Intra OFSS.",
+   "Gere novamente os pacotes das unidades envolvidas e reenvie."
+  ]
+ },
+ "CON604": {
+  "significado": "Há empenho de aposentadorias e reformas (elemento 01), pensões (03) ou outros benefícios previdenciários (05) registrado na conta 6.2.2.1.3.01.00 em grupo de natureza de despesa diferente de 1 - Pessoal e Encargos Sociais.",
+  "comoCorrigir": [
+   "Identifique no conta corrente 7 os empenhos com elemento de despesa 01, 03 ou 05.",
+   "Confira o grupo de natureza de despesa usado na classificação de cada um.",
+   "Reclassifique o empenho para o grupo 1 - Pessoal e Encargos Sociais, ou corrija o elemento se ele estiver errado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON605": {
+  "significado": "Em dezembro, o saldo contábil de alguma conta bancária (contas 1.1.1 e 1.1.4, conta corrente 5) não bate com o saldo bancário informado ajustado pelos itens da conciliação bancária.",
+  "comoCorrigir": [
+   "Para a conta bancária apontada, compare o saldo contábil final com o valor informado no Saldo Bancário.",
+   "Confira se a diferença está toda na Conciliação Bancária, com os tipos de operação 01, 04 e 05 somando e 02, 03 e 06 subtraindo.",
+   "Inclua os itens de conciliação que faltam, corrija o saldo bancário informado ou acerte o lançamento contábil pendente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON606": {
+  "significado": "Há lançamento com tipo de movimento 01 (abertura) ou 03 (encerramento) nas contas de Ajustes de Exercícios Anteriores (2.3.7.1.1.03.00, 2.3.7.1.2.03.00, 2.3.7.1.3.03.00, 2.3.7.1.4.03.00 e 2.3.7.1.5.03.00), o que a regra não admite.",
+  "comoCorrigir": [
+   "Localize os lançamentos nessas contas com tipo de movimento 01 ou 03.",
+   "Verifique se o saldo de ajustes do ano anterior deveria ter sido transferido para a conta de resultados de exercícios anteriores antes da abertura.",
+   "Refaça o lançamento usando o tipo de movimento e a conta adequados.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON607": {
+  "significado": "Há lançamento com tipo de movimento 02 (mensal) nas contas de Resultado do Exercício (2.3.7.1.1.01.00, 2.3.7.1.2.01.00, 2.3.7.1.3.01.00, 2.3.7.1.4.01.00 e 2.3.7.1.5.01.00). Essas contas não devem receber movimento mensal.",
+  "comoCorrigir": [
+   "Localize os lançamentos nessas contas com tipo de movimento 02.",
+   "Verifique se o tipo de movimento foi informado errado ou se a conta correta seria outra, como a de ajustes de exercícios anteriores.",
+   "Corrija o tipo de movimento ou a conta do lançamento.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON608": {
+  "significado": "Há lançamento com tipo de movimento 02 (mensal) ou 03 (encerramento) nas contas de Resultado de Exercícios Anteriores (2.3.7.1.1.02.00, 2.3.7.1.2.02.00, 2.3.7.1.3.02.00, 2.3.7.1.4.02.00 e 2.3.7.1.5.02.00), o que a regra não admite.",
+  "comoCorrigir": [
+   "Localize os lançamentos nessas contas com tipo de movimento 02 ou 03.",
+   "Verifique se o tipo de movimento foi informado errado ou se o valor deveria estar em outra conta, como a de ajustes de exercícios anteriores.",
+   "Corrija o tipo de movimento ou a conta do lançamento.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON609": {
+  "significado": "Em dezembro, o Passivo Financeiro (classe 2 com atributo F) somado aos restos a pagar não processados a liquidar não bate com a soma dos depósitos, dos restos a pagar não processados (5.3.1) e processados (5.3.2) e da conta especial de precatórios (1.1.3.5.1.08.00).",
+  "comoCorrigir": [
+   "Apure os seis valores da regra com as contas indicadas no manual.",
+   "Confira se todos os passivos estão com o atributo F ou P correto e se os depósitos estão nas contas listadas.",
+   "Verifique se a inscrição em restos a pagar corresponde aos passivos e empenhos a pagar existentes, e corrija a diferença.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON611": {
+  "significado": "Foi lançada na conta 6.2.1.3.1.01.00 (Dedução do FUNDEB) uma natureza de receita que não está entre as exceções admitidas pela regra, como a 1.7.1.1.51.1.X (FPM).",
+  "comoCorrigir": [
+   "Identifique no conta corrente 1 a natureza de receita lançada na conta 6.2.1.3.1.01.00.",
+   "Confira no manual a lista completa de naturezas de receita aceitas nessa conta.",
+   "Se a receita não compõe a base do FUNDEB, transfira a dedução para a conta de dedução adequada ou corrija a natureza de receita.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON616": {
+  "significado": "Nas fontes do FUNDEB (540, 541, 542, 543 e 544, verificadas em conjunto), o saldo de abertura do Ativo Financeiro lançado em janeiro não bate com o saldo final do exercício anterior.",
+  "comoCorrigir": [
+   "Some o saldo final do Ativo Financeiro das fontes do FUNDEB no exercício anterior.",
+   "Compare com os lançamentos de abertura (tipo de movimento 01) de janeiro para essas mesmas fontes.",
+   "Corrija o valor ou a fonte de recursos da abertura; se o erro estiver no saldo final do ano anterior, corrija lá primeiro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON617": {
+  "significado": "Nas fontes do FUNDEB (540, 541, 542, 543 e 544, verificadas em conjunto), o saldo de abertura do Passivo Financeiro lançado em janeiro não bate com o saldo final do exercício anterior.",
+  "comoCorrigir": [
+   "Some o saldo final do Passivo Financeiro das fontes do FUNDEB no exercício anterior.",
+   "Compare com os lançamentos de abertura (tipo de movimento 01) de janeiro para essas mesmas fontes.",
+   "Corrija o valor ou a fonte de recursos da abertura; se o erro estiver no saldo final do ano anterior, corrija lá primeiro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON618": {
+  "significado": "Nas fontes do FUNDEB (540, 541, 542, 543 e 544, verificadas em conjunto), o saldo de abertura das contas de Controles Credores lançado em janeiro não bate com o saldo final do exercício anterior.",
+  "comoCorrigir": [
+   "Some o saldo final das contas de controle credoras das fontes do FUNDEB no exercício anterior, tratando as contas 8.2.1.1.1.01.00 e 8.2.1.1.1.02.00 de forma agrupada.",
+   "Compare com os lançamentos de abertura (tipo de movimento 01) de janeiro para essas mesmas fontes.",
+   "Corrija o valor ou a fonte de recursos da abertura; se o erro estiver no saldo final do ano anterior, corrija lá primeiro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON619": {
+  "significado": "Em alguma fonte de recursos que não é do FUNDEB, o saldo de abertura do Ativo Financeiro lançado em janeiro não bate com o saldo final do exercício anterior.",
+  "comoCorrigir": [
+   "Para a fonte apontada, levante o saldo final do Ativo Financeiro no exercício anterior.",
+   "Compare com os lançamentos de abertura (tipo de movimento 01) de janeiro para a mesma fonte.",
+   "Corrija o valor ou a fonte de recursos da abertura; se o erro estiver no saldo final do ano anterior, corrija lá primeiro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON620": {
+  "significado": "Em alguma fonte de recursos que não é do FUNDEB, o saldo de abertura do Passivo Financeiro lançado em janeiro não bate com o saldo final do exercício anterior.",
+  "comoCorrigir": [
+   "Para a fonte apontada, levante o saldo final do Passivo Financeiro no exercício anterior.",
+   "Compare com os lançamentos de abertura (tipo de movimento 01) de janeiro para a mesma fonte.",
+   "Corrija o valor ou a fonte de recursos da abertura; se o erro estiver no saldo final do ano anterior, corrija lá primeiro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON621": {
+  "significado": "Em alguma fonte de recursos que não é do FUNDEB, o saldo de abertura das contas de Controles Credores lançado em janeiro não bate com o saldo final do exercício anterior.",
+  "comoCorrigir": [
+   "Para a fonte apontada, levante o saldo final das contas de controle credoras no exercício anterior, tratando as contas 8.2.1.1.1.01.00 e 8.2.1.1.1.02.00 de forma agrupada.",
+   "Compare com os lançamentos de abertura (tipo de movimento 01) de janeiro para a mesma fonte.",
+   "Corrija o valor ou a fonte de recursos da abertura; se o erro estiver no saldo final do ano anterior, corrija lá primeiro.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON622": {
+  "significado": "A dedução para o FUNDEB lançada na conta 6.2.1.3.1.01.00 para a receita de auxílio financeiro de ICMS (natureza 1.7.1.9.61.0.X) não corresponde a 20% da receita realizada na conta 6.2.1.2.0.00.00.",
+  "comoCorrigir": [
+   "Apure a receita realizada da natureza 1.7.1.9.61.0.X (créditos menos débitos) e calcule 20%.",
+   "Compare com a dedução lançada na conta 6.2.1.3.1.01.00 para a mesma natureza de receita no conta corrente 1.",
+   "Corrija o valor da dedução ou a natureza de receita informada na receita ou na dedução.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON623": {
+  "significado": "O saldo das contas 6.2.2.1.3.03.00 (liquidado a pagar) e 6.2.2.1.3.04.00 (liquidado pago) no movimento mensal não bate com o total das liquidações do ano menos os estornos de liquidação.",
+  "comoCorrigir": [
+   "Some as liquidações do ano, desconte os estornos e compare com créditos menos débitos das duas contas no tipo de movimento 02.",
+   "Localize a liquidação ou o estorno sem lançamento contábil, em duplicidade ou com valor diferente.",
+   "Corrija o lançamento contábil ou o registro da liquidação na origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON624": {
+  "significado": "O saldo da conta 6.2.2.1.3.04.00 (crédito empenhado liquidado pago) no movimento mensal não bate com o total dos pagamentos de empenho do ano menos os estornos de pagamento.",
+  "comoCorrigir": [
+   "Some os pagamentos de empenho do ano, desconte os estornos e compare com créditos menos débitos da conta 6.2.2.1.3.04.00 no tipo de movimento 02.",
+   "Localize o pagamento ou o estorno sem lançamento contábil, em duplicidade ou com valor diferente.",
+   "Corrija o lançamento contábil ou o registro do pagamento na origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON627": {
+  "significado": "Uma receita que compõe a base do FUNDEB (FPM, ITR, ICMS, IPVA, IPI Exportação e as demais listadas na regra) tem dedução lançada nas contas 6.2.1.3.2.00.00 (Renúncia) ou 6.2.1.3.9.00.00 (Outras Deduções) sem ter, no mesmo mês, valor na conta 6.2.1.3.1.01.00 (FUNDEB).",
+  "comoCorrigir": [
+   "Identifique a natureza de receita com dedução nas contas 6.2.1.3.2.00.00 ou 6.2.1.3.9.00.00 no mês.",
+   "Verifique se a dedução do FUNDEB dessa receita foi lançada por engano em uma dessas contas.",
+   "Registre a dedução do FUNDEB na conta 6.2.1.3.1.01.00, mantendo nas outras contas apenas o que realmente for renúncia ou outra dedução.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON628": {
+  "significado": "A dedução para o FUNDEB lançada na conta 6.2.1.3.1.01.00 para a receita de compensação das perdas com arrecadação de ICMS (natureza 1.7.2.9.53.0.X) não corresponde a 20% da receita realizada na conta 6.2.1.2.0.00.00.",
+  "comoCorrigir": [
+   "Apure a receita realizada da natureza 1.7.2.9.53.0.X (créditos menos débitos) e calcule 20%.",
+   "Compare com a dedução lançada na conta 6.2.1.3.1.01.00 para a mesma natureza de receita no conta corrente 1.",
+   "Corrija o valor da dedução ou a natureza de receita informada na receita ou na dedução.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON629": {
+  "significado": "Há lançamento na conta 6.2.1.3.1.01.00 (FUNDEB) em que os dois primeiros caracteres do Conta Corrente 1 não são o código 95, que é o tipo de dedução exigido para essa conta.",
+  "comoCorrigir": [
+   "Localize os lançamentos da conta 6.2.1.3.1.01.00 e veja o tipo de dedução informado no início do conta corrente 1.",
+   "Confira os códigos na Tabela Básica 53 - Tipo de Dedução da Receita, no manual.",
+   "Altere o tipo de dedução para 95, ou mova o lançamento para a conta de dedução correta se ele não for do FUNDEB.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON630": {
+  "significado": "Há lançamento na conta 6.2.1.3.2.00.00 (Renúncia) em que os dois primeiros caracteres do Conta Corrente 1 não são o código 91, que é o tipo de dedução exigido para essa conta.",
+  "comoCorrigir": [
+   "Localize os lançamentos da conta 6.2.1.3.2.00.00 e veja o tipo de dedução informado no início do conta corrente 1.",
+   "Confira os códigos na Tabela Básica 53 - Tipo de Dedução da Receita, no manual.",
+   "Altere o tipo de dedução para 91, ou mova o lançamento para a conta de dedução correta se ele não for renúncia.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON631": {
+  "significado": "Há lançamento na conta 6.2.1.3.9.00.00 (Outras Deduções da Receita Realizada) com tipo de dedução inválido no início do Conta Corrente 1. Essa conta aceita qualquer código da tabela de tipos de dedução, menos o 91 e o 95.",
+  "comoCorrigir": [
+   "Localize os lançamentos da conta 6.2.1.3.9.00.00 e veja o tipo de dedução informado no início do conta corrente 1.",
+   "Confira os códigos na Tabela Básica 53 - Tipo de Dedução da Receita, no manual.",
+   "Use um código válido diferente de 91 e 95, ou mova o lançamento para a conta de renúncia ou do FUNDEB se for o caso.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON634": {
+  "significado": "Algum detalhamento de conta corrente das contas de restos a pagar está com saldo invertido: saldo credor em conta 5.3.X ou saldo devedor em conta 6.3.X.",
+  "comoCorrigir": [
+   "Identifique a conta e o detalhamento (por exemplo, o empenho) com saldo invertido.",
+   "Analise os lançamentos desse detalhamento e procure pagamento, liquidação ou cancelamento acima do valor inscrito, ou feito no empenho errado.",
+   "Corrija o lançamento ou o detalhamento de conta corrente informado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON635": {
+  "significado": "O saldo da Dívida Ativa (tributária ou não tributária, circulante ou não circulante) está menor que o saldo das perdas estimadas ou do ajuste de perdas correspondente. A conta redutora ficou maior que o crédito que ela reduz.",
+  "comoCorrigir": [
+   "Compare os pares de contas da regra: 1.1.2.5 com 1.1.2.9.X.04.00, 1.1.2.6 com 1.1.2.9.X.05, 1.2.1.1.X.04 com 1.2.1.1.X.99.04 e 1.2.1.1.X.05 com 1.2.1.1.X.99.05.",
+   "Identifique o par em que a perda estimada supera o saldo da dívida ativa.",
+   "Reverta o excesso do ajuste de perdas ou corrija a baixa, a inscrição ou a reclassificação entre circulante e não circulante que causou a diferença.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON636": {
+  "significado": "O saldo dos Créditos Tributários a Receber (circulante ou não circulante) está menor que o saldo das perdas estimadas correspondentes. A conta redutora ficou maior que o crédito que ela reduz.",
+  "comoCorrigir": [
+   "Compare a conta 1.1.2.1 com a 1.1.2.9.X.01.00 e a conta 1.2.1.1.X.01 com a 1.2.1.1.X.99.01.",
+   "Identifique o par em que a perda estimada supera o saldo do crédito a receber.",
+   "Reverta o excesso do ajuste de perdas ou corrija a baixa ou a reclassificação do crédito que causou a diferença.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON637": {
+  "significado": "Em algum grupo de bens móveis (contas 1.2.3.1.1.XX), o saldo do bem está menor que a depreciação acumulada correspondente (contas 1.2.3.8.1.01.XX). A depreciação não pode superar o valor do bem.",
+  "comoCorrigir": [
+   "Compare cada grupo de bens móveis com a sua conta de depreciação acumulada, conforme os pares listados na regra do manual.",
+   "Identifique o grupo em que a depreciação supera o saldo do bem.",
+   "Corrija a depreciação lançada a maior ou no grupo errado, ou a baixa ou reclassificação de bens feita sem baixar a depreciação correspondente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON638": {
+  "significado": "Em algum grupo de bens imóveis (contas 1.2.3.2.1.XX), o saldo do bem está menor que a depreciação acumulada correspondente (contas 1.2.3.8.1.02.XX). A depreciação não pode superar o valor do bem.",
+  "comoCorrigir": [
+   "Compare cada grupo de bens imóveis com a sua conta de depreciação acumulada, conforme os pares listados na regra do manual.",
+   "Identifique o grupo em que a depreciação supera o saldo do bem.",
+   "Corrija a depreciação lançada a maior ou no grupo errado, ou a baixa ou reclassificação de imóveis feita sem baixar a depreciação correspondente.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON639": {
+  "significado": "Algum detalhamento de conta corrente das contas de Créditos Tributários a Receber, Dívida Ativa ou das respectivas perdas estimadas está com saldo invertido em relação à natureza da conta contábil.",
+  "comoCorrigir": [
+   "Identifique a conta listada na regra e o detalhamento de conta corrente com saldo invertido.",
+   "Analise os lançamentos desse detalhamento e procure baixa ou recebimento maior que o valor inscrito, ou registrado no detalhamento errado.",
+   "Corrija o lançamento ou o detalhamento informado para que o saldo volte à natureza da conta.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON640": {
+  "significado": "No mês não foi encontrada a contabilização da folha de pagamento: não há liquidação de empenho no elemento 11 - Vencimentos e Vantagens Fixas do Pessoal Civil, nem lançamento credor de movimento mensal na conta 8.6.3.3.1 (despesa com pessoal não executada orçamentariamente). A regra vale para Prefeitura e Câmara.",
+  "comoCorrigir": [
+   "Verifique se a folha do mês foi empenhada e liquidada no elemento de despesa 11.",
+   "Se a folha não passou pela execução orçamentária no mês, confira se o registro foi feito a crédito na conta 8.6.3.3.1, tipo de movimento 2.",
+   "Registre a liquidação ou o lançamento de controle que faltou, ou corrija o elemento de despesa do empenho.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON641": {
+  "significado": "Há saldo nas contas de receita realizada ou de deduções (6.2.1.2.0.00.00, 6.2.1.3.1.01.00, 6.2.1.3.2.00.00 e 6.2.1.3.9.00.00) para natureza de receita de uso exclusivo da União, do Distrito Federal ou dos Estados, que município não pode utilizar.",
+  "comoCorrigir": [
+   "Identifique no conta corrente 1 a natureza de receita apontada.",
+   "Confira no manual o Quadro 9 - Naturezas de Receita incompatíveis para Municípios.",
+   "Reclassifique a arrecadação para a natureza de receita municipal correta.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON642": {
+  "significado": "Alerta: a fonte de recursos informada em algum empenho não é compatível com o código de acompanhamento da execução orçamentária (CO) informado nele.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado e anote a fonte de recursos e o CO.",
+   "Confira a combinação na aba FR x CO do arquivo Destinação da Receita Pública, na documentação contábil.",
+   "Corrija a fonte ou o CO do empenho na origem, e também da dotação se o erro vier dela.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON643": {
+  "significado": "Alerta: o código de acompanhamento da execução orçamentária (CO) informado em algum empenho não é compatível com a função de governo da despesa.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado e anote o CO e a função de governo.",
+   "Confira no manual o Quadro 11 - Código de Acompanhamento da Execução Orçamentária x Função de Governo.",
+   "Corrija o CO ou a classificação funcional do empenho na origem.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON644": {
+  "significado": "Há receita arrecadada (contas 6.2.1.2.0.00.00, 6.2.1.3.1.01.00, 6.2.1.3.2.00.00 e 6.2.1.3.9.00.00) em natureza de receita que não é compatível com a fonte de recursos informada na arrecadação.",
+  "comoCorrigir": [
+   "Identifique no conta corrente 1 a natureza de receita e a fonte de recursos apontadas.",
+   "Confira no manual o Quadro 12 - Natureza de Receita x Fonte de Recursos.",
+   "Corrija a fonte de recursos ou a natureza da receita no registro da arrecadação.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON645": {
+  "significado": "Alerta: há empenho de despesa de capital (natureza de despesa 4.X) marcado com o código de acompanhamento 1070, que identifica a remuneração dos profissionais da educação básica em efetivo exercício.",
+  "comoCorrigir": [
+   "Identifique os empenhos de natureza 4.X vinculados ao CO 1070.",
+   "Verifique se a natureza da despesa ou o código de acompanhamento foi informado errado.",
+   "Corrija a classificação do empenho, retirando o CO 1070 do que não for remuneração.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON647": {
+  "significado": "Alerta: no mês há empenhos vinculados às fontes de recursos 800 ou 801, mas nenhum empenho associado aos códigos de acompanhamento 1121 ou 2121, usados para os benefícios previdenciários do Poder Legislativo.",
+  "comoCorrigir": [
+   "Liste os empenhos do mês nas fontes 800 e 801.",
+   "Verifique se algum deles se refere a benefícios previdenciários do Poder Legislativo e deveria levar o CO 1121 ou 2121.",
+   "Corrija o código de acompanhamento nos empenhos em que ele for devido; se não houver esse tipo de despesa, mantenha o registro e a justificativa.",
+   "Se houver ajuste, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON648": {
+  "significado": "Alerta: em alguma fonte de recursos, o valor empenhado com recursos de exercícios anteriores (grupo fonte 2) é maior que o superávit financeiro do exercício anterior somado aos cancelamentos de restos a pagar.",
+  "comoCorrigir": [
+   "Para a fonte apontada, apure o superávit de abertura (contas 8.2.1.1.1.01 e 8.2.1.1.1.02.00, movimento 1) e os cancelamentos de restos a pagar (contas 6.3.1.9 e 6.3.2.9).",
+   "Compare com o total empenhado na conta 6.2.2.1.3 para o grupo fonte 2.",
+   "Verifique se algum empenho deveria estar no grupo de recursos do exercício corrente ou em outra fonte e corrija; confira também o saldo de abertura da DDR.",
+   "Se houver ajuste, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON649": {
+  "significado": "Alerta: o saldo da conta 8.6.3.3.1.00.00 (despesa com pessoal não executada orçamentariamente) é diferente do saldo das obrigações sem respaldo orçamentário (contas 2.1.8.9.X.96.00) com grupo de natureza de despesa 1 no conta corrente 19.",
+  "comoCorrigir": [
+   "Apure o saldo da conta 8.6.3.3.1.00.00 e o das contas 2.1.8.9.X.96.00 com grupo de natureza 1 no conta corrente 19, em todos os tipos de movimento.",
+   "Identifique qual dos dois lados ficou sem registro ou com valor diferente.",
+   "Complete ou corrija o lançamento de controle ou o da obrigação, e dê baixa nos dois lados quando a despesa for regularizada.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON659": {
+  "significado": "Alerta: há registros contábeis na fonte de recursos 880 - Recursos Próprios dos Consórcios em unidade gestora que não é consórcio público.",
+  "comoCorrigir": [
+   "Localize os lançamentos vinculados à fonte de recursos 880.",
+   "Confirme o tipo da unidade gestora que está enviando o pacote.",
+   "Reclassifique os lançamentos para a fonte de recursos correta da unidade.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON661": {
+  "significado": "Há saldo contábil no detalhamento do conta corrente 5 vinculado a uma conta bancária que não está ativa. Segundo a regra, é alerta até a remessa de março e impede o envio nos meses seguintes.",
+  "comoCorrigir": [
+   "Identifique a conta bancária apontada e o saldo contábil vinculado a ela.",
+   "Verifique no cadastro de contas bancárias se ela foi encerrada ou se foi marcada como inativa por engano.",
+   "Transfira o saldo para a conta bancária ativa correta, ou reative o cadastro se a conta ainda estiver em uso.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON663": {
+  "significado": "Em dezembro, na inscrição de restos a pagar não processados do exercício, o saldo devedor de algum detalhamento da conta 5.3.1.7 é diferente do saldo credor do mesmo detalhamento na conta 6.3.1.7.",
+  "comoCorrigir": [
+   "Compare, por detalhamento de conta corrente, o saldo devedor da conta 5.3.1.7 com o saldo credor da conta 6.3.1.7.",
+   "Identifique o detalhamento com valor diferente ou presente em apenas uma das contas.",
+   "Corrija o lançamento de inscrição para que as duas contas fiquem iguais em cada detalhamento.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON664": {
+  "significado": "Em dezembro, na inscrição de restos a pagar processados do exercício, o saldo devedor de algum detalhamento da conta 5.3.2.7 é diferente do saldo credor do mesmo detalhamento na conta 6.3.2.7.",
+  "comoCorrigir": [
+   "Compare, por detalhamento de conta corrente, o saldo devedor da conta 5.3.2.7 com o saldo credor da conta 6.3.2.7.",
+   "Identifique o detalhamento com valor diferente ou presente em apenas uma das contas.",
+   "Corrija o lançamento de inscrição para que as duas contas fiquem iguais em cada detalhamento.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON665": {
+  "significado": "Em dezembro, nos restos a pagar não processados de exercícios anteriores, o saldo devedor de algum detalhamento da conta 5.3.1.2 é diferente do saldo credor do mesmo detalhamento nas contas 6.3.1.1 e 6.3.1.2.",
+  "comoCorrigir": [
+   "Compare, por detalhamento de conta corrente, o saldo devedor da conta 5.3.1.2 com a soma dos saldos credores das contas 6.3.1.1 e 6.3.1.2.",
+   "Identifique o detalhamento com valor diferente ou presente em apenas um dos lados.",
+   "Corrija o lançamento de execução, cancelamento ou transferência de restos a pagar que deixou os lados desiguais.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON666": {
+  "significado": "Em dezembro, nos restos a pagar processados de exercícios anteriores, o saldo devedor de algum detalhamento da conta 5.3.2.2 é diferente do saldo credor do mesmo detalhamento na conta 6.3.2.1.",
+  "comoCorrigir": [
+   "Compare, por detalhamento de conta corrente, o saldo devedor da conta 5.3.2.2 com o saldo credor da conta 6.3.2.1.",
+   "Identifique o detalhamento com valor diferente ou presente em apenas uma das contas.",
+   "Corrija o lançamento de pagamento, cancelamento ou transferência de restos a pagar que deixou os lados desiguais.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON668": {
+  "significado": "Alerta: a natureza de receita 1.3.2.1.04.0.X, de rendimentos de aplicação financeira do RPPS, está sendo usada em unidade gestora que não é RPPS.",
+  "comoCorrigir": [
+   "Localize a arrecadação registrada na natureza 1.3.2.1.04.0.X.",
+   "Confirme o tipo da unidade gestora que está enviando o pacote.",
+   "Reclassifique o rendimento para a natureza de receita adequada à unidade.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON669": {
+  "significado": "Alerta: há receita de impostos (natureza 1.1.1.X) registrada em unidade gestora do tipo consórcio público.",
+  "comoCorrigir": [
+   "Localize a arrecadação registrada na natureza 1.1.1.X.",
+   "Verifique a origem real do recurso recebido pelo consórcio.",
+   "Reclassifique a receita para a natureza correta, de acordo com a origem do recurso.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON676": {
+  "significado": "Alerta: há valor arrecadado na natureza de receita 7.1.1.X, que representa impostos na forma intraorçamentária.",
+  "comoCorrigir": [
+   "Localize a arrecadação registrada na natureza 7.1.1.X.",
+   "Verifique se a operação é realmente entre órgãos do mesmo orçamento ou se houve erro no primeiro dígito da natureza.",
+   "Reclassifique para a natureza de receita correta, se for o caso.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON677": {
+  "significado": "No fim de janeiro ainda existe saldo contábil ou de conta corrente nas contas 2.3.7.1.X.01 (resultado do exercício), 5.3.1.7.X ou 5.3.2.7.X (inscrição de restos a pagar no exercício). Essas contas devem estar zeradas em janeiro.",
+  "comoCorrigir": [
+   "Verifique o saldo dessas contas em janeiro, incluindo cada detalhamento de conta corrente.",
+   "Confira se, na abertura do exercício, o resultado do ano anterior foi transferido para resultados de exercícios anteriores e se os restos a pagar inscritos foram transferidos para as contas de exercícios anteriores.",
+   "Faça ou corrija os lançamentos de transferência até zerar os saldos.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON678": {
+  "significado": "Alerta: o saldo da DDR comprometida por consignações/retenções e por entradas compensatórias (contas 8.2.1.1.3.02 e 8.2.1.1.3.03) é diferente do saldo das contas de passivo 2.1.8.8.1, 2.1.8.8.3, 2.1.8.8.4, 2.1.8.8.5 e 2.1.8.9.2.01.07.",
+  "comoCorrigir": [
+   "Apure o saldo das contas 8.2.1.1.3.02 e 8.2.1.1.3.03 e o saldo das contas de passivo listadas na regra.",
+   "Identifique retenções, consignações ou depósitos sem o lançamento de controle correspondente, ou recolhimentos em que o controle não foi baixado.",
+   "Corrija os lançamentos até os dois saldos ficarem iguais.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON679": {
+  "significado": "Em alguma natureza de receita, o saldo das deduções (conta 6.2.1.3.0) é maior que o saldo da receita realizada (conta 6.2.1.2.0). Deduziu-se mais do que foi arrecadado.",
+  "comoCorrigir": [
+   "Identifique a natureza de receita apontada e compare o arrecadado com o deduzido.",
+   "Verifique se a dedução foi lançada em natureza de receita diferente da arrecadação, em duplicidade ou com valor a maior.",
+   "Corrija a dedução ou registre a arrecadação que faltou na mesma natureza.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON680": {
+  "significado": "Alerta: há receita orçamentária arrecadada em unidade gestora do tipo Câmara de Vereadores.",
+  "comoCorrigir": [
+   "Localize o lançamento de receita orçamentária na unidade.",
+   "Verifique se o ingresso é repasse financeiro recebido ou outro valor que não deve ser registrado como receita orçamentária da Câmara.",
+   "Reclassifique o registro para a conta adequada à natureza do ingresso.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON681": {
+  "significado": "Há receita arrecadada em natureza de receita que não é compatível com o código de acompanhamento da execução orçamentária (CO) informado na arrecadação. Segundo a regra, é alerta até a remessa de novembro e impede o envio em dezembro.",
+  "comoCorrigir": [
+   "Identifique a natureza de receita e o CO da arrecadação apontada.",
+   "Confira a combinação na lista de compatibilidade da própria regra no manual (por exemplo, CO 3101 e 3110 com NR 1.7.1 ou 2.4.1; CO 3201 e 3210 com NR 1.7.2 ou 2.4.2; CO 7001 e 7002 com NR 2.2).",
+   "Corrija o CO ou a natureza de receita no registro da arrecadação.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON684": {
+  "significado": "Alerta: no mês há empenhos na fonte de recursos 540, mas nenhum deles está vinculado ao código de acompanhamento 1070, usado para identificar a remuneração dos profissionais da educação básica.",
+  "comoCorrigir": [
+   "Liste os empenhos do mês na fonte de recursos 540.",
+   "Verifique quais se referem à remuneração dos profissionais da educação básica em efetivo exercício.",
+   "Informe o CO 1070 nesses empenhos; se no mês realmente não houve essa despesa, mantenha o registro e a justificativa.",
+   "Se houver ajuste, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON685": {
+  "significado": "Alerta: no mês há empenhos na função de governo 12 (Educação), mas nenhum deles está vinculado ao código de acompanhamento 1001, usado para identificar as despesas do mínimo da educação.",
+  "comoCorrigir": [
+   "Liste os empenhos do mês na função 12.",
+   "Verifique quais devem ser computados no mínimo da educação.",
+   "Informe o CO 1001 nesses empenhos; se nenhum se enquadrar, mantenha o registro e a justificativa.",
+   "Se houver ajuste, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON686": {
+  "significado": "Alerta: no mês há empenhos nas fontes de recursos do FUNDEB (540, 541, 542 ou 543) com elemento de despesa de inativos e pensionistas (01 ou 03).",
+  "comoCorrigir": [
+   "Identifique os empenhos das fontes 540 a 543 com elemento de despesa 01 ou 03.",
+   "Verifique se a fonte de recursos ou o elemento de despesa foi informado errado.",
+   "Corrija a classificação, passando a despesa com inativos e pensionistas para a fonte de recursos adequada.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON687": {
+  "significado": "Alerta: no mês há empenhos na função de governo 10 (Saúde), mas nenhum deles está vinculado ao código de acompanhamento 1002, usado para identificar as despesas do mínimo da saúde.",
+  "comoCorrigir": [
+   "Liste os empenhos do mês na função 10.",
+   "Verifique quais devem ser computados no mínimo da saúde.",
+   "Informe o CO 1002 nesses empenhos; se nenhum se enquadrar, mantenha o registro e a justificativa.",
+   "Se houver ajuste, gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON690": {
+  "significado": "Há valor arrecadado vinculado à fonte de recursos 541 - Transferências do FUNDEB - Complementação da União - VAAF, e a regra acusa a existência dessa arrecadação.",
+  "comoCorrigir": [
+   "Localize a receita registrada na fonte de recursos 541.",
+   "Confirme, pelo extrato do repasse, se o município realmente recebeu a complementação VAAF ou se o valor pertence a outra fonte do FUNDEB.",
+   "Reclassifique a arrecadação para a fonte de recursos correta, se for o caso.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "CON691": {
+  "significado": "Alerta: o tipo de pessoa do credor não combina com o elemento de despesa do empenho. Elemento 36 (serviços de terceiros, pessoa física) exige credor pessoa física, e elemento 39 (serviços de terceiros, pessoa jurídica) exige credor pessoa jurídica, com as exceções dos subelementos 07 e 96.",
+  "comoCorrigir": [
+   "Identifique o empenho apontado e confira o elemento e o subelemento de despesa.",
+   "Confira o tipo de pessoa do credor no cadastro, conforme a tabela 40 do manual.",
+   "Corrija o cadastro do credor ou reclassifique o empenho para o elemento adequado.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "RNE152": {
+  "significado": "Há lançamento com tipo de movimento 01 (abertura do exercício) em mês que não é janeiro nem o mês de início de funcionamento da unidade gestora.",
+  "comoCorrigir": [
+   "Localize os lançamentos com tipo de movimento 01 no mês do pacote.",
+   "Verifique se o tipo de movimento foi informado errado, quando o correto seria 02 (movimento mensal).",
+   "Corrija o tipo de movimento, ou leve o lançamento de abertura para o mês correto.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ },
+ "RNE153": {
+  "significado": "O pacote de dezembro, ou do mês de término de funcionamento da unidade gestora, foi enviado sem nenhum lançamento com tipo de movimento 03 (encerramento do exercício).",
+  "comoCorrigir": [
+   "Verifique se os lançamentos de encerramento do exercício já foram efetuados na contabilidade.",
+   "Confira se eles foram gerados com o tipo de movimento 03 e incluídos no pacote do mês.",
+   "Efetue o encerramento ou corrija o tipo de movimento dos lançamentos.",
+   "Gere o pacote novamente e reenvie."
+  ]
+ }
+}
