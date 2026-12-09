@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, numeric, date, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, numeric, date, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { organizacao } from "./organizacao";
 import { usuario } from "./usuario";
 import { licitacaoModalidadeEnum, licitacaoSituacaoEnum, licitacaoCriterioEnum, lanceSituacaoEnum } from "./enums";
@@ -23,6 +23,8 @@ export const licitacao = pgTable("licitacao", {
   index("licitacao_org_idx").on(t.organizacaoId),
   index("licitacao_situacao_idx").on(t.situacao),
   index("licitacao_numero_idx").on(t.numero),
+  // Alvo da chave estrangeira composta de processos_preparatorios (migração 0019).
+  uniqueIndex("licitacao_org_id_uq").on(t.organizacaoId, t.id),
 ]);
 
 // Lance / proposta: fornecedor apresenta proposta para uma licitação aberta.

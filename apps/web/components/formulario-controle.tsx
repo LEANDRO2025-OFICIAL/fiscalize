@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 export function FormularioControle({
   rota, acao, campos, botao, abrirRegistro, children,
 }: {
-  rota: "/planejamento" | "/determinacoes";
+  rota: "/planejamento" | "/determinacoes" | "/fase-preparatoria";
   acao: string;
   campos?: Record<string, string>;
   botao: string;

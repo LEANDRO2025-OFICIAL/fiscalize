@@ -1,4 +1,4 @@
-import { diasEntre } from "./tipos";
+import { type ItemDfd, brl, diasEntre } from "./tipos";
 
 export type TipoFonte = "painel_precos" | "contratacao_similar" | "midia_especializada" | "fornecedor" | "nota_fiscal";
 
@@ -124,4 +124,88 @@ export function analisarPrecos(cotacoes: Cotacao[], opcoes: OpcoesPrecos): Anali
     fundamento: REFERENCIA_PRECOS,
     aviso: "Requer revisão humana.",
   };
+}
+
+/** Cotação associada a um item do DFD, pelo índice do item (a partir de 0). */
+export interface CotacaoItem extends Cotacao {
+  item: number;
+}
+
+export interface EstimativaItem {
+  indice: number;
+  descricao: string;
+  quantidade: number;
+  unidade: string;
+  /** Análise das cotações do item; `null` quando o item não tem cotação. */
+  analise: AnalisePrecos | null;
+  /** Quantidade × valor unitário de referência, em centavos exatos; `null` sem referência ou sem quantidade. */
+  valorTotal: number | null;
+}
+
+export interface AnalisePrecosItens {
+  metodo: MetodoPreco;
+  itens: EstimativaItem[];
+  /** Soma de quantidade × referência de todos os itens; `null` enquanto algum item não tiver valor. */
+  valorTotal: number | null;
+  alertas: string[];
+  criterios: string;
+  fundamento: string;
+  aviso: string;
+}
+
+const centavos = (v: number) => Math.round(v * 100) / 100;
+
+/**
+ * Pesquisa de preços de uma demanda com vários itens: cada cotação pertence a um item do DFD, a análise
+ * é feita item a item e o valor estimado da contratação é a soma de quantidade × valor de referência.
+ */
+export function analisarPrecosPorItem(
+  itensDfd: Pick<ItemDfd, "descricao" | "quantidade" | "unidade">[],
+  cotacoes: CotacaoItem[],
+  opcoes: OpcoesPrecos,
+): AnalisePrecosItens {
+  const varios = itensDfd.length > 1;
+  const alertas: string[] = [];
+  const itens: EstimativaItem[] = itensDfd.map((item, indice) => {
+    const doItem = cotacoes.filter((c) => c.item === indice).map(({ item: _item, ...c }) => c);
+    const analise = doItem.length ? analisarPrecos(doItem, opcoes) : null;
+    const rotulo = `Item ${indice + 1}`;
+    if (!analise) alertas.push(`${rotulo} sem cotação registrada.`);
+    else analise.alertas.forEach((a) => alertas.push(varios ? `${rotulo}: ${a}` : a));
+    const referencia = analise?.estimativa ?? null;
+    const valorTotal = referencia !== null && item.quantidade > 0 ? centavos(item.quantidade * referencia) : null;
+    return { indice, descricao: item.descricao, quantidade: item.quantidade, unidade: item.unidade, analise, valorTotal };
+  });
+  const orfas = cotacoes.filter((c) => !(Number.isInteger(c.item) && c.item >= 0 && c.item < itensDfd.length)).length;
+  if (orfas) alertas.push(`${orfas} cotação(ões) associada(s) a item que não existe no DFD foram desconsideradas.`);
+  const base = analisarPrecos([], opcoes);
+  const completo = itens.length > 0 && itens.every((i) => i.valorTotal !== null);
+  return {
+    metodo: base.metodo,
+    itens,
+    valorTotal: completo ? centavos(itens.reduce((s, i) => s + (i.valorTotal ?? 0), 0)) : null,
+    alertas,
+    criterios: base.criterios,
+    fundamento: base.fundamento,
+    aviso: base.aviso,
+  };
+}
+
+const numero = (v: number) => String(v).replace(".", ",");
+
+/** Memória de cálculo por item, usada no inciso VI do ETP e na alínea i do TR. */
+export function textoPrecosPorItem(p: AnalisePrecosItens | undefined): string | undefined {
+  if (!p || p.valorTotal === null) return undefined;
+  const linhas = [`Método: ${p.metodo}. Valor de cada item = quantidade × valor unitário de referência.`];
+  for (const i of p.itens) {
+    const a = i.analise;
+    if (!a || a.estimativa === null || i.valorTotal === null) continue;
+    linhas.push(
+      `Item ${i.indice + 1} — ${i.descricao}: ${numero(i.quantidade)} ${i.unidade} × ${brl(a.estimativa)} = ${brl(i.valorTotal)}.`,
+      `  Média ${brl(a.media ?? 0)}; mediana ${brl(a.mediana ?? 0)}; menor ${brl(a.menor ?? 0)}; maior ${brl(a.maior ?? 0)}; CV ${(a.coeficienteVariacao ?? 0).toFixed(1)}%. Cotações consideradas: ${a.consideradas.length}; excluídas: ${a.excluidas.length}.`,
+    );
+  }
+  linhas.push(`Valor total estimado da contratação: ${brl(p.valorTotal)}.`, `Critérios: ${p.criterios}`, `Referência: ${p.fundamento}`);
+  p.alertas.forEach((a) => linhas.push(`Alerta: ${a}`));
+  return linhas.join("\n");
 }
