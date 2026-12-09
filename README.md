@@ -11,9 +11,9 @@
 
 O CicloGov é uma suíte de código aberto para órgãos públicos gerenciarem o ciclo das contratações públicas sob a Lei nº 14.133/2021. O Fiscalize é o módulo de contratos e medições da suíte.
 
-- **Planejamento** — cadastro de licitações e consulta a sinais de risco no RadarCompras.
+- **Planejamento** — plano de contratações anual por exercício, itens com classe de risco calculada (criticidade, dependência, histórico e folga) e relatório de risco versionado; cadastro de licitações e sinais de risco no RadarCompras.
 - **Contratos (Fiscalize)** — cadastro de contratos e itens, designação de fiscais, medições com saldo por item, glosas, recebimentos, registro de ocorrências com foto e geolocalização e mapa de obras. O módulo reúne evidências com SHA-256 e gera o dossiê em PDF para o Tribunal de Contas. O modo Empresa permite ao fornecedor consultar os próprios contratos.
-- **Determinações** — atalhos para checklists, trilha de auditoria e monitoramento no menu do órgão. O pacote de domínio inclui o MonitorTCE, com extração de itens de deliberações, cálculo de prazos e planos de ação.
+- **Determinações** — recomendações do TCU, do TCE, da CGU e da auditoria interna com responsável, prazo, situação, reincidência e evidências versionadas com SHA-256. O pacote de domínio inclui o MonitorTCE, com extração de itens de deliberações, cálculo de prazos e planos de ação.
 - **PNCP** — consulta e importação de contratos públicos do órgão a partir do Portal Nacional de Contratações Públicas.
 
 A suíte usa segregação de funções na aprovação de medições e isolamento de dados por órgão com Row-Level Security (RLS) no PostgreSQL.
