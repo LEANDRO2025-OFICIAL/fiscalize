@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { encerrarSessao, getSessao } from "@/lib/sessao";
 import { Navegacao } from "@/components/navegacao";
 import { MarcaCicloGov } from "@/components/marca";
+import { BuscaGlobal } from "@/components/busca-global";
 
 const papeis: Record<string, string> = {
   administrador: "Administrador",
@@ -45,6 +46,7 @@ export default async function LayoutOrgao({ children }: { children: React.ReactN
         <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-borda bg-superficie/90 px-6 backdrop-blur">
           <p className="text-sm text-texto-suave">{org?.nome ?? "Órgão"}</p>
           <div className="flex items-center gap-3">
+            {sessao.papel !== "fornecedor" && <BuscaGlobal />}
             <div className="text-right leading-tight">
               <p className="text-sm font-medium">{nome}</p>
               <p className="text-xs text-texto-suave">{papeis[sessao.papel] ?? sessao.papel}</p>
