@@ -20,7 +20,7 @@ export default async function PaginaMedicoes() {
 
   return (
     <>
-      <Cabecalho titulo="Medições" descricao="Medições mensais com valor bruto, glosas e valor líquido." acao={["administrador", "controlador", "fiscal"].includes(sessao.papel) ? <Link href="/medicoes/nova" className="rounded-lg bg-primario px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primario-escuro">+ Nova medição</Link> : undefined} />
+      <Cabecalho titulo="Medições" descricao="Medições mensais com valor bruto, glosas e valor líquido." acao={<div className="flex gap-2"><a href="/api/exportar/medicoes" download className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-primario ring-1 ring-inset ring-slate-200 hover:bg-slate-50">Exportar CSV</a>{["administrador", "controlador", "fiscal"].includes(sessao.papel) && <Link href="/medicoes/nova" className="rounded-lg bg-primario px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primario-escuro">+ Nova medição</Link>}</div>} />
       <Cartao>
         {lista.length === 0 ? (
           <Vazio titulo="Nenhuma medição" texto="Quando o fiscal registrar a primeira medição, ela aparecerá aqui com a memória de cálculo." />

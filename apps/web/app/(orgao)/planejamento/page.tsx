@@ -18,7 +18,7 @@ export default async function PaginaPlanejamento() {
 
   return (
     <>
-      <Cabecalho titulo="Planejamento de contratações" descricao="Exercícios, planos de contratações anuais e relatórios de risco." />
+      <Cabecalho titulo="Planejamento de contratações" descricao="Exercícios, planos de contratações anuais e relatórios de risco." acao={<a href="/api/exportar/pca" download className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-primario ring-1 ring-inset ring-slate-200 hover:bg-slate-50">Exportar CSV</a>} />
       <div className="space-y-5">
         {podeGerirControle(sessao.papel) && (
           <Cartao titulo="Abrir exercício">
