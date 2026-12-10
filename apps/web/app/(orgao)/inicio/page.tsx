@@ -5,6 +5,8 @@ import { contrato, medicao, evidencia, eventoAuditoria, ocorrencia } from "@cont
 import { getSessao } from "@/lib/sessao";
 import { formatarMoeda, formatarData, formatarDataHora, diasAte } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
+import { PainelCicloContratacao } from "@/components/painel-ciclo";
+import { carregarPainelCiclo } from "@/lib/painel-ciclo-carga";
 import { Barras, BarraProgresso, Rosca } from "@/components/graficos";
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
@@ -52,6 +54,8 @@ export default async function PaginaInicio() {
     medido: sql<string>`coalesce(sum(${medicao.valorLiquido}) filter (where ${medicao.situacao} = 'aprovada'), 0)`,
   }).from(contrato).leftJoin(medicao, eq(medicao.contratoId, contrato.id)).where(and(eq(contrato.organizacaoId, org), eq(contrato.situacao, "vigente"))).groupBy(contrato.id).orderBy(contrato.numero).limit(6);
 
+  const painelCiclo = await carregarPainelCiclo(db, org, sessao.papel, hoje);
+
   const vencer = await db.select().from(contrato).where(and(eq(contrato.organizacaoId, org), eq(contrato.situacao, "vigente"))).orderBy(contrato.dataFim).limit(5);
   const eventos = await db.select().from(eventoAuditoria).where(eq(eventoAuditoria.organizacaoId, org)).orderBy(desc(eventoAuditoria.sequencia)).limit(5);
 
@@ -66,6 +70,8 @@ export default async function PaginaInicio() {
   return (
     <>
       <Cabecalho titulo="Início" descricao="Visão geral da fiscalização dos contratos do órgão." />
+
+      <PainelCicloContratacao painel={painelCiclo} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Indicador rotulo="Contratos vigentes" valor={String(resumo?.vigentes ?? 0)} tom="primario" detalhe={`${resumo?.suspensos ?? 0} suspenso(s) · ${resumo?.encerrados ?? 0} encerrado(s)`} />
