@@ -8,9 +8,13 @@ const demo = montarDemonstracao();
 const tudo = JSON.stringify(demo);
 
 describe("demonstração pública", () => {
-  it("roda os motores sem erro e produz as 5 etapas do ciclo, na ordem", () => {
-    expect(demo.etapas.map((e) => e.id)).toEqual(["planejamento", "fase-preparatoria", "contratacao", "fiscalizacao", "transparencia-e-controle"]);
-    expect(demo.etapas.map((e) => e.ordem)).toEqual([1, 2, 3, 4, 5]);
+  it("roda os motores sem erro e produz as 5 etapas do ciclo e os 6 módulos de gestão, na ordem", () => {
+    expect(demo.etapas.map((e) => e.id)).toEqual([
+      "planejamento", "fase-preparatoria", "contratacao", "fiscalizacao", "transparencia-e-controle",
+      "aditivos", "prorrogacao", "sancoes", "agenda-e-alertas", "concentracao-fornecedores", "minutas",
+    ]);
+    expect(demo.etapas.map((e) => e.ordem)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(demo.etapas.map((e) => e.bloco)).toEqual([...Array(5).fill("ciclo"), ...Array(6).fill("gestao")]);
     for (const e of demo.etapas) {
       expect(e.servidor.length, e.id).toBeGreaterThan(0);
       expect(e.destaques.length, e.id).toBeGreaterThan(0);
@@ -57,11 +61,102 @@ describe("demonstração pública", () => {
     expect(demo.aviso).toBe(AVISO_DEMONSTRACAO);
     const artigos = [...tudo.matchAll(/arts?\.\s*(\d+)/gi)].map((m) => m[1]);
     expect(artigos.length).toBeGreaterThan(0);
-    for (const a of artigos) expect(["6", "12", "18", "23"]).toContain(a);
+    for (const a of artigos) expect(["6", "12", "18", "23", "107", "125", "156", "157"]).toContain(a);
     expect(tudo).not.toMatch(/ac[óo]rd[ãa]o/i);
     expect(tudo).not.toMatch(/(?<![\d.])80\.000|80 mil/);
     expect(tudo).not.toMatch(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/); // nenhum identificador com formato de CNPJ
     expect(tudo).not.toMatch(/TCE|TCU|CGU/);
+  });
+});
+
+describe("módulos de gestão", () => {
+  const etapa = (id: string) => demo.etapas.find((e) => e.id === id)!;
+  const destaque = (id: string, rotulo: string) => etapa(id).destaques.find((d) => d.rotulo === rotulo)!;
+  const nbsp = (t: string) => t.replace(/\u00a0/g, " ");
+  const celulas = (id: string) => etapa(id).tabelas.flatMap((t) => t.linhas.flat().map((x) => nbsp(x.texto)));
+
+  it("aditivos: o segundo aditivo leva a 27% e emite o alerta do art. 125", () => {
+    const e = etapa("aditivos");
+    expect(nbsp(destaque("aditivos", "Acréscimos acumulados").valor)).toBe("R$ 71.442,00");
+    expect(destaque("aditivos", "Percentual sobre o valor inicial").valor).toBe("27%");
+    expect(destaque("aditivos", "Situação").valor).toBe("Limite excedido");
+    expect(e.alertas).toHaveLength(1);
+    expect(e.alertas[0]).toContain("27%");
+    expect(e.alertas[0]).toContain("art. 125 da Lei 14.133/2021");
+    expect(celulas("aditivos")).toContain("Atenção: próximo do limite"); // 20% antes do segundo aditivo
+    expect(celulas("aditivos")).toContain("Dentro do limite"); // 27% se fosse reforma (limite de 50%)
+    expect(e.fundamento.join(" ")).toMatch(/art\. 125/);
+  });
+
+  it("prorrogação: o pedido passa do limite decenal e o fornecimento não contínuo recebe aviso", () => {
+    const e = etapa("prorrogacao");
+    expect(destaque("prorrogacao", "Último dia da vigência decenal").valor).toBe("31/07/2027");
+    expect(destaque("prorrogacao", "Pedido de prorrogação por 12 meses").valor).toBe("Excede o limite");
+    expect(destaque("prorrogacao", "Janela para decidir").valor).toBe("Planejar");
+    expect(celulas("prorrogacao")).toContain("Dentro de 10 anos");
+    expect(e.alertas).toHaveLength(2);
+    expect(e.alertas.join(" ")).toContain("Prorrogação do art. 107 só para serviços e fornecimentos contínuos");
+    expect(e.tabelas[1]!.linhas).toHaveLength(4); // requisitos vindos do motor
+    expect(e.fundamento.join(" ")).toMatch(/art\. 107/);
+  });
+
+  it("sanção: multa fora da faixa e defesa de 15 dias úteis com um feriado fictício", () => {
+    const e = etapa("sancoes");
+    expect(destaque("sancoes", "Conferência da faixa").valor).toBe("Fora da faixa");
+    expect(e.alertas.join(" ")).toContain("Multa acima de 30% do valor do contrato (art. 156, §3º");
+    expect(e.alertas.join(" ")).toContain("excede o prazo máximo de 3 anos");
+    expect(destaque("sancoes", "Sem o feriado cadastrado").valor).toBe("31/05/2027");
+    expect(destaque("sancoes", "Fim do prazo de defesa").valor).toBe("01/06/2027"); // feriado de 20/05/2027 empurra um dia útil
+    expect(celulas("sancoes")).toContain("Dentro da faixa");
+    expect(e.fundamento.join(" ")).toMatch(/art\. 156, §§3º a 6º/);
+    expect(e.fundamento.join(" ")).toMatch(/art\. 157/);
+  });
+
+  it("agenda: prazos de seis origens consolidados por situação, todos com data fixa", () => {
+    const e = etapa("agenda-e-alertas");
+    const linhas = e.tabelas[0]!.linhas;
+    expect(destaque("agenda-e-alertas", "Prazos consolidados").valor).toBe(String(linhas.length));
+    const datas = linhas.map((l) => l[2]!.texto.split("/").reverse().join("-"));
+    expect([...datas].sort()).toEqual(datas); // ordenada por data
+    const situacoes = new Set(linhas.map((l) => l[4]!.texto));
+    for (const s of ["Vencido", "Em até 7 dias", "Em até 30 dias", "Mais de 30 dias"]) expect(situacoes.has(s), s).toBe(true);
+    expect(new Set(linhas.map((l) => l[1]!.texto))).toEqual(new Set(["Contrato", "Obrigação", "Determinação", "Plano anual", "Ocorrência", "Penalidade"]));
+    expect(e.alertas.length).toBe(linhas.filter((l) => l[4]!.texto === "Vencido").length);
+    expect(destaque("agenda-e-alertas", "Arquivo de calendário").valor).toBe(`${linhas.length} eventos`);
+    // o prazo da penalidade é o mesmo que o motor de sanções calculou
+    expect(linhas.find((l) => l[1]!.texto === "Penalidade")![2]!.texto).toBe("01/06/2027");
+  });
+
+  it("fornecedores: HHI e participações saem do motor e fecham 100%", () => {
+    const e = etapa("concentracao-fornecedores");
+    const linhas = e.tabelas[0]!.linhas;
+    const partes = linhas.map((l) => Number(l[3]!.texto.replace("%", "").replace(",", ".")));
+    expect(Math.abs(partes.reduce((s, p) => s + p, 0) - 100)).toBeLessThan(0.5); // a tela arredonda para 1 casa
+    const hhi = partes.reduce((s, p) => s + p * p, 0);
+    expect(Math.abs(Number(destaque("concentracao-fornecedores", "Índice HHI").valor.replace(/\./g, "").replace(",", ".")) - hhi)).toBeLessThan(20);
+    expect(destaque("concentracao-fornecedores", "Índice HHI").detalhe).toContain("alta");
+    expect(e.alertas[0]).toContain("concentração não indica irregularidade por si só");
+    expect(linhas.filter((l) => l[7]!.texto === "Concentração").length).toBe(2);
+  });
+
+  it("minutas: todas são minuta, com assinatura em branco e sem nome de assinante", () => {
+    const e = etapa("minutas");
+    const linhas = e.tabelas[0]!.linhas;
+    expect(linhas).toHaveLength(9);
+    for (const l of linhas) expect(l[0]!.texto, l[0]!.texto).toMatch(/^Minuta de /);
+    expect(destaque("minutas", "Todas como minuta").valor).toBe("Sim");
+    const comAssinatura = linhas.filter((l) => /em branco/.test(l[4]!.texto));
+    expect(comAssinatura.length).toBeGreaterThanOrEqual(6);
+    for (const l of linhas) expect(l[4]!.texto).toMatch(/em branco|assina fora do sistema/);
+    expect(e.alertas[0]).toContain("Requer revisão humana");
+    expect(tudo).not.toMatch(/assinado por|assinado digitalmente/i);
+  });
+
+  it("a trilha registra um evento para cada etapa nova", () => {
+    for (const id of ["aditivos", "prorrogacao", "sancoes", "agenda-e-alertas", "concentracao-fornecedores", "minutas"]) {
+      expect(demo.trilha.eventos.some((ev) => ev.etapa === etapa(id).titulo), id).toBe(true);
+    }
+    expect(demo.trilha.integra).toBe(true);
   });
 });
 
