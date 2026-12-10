@@ -76,6 +76,7 @@ export function CamposDocumento({ campos, valores }: { campos: readonly CampoDoc
   );
 }
 
-export function LinkBaixar({ processoId, tipo, children }: { processoId: string; tipo: "etp" | "tr"; children: ReactNode }) {
-  return <a href={`/api/fase-preparatoria/${processoId}/${tipo}`} download className={`text-sm ${linkControle}`}>{children}</a>;
+export function LinkBaixar({ processoId, tipo, formato, children }: { processoId: string; tipo: "etp" | "tr"; formato?: "docx"; children: ReactNode }) {
+  const consulta = formato ? `?formato=${formato}` : "";
+  return <a href={`/api/fase-preparatoria/${processoId}/${tipo}${consulta}`} download className={`text-sm ${linkControle}`}>{children}</a>;
 }
