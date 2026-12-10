@@ -1,5 +1,6 @@
 import { planejamento } from "@contratacao/domain";
 import { documentoParaDocx } from "@contratacao/domain/src/planejamento/docx";
+import { registrarEvento } from "@contratacao/db/auditoria";
 import { uuidValido } from "@/lib/planejamento-controle";
 import { carregarMinutaNotificacao, type AlvoNotificacao } from "@/lib/notificacao";
 import { getSessao } from "@/lib/sessao";
@@ -28,6 +29,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const documento = await carregarMinutaNotificacao(id, sessao.organizacaoId, alvo);
   if (!documento) return Response.json({ erro: "Item não encontrado." }, { status: 404 });
+
+  await registrarEvento({
+    organizacaoId: sessao.organizacaoId,
+    tipo: "criacao",
+    entidade: "notificacao",
+    entidadeId: alvo.id,
+    atorId: sessao.usuarioId,
+    payload: { contratoId: id, alvo: alvo.tipo, formato },
+  });
 
   const word = formato === "docx";
   const corpo = word
