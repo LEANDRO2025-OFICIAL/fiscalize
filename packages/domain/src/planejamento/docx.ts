@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import { strToU8, zipSync } from "fflate";
 import { TITULO_MINUTA_NOTIFICACAO } from "../fiscalizacao/notificacao";
+import { TITULO_TERMO_DEFINITIVO, TITULO_TERMO_PROVISORIO } from "../fiscalizacao/recebimento-termo";
 import { TITULO_RELATORIO_FISCALIZACAO } from "../fiscalizacao/relatorio";
 import { TITULO_MINUTA_CONTRATO } from "./contrato-minuta";
 import { TITULO_MINUTA_EDITAL } from "./edital";
@@ -70,9 +71,14 @@ function conteudoSecao(secao: SecaoDocumento, preservarTextoPendente: boolean): 
 export function documentoParaDocx(documento: Documento): Buffer {
   const edital = documento.titulo === TITULO_MINUTA_EDITAL;
   const notificacao = documento.titulo === TITULO_MINUTA_NOTIFICACAO;
-  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO || notificacao;
+  const termoProvisorio = documento.titulo === TITULO_TERMO_PROVISORIO;
+  const termoDefinitivo = documento.titulo === TITULO_TERMO_DEFINITIVO;
+  const termo = termoProvisorio || termoDefinitivo;
+  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO || notificacao || termo;
   const contrato = documento.titulo === TITULO_MINUTA_CONTRATO;
-  const titulo = notificacao ? "MINUTA DE NOTIFICAÇÃO AO CONTRATADO"
+  const titulo = termoProvisorio ? "MINUTA DE TERMO DE RECEBIMENTO PROVISÓRIO"
+    : termoDefinitivo ? "MINUTA DE TERMO DE RECEBIMENTO DEFINITIVO"
+    : notificacao ? "MINUTA DE NOTIFICAÇÃO AO CONTRATADO"
     : relatorio ? "MINUTA DE RELATÓRIO DE FISCALIZAÇÃO"
     : contrato ? "MINUTA DE CONTRATO"
     : edital ? "MINUTA DE EDITAL"
@@ -86,7 +92,7 @@ export function documentoParaDocx(documento: Documento): Buffer {
     paragrafo(trecho(titulo, "<w:b/>"), "center"),
     // O relatório traz o aviso no topo e a própria seção de assinatura do fiscal.
     ...(relatorio ? [paragrafo(trecho(documento.aviso, "<w:i/>"))] : []),
-    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato || notificacao)),
+    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato || notificacao || termo)),
     ...pendencias.map((p) => paragrafo(trecho(`${p.bloqueante ? "[BLOQUEANTE] " : ""}${p.mensagem}`, p.bloqueante ? "<w:b/>" : ""))),
     ...(!relatorio ? [paragrafo(trecho(AVISO_REVISAO, "<w:i/>")), ...assinaturas] : []),
   ].join("");
