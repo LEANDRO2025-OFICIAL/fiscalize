@@ -25,7 +25,9 @@ import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fisca
 import { carregarCiclo } from "@/lib/ciclo-carga";
 import { aditivos as dominioAditivos, prorrogacao as dominioProrrogacao } from "@contratacao/domain/src";
 import { curvaAbc } from "@contratacao/domain/src/orcamento-obra";
-import { hojeISO } from "@contratacao/domain";
+import { EncerramentoContrato } from "@/components/encerramento-contrato";
+import { carregarChecklistEncerramento } from "@/lib/encerramento-contrato";
+import { encerramento, hojeISO } from "@contratacao/domain";
 
 const medSel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
 
@@ -76,8 +78,12 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const ehObra = c.categoria === "engenharia";
   // Contínuo vale pelo cadastro quando informado; só sem a informação cai na presunção pela natureza ("servico"). A data de assinatura é a referência de início.
   const natureza = dominioProrrogacao.resolverContinuo(c.continuo, c.categoria);
+  const hoje = hojeISO();
+  const checklist = sessao.papel !== "fornecedor" && encerramento.exibirChecklistEncerramento(c, hoje)
+    ? await carregarChecklistEncerramento(db, org, c, { medicoes, garantias })
+    : null;
   const prorr = c.situacao === "vigente"
-    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: natureza.continuo, hoje: hojeISO() })
+    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: natureza.continuo, hoje })
     : null;
   const janelaSel = { antecipada: ["neutro", "Janela antecipada"], planejar: ["alerta", "Hora de planejar"], urgente: ["erro", "Urgente"], vencido: ["erro", "Prazo vencido"] } as const;
   const medido = medicoes.filter((m) => m.situacao === "aprovada").reduce((s, m) => s + Number(m.valorLiquido), 0);
@@ -139,7 +145,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
         <BaixarRelatorioFiscalizacao contratoId={c.id} competenciaInicial={medicoes.at(-1)?.competencia} />
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div id="execucao-financeira" className="scroll-mt-20 grid gap-4 sm:grid-cols-3">
         <Indicador rotulo="Valor global" valor={formatarMoeda(c.valorGlobal)} tom="primario" />
         <Indicador rotulo="Medido e aprovado" valor={formatarMoeda(medido)} detalhe={`${pct.toFixed(1)}% do contrato`} tom="sucesso" />
         <Indicador rotulo="Vigência" valor={formatarData(c.dataFim)} detalhe={`Assinado em ${formatarData(c.dataAssinatura)}`} />
@@ -148,6 +154,8 @@ export default async function PaginaContrato({ params, searchParams }: { params:
       <div className="mt-4" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Execução financeira">
         <div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-primario" style={{ width: `${pct}%` }} /></div>
       </div>
+
+      {checklist && <EncerramentoContrato contratoId={c.id} itens={checklist} />}
 
       {(inferida.continuo || inferida.reforma) && (
         <ul className="mt-4 space-y-1 text-sm text-texto-suave">
@@ -249,7 +257,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
             podeEditar={PODE_GERIR_GARANTIA.includes(sessao.papel)}
             modalidades={MODALIDADES_GARANTIA.map((v) => ({ valor: v, rotulo: dominioGarantia.ROTULO_MODALIDADE[v]! }))}
             itens={garantias.map((g) => {
-              const sit = dominioGarantia.situacaoGarantia({ vencimento: g.vencimento, situacao: g.situacao }, hojeISO());
+              const sit = dominioGarantia.situacaoGarantia({ vencimento: g.vencimento, situacao: g.situacao }, hoje);
               const rotuloSit = { vencida: "Vencida", vence_em_breve: "Vence em até 30 dias", ok: "Vigente", liberada: "Liberada", executada: "Executada" }[sit];
               const perc = dominioGarantia.percentualSobreValorGlobal(g.valorCentavos, c.valorGlobal);
               return {
