@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 const PODE_EDITAR = ["administrador", "controlador", "fiscal"];
 
@@ -24,6 +25,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!endereco || !(lat >= -34 && lat <= 6) || !(lon >= -74 && lon <= -32)) {
     return NextResponse.json({ erro: "Endereço ou coordenadas inválidos." }, { status: 422 });
   }
+
+  const negado = await exigirFiscalDesignado(db, sessao, id);
+  if (negado) return negado;
 
   const [atualizado] = await db
     .update(contrato)

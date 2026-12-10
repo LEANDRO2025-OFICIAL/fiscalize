@@ -6,6 +6,7 @@ import { contrato, penalidade } from "@contratacao/db/schema";
 import { listarFeriados } from "@/lib/feriados";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 import { sancoes, hojeISO } from "@contratacao/domain";
 
 const PODE_GERIR = ["administrador", "controlador", "fiscal"];
@@ -54,6 +55,8 @@ export async function POST(request: Request, { params }: Params) {
     const org = sessao.organizacaoId;
     const [existeContrato] = await db.select({ id: contrato.id, valorGlobal: contrato.valorGlobal }).from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, org)));
     if (!existeContrato) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, contratoId);
+    if (negado) return negado;
 
     // Dosimetria (Lei 14.133/2021, art. 156): só avisa, a decisão é da autoridade.
     const tipoSancao = sancoes.classificarTipo(tipo);

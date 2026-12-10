@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, evidencia } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 import { gravarArquivo, validarArquivo } from "@/lib/armazenamento";
 
 const PODE_ENVIAR = ["administrador", "controlador", "fiscal"];
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
     .from(contrato)
     .where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, sessao.organizacaoId)));
   if (!c) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+  const negado = await exigirFiscalDesignado(db, sessao, c.id);
+  if (negado) return negado;
 
   const bytes = Buffer.from(await arquivo.arrayBuffer());
   const v = validarArquivo(arquivo.name, bytes);

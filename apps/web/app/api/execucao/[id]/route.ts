@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { execucao } from "@contratacao/db/schema";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 const PODE_ALTERAR = ["administrador", "controlador", "fiscal"];
 
@@ -37,6 +38,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       .from(execucao)
       .where(and(eq(execucao.id, id), eq(execucao.organizacaoId, org)));
     if (!e) return NextResponse.json({ erro: "Execução não encontrada." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, e.contratoId);
+    if (negado) return negado;
 
     const destino =
       body.acao === "confirmar" ? "confirmado" : body.acao === "cancelar" ? "cancelado" : null;

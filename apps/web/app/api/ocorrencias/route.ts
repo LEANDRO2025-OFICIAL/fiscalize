@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, evidencia, ocorrencia } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 import { gravarArquivo, validarArquivo } from "@/lib/armazenamento";
 
 const TIPOS = ["nao_conformidade", "atraso", "seguranca", "qualidade", "outro"];
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
 
   const [c] = await db.select({ id: contrato.id, numero: contrato.numero }).from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, org)));
   if (!c) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+  const negado = await exigirFiscalDesignado(db, sessao, c.id); if (negado) return negado;
 
   // Valida a foto antes de gravar qualquer coisa.
   const arquivo = f.get("arquivo");

@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { recebimento } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 const PODE_ALTERAR = ["administrador", "controlador", "fiscal"];
 const SITUACOES = ["pendente", "conforme", "divergente"];
@@ -32,6 +33,10 @@ export async function PATCH(request: Request, { params }: Params) {
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     if (!PODE_ALTERAR.includes(sessao.papel)) return NextResponse.json({ erro: "Sem permissão para alterar recebimentos." }, { status: 403 });
+    const [alvo] = await db.select({ contratoId: recebimento.contratoId }).from(recebimento).where(and(eq(recebimento.id, id), eq(recebimento.organizacaoId, sessao.organizacaoId)));
+    if (!alvo) return NextResponse.json({ erro: "Recebimento não encontrado." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, alvo.contratoId);
+    if (negado) return negado;
 
     const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const txt = (k: string, max: number) => String(b?.[k] ?? "").trim().slice(0, max);
@@ -66,6 +71,10 @@ export async function DELETE(request: Request, { params }: Params) {
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     if (!PODE_ALTERAR.includes(sessao.papel)) return NextResponse.json({ erro: "Sem permissão para excluir recebimentos." }, { status: 403 });
+    const [alvo] = await db.select({ contratoId: recebimento.contratoId }).from(recebimento).where(and(eq(recebimento.id, id), eq(recebimento.organizacaoId, sessao.organizacaoId)));
+    if (!alvo) return NextResponse.json({ erro: "Recebimento não encontrado." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, alvo.contratoId);
+    if (negado) return negado;
 
     const [removido] = await db.delete(recebimento)
       .where(and(eq(recebimento.id, id), eq(recebimento.organizacaoId, sessao.organizacaoId)))

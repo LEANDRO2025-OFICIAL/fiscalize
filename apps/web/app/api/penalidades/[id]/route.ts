@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { penalidade } from "@contratacao/db/schema";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 const TRANSICOES: Record<string, string[]> = {
   sugerida: ["aprovada", "cancelada"],
@@ -34,6 +35,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const org = sessao.organizacaoId;
     const [p] = await db.select().from(penalidade).where(and(eq(penalidade.id, id), eq(penalidade.organizacaoId, org)));
     if (!p) return NextResponse.json({ erro: "Penalidade não encontrada." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, p.contratoId);
+    if (negado) return negado;
 
     const erro = (t: string, s = 409) => NextResponse.json({ erro: t }, { status: s });
 

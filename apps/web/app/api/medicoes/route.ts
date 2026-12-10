@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, medicao } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 import { r2, saldoItens, type MemoriaMedicao } from "@/lib/medicao";
 
 export async function POST(request: Request) {
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
 
   const [c] = await db.select({ id: contrato.id, numero: contrato.numero, situacao: contrato.situacao }).from(contrato).where(and(eq(contrato.id, b.contratoId), eq(contrato.organizacaoId, org)));
   if (!c) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+  const negado = await exigirFiscalDesignado(db, sessao, c.id); if (negado) return negado;
   if (c.situacao !== "vigente") return NextResponse.json({ erro: "Só é possível medir contratos vigentes." }, { status: 409 });
 
   const [dup] = await db.select({ id: medicao.id }).from(medicao).where(and(eq(medicao.contratoId, c.id), eq(medicao.competencia, competencia), ne(medicao.situacao, "rejeitada")));

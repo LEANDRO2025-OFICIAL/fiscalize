@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { medicao, recebimento } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 import { lerMemoria } from "@/lib/medicao";
 import { hojeISO } from "@contratacao/domain";
 
@@ -28,6 +29,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   switch (b?.acao) {
     case "submeter": {
       if (!OPERA.includes(sessao.papel)) return erro("Sem permissão.", 403);
+      const negado = await exigirFiscalDesignado(db, sessao, m.contratoId);
+      if (negado) return negado;
       if (m.situacao !== "rascunho") return erro("Só rascunhos podem ser submetidos.");
       const [ok] = await db.update(medicao).set({ situacao: "submetida" }).where(and(eq(medicao.id, id), eq(medicao.situacao, "rascunho"))).returning({ id: medicao.id });
       if (!ok) return erro("A medição mudou de situação. Atualize a página.");
@@ -60,6 +63,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
     case "receber": {
       if (!OPERA.includes(sessao.papel)) return erro("Sem permissão.", 403);
+      const negado = await exigirFiscalDesignado(db, sessao, m.contratoId);
+      if (negado) return negado;
       if (m.situacao !== "aprovada") return erro("Só medições aprovadas são recebidas.");
       const parecer = String(b.parecer ?? "").trim().slice(0, 1000);
       if (!["conforme", "divergente"].includes(b.situacao ?? "")) return erro("Situação inválida.", 422);
