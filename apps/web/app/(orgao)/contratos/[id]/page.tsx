@@ -12,12 +12,14 @@ import { EditorItens, DesignarFiscal } from "@/components/gestao-contrato";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fiscalizacao";
 import { carregarCiclo } from "@/lib/ciclo-carga";
+import { aditivos as dominioAditivos } from "@contratacao/domain/src";
 import { curvaAbc } from "@contratacao/domain/src/orcamento-obra";
 
 const medSel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
 
-export default async function PaginaContrato({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaContrato({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ reforma?: string }> }) {
   const { id } = await params;
+  const reforma = (await searchParams).reforma === "1";
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
   const org = sessao.organizacaoId;
@@ -34,6 +36,9 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
     db.select({ n: count() }).from(aditivo).where(and(eq(aditivo.contratoId, id), eq(aditivo.organizacaoId, org))),
     db.select({ n: count() }).from(penalidade).where(and(eq(penalidade.contratoId, id), eq(penalidade.organizacaoId, org))),
   ]);
+  const adits = await db.select({ tipo: aditivo.tipo, valor: aditivo.valor }).from(aditivo).where(and(eq(aditivo.contratoId, id), eq(aditivo.organizacaoId, org)));
+  const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: c.valorGlobal, aditivos: adits, reforma });
+  const piorLimite = lim.situacaoAcrescimo === "excedido" || lim.situacaoSupressao === "excedido" ? "excedido" : lim.situacaoAcrescimo === "atencao" || lim.situacaoSupressao === "atencao" ? "atencao" : "ok";
   const elos = await carregarCiclo(db, org, sessao.papel, { contratoId: c.id });
   const fiscalAtual = fiscais.find((f) => f.id === c.fiscalId);
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
@@ -51,6 +56,11 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
         acao={
           <div className="flex items-center gap-3">
             <Selo tom={c.situacao === "vigente" ? "sucesso" : c.situacao === "suspenso" ? "alerta" : "neutro"}>{c.situacao}</Selo>
+            {piorLimite !== "ok" && (
+              <Link href={`/contratos/${c.id}/aditivos${reforma ? "?reforma=1" : ""}`} title="Limite de alterações do art. 125 da Lei 14.133/2021">
+                <Selo tom={piorLimite === "excedido" ? "erro" : "alerta"}>{piorLimite === "excedido" ? "Limite de aditivos excedido" : "Aditivos perto do limite"}</Selo>
+              </Link>
+            )}
             {sessao.papel !== "fornecedor" && (
               <a href={`/api/contratos/${c.id}/dossie`} className="inline-flex items-center gap-2 rounded-lg bg-marinho px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-marinho-2">
                 Gerar dossiê (PDF)

@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { aditivo, aditivoTipoEnum, contrato } from "@contratacao/db/schema";
 import { registrarEvento } from "@contratacao/db/auditoria";
+import { aditivos as dominioAditivos } from "@contratacao/domain/src";
 import { getSessao } from "@/lib/sessao";
 
 const PODE_GERIR = ["administrador", "controlador", "fiscal"];
@@ -62,7 +63,7 @@ export async function POST(request: Request, { params }: Params) {
 
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     const org = sessao.organizacaoId;
-    const [existeContrato] = await db.select({ id: contrato.id }).from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, org)));
+    const [existeContrato] = await db.select({ id: contrato.id, valorGlobal: contrato.valorGlobal }).from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, org)));
     if (!existeContrato) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
 
     const [dup] = await db.select({ id: aditivo.id }).from(aditivo).where(and(eq(aditivo.contratoId, contratoId), eq(aditivo.organizacaoId, org), eq(aditivo.numero, numero)));
@@ -91,6 +92,10 @@ export async function POST(request: Request, { params }: Params) {
       payload: { contratoId, numero, tipo, valor, dataAssinatura },
     }, db);
 
-    return NextResponse.json({ id: novo!.id }, { status: 201 });
+    // Aviso, não bloqueio: a decisão é do gestor. Usa o limite geral (25%); o indicador de reforma vem da tela (campo reforma).
+    const todos = await db.select({ tipo: aditivo.tipo, valor: aditivo.valor }).from(aditivo).where(and(eq(aditivo.contratoId, contratoId), eq(aditivo.organizacaoId, org)));
+    const alerta = dominioAditivos.textoAlertaExcedido(dominioAditivos.calcularLimiteAlteracoes({ valorInicial: existeContrato.valorGlobal, aditivos: todos, reforma: b?.reforma === true }));
+
+    return NextResponse.json({ id: novo!.id, ...(alerta ? { alerta } : {}) }, { status: 201 });
   });
 }
