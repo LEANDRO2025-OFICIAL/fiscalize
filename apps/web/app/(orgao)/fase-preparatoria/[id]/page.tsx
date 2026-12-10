@@ -274,7 +274,10 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
                       <Selo tom={salvo.status === "concluido" ? "sucesso" : "alerta"}>{salvo.status === "concluido" ? "Concluído" : "Rascunho"}</Selo>
                       <span className="ml-2 text-texto-suave">Versão {salvo.versao} · gerado em {formatarDataHora(salvo.geradoEm)}</span>
                     </p>
-                    <LinkBaixar processoId={id} tipo={tipo}>Baixar Markdown</LinkBaixar>
+                    <div className="flex flex-wrap gap-3">
+                      <LinkBaixar processoId={id} tipo={tipo}>Baixar Markdown</LinkBaixar>
+                      <LinkBaixar processoId={id} tipo={tipo} formato="docx">Baixar Word</LinkBaixar>
+                    </div>
                   </div>
                   <p className="border-t border-borda px-5 py-3 text-xs text-texto-suave">{salvo.aviso}</p>
                   <Secoes secoes={salvo.secoes} />
