@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { strToU8, zipSync } from "fflate";
+import { TITULO_RELATORIO_GERENCIAL } from "../gestao/relatorio-gerencial";
 import { TITULO_MINUTA_NOTIFICACAO } from "../fiscalizacao/notificacao";
 import { TITULO_TERMO_DEFINITIVO, TITULO_TERMO_PROVISORIO } from "../fiscalizacao/recebimento-termo";
 import { TITULO_RELATORIO_FISCALIZACAO } from "../fiscalizacao/relatorio";
@@ -60,7 +61,10 @@ function conteudoSecao(secao: SecaoDocumento, preservarTextoPendente: boolean): 
     if (primeiraLinha) atual += trecho(" ");
     else if (atual) atual += "<w:r><w:br/></w:r>";
     const campoEmLinha = preservarTextoPendente && secao.pendente ? CAMPO_PENDENTE.exec(linha)?.[1] : undefined;
-    atual += campoEmLinha ? destaquePendencia(campoEmLinha) : trecho(linhaDeLista ? linha.slice(2) : linha);
+    const emNegrito = /^\*\*(.+)\*\*$/.exec(linha)?.[1];
+    atual += campoEmLinha ? destaquePendencia(campoEmLinha)
+      : emNegrito ? trecho(emNegrito, "<w:b/>")
+      : trecho(linhaDeLista ? linha.slice(2) : linha);
     primeiraLinha = false;
     linhaDeListaAnterior = linhaDeLista;
   }
@@ -74,11 +78,13 @@ export function documentoParaDocx(documento: Documento): Buffer {
   const termoProvisorio = documento.titulo === TITULO_TERMO_PROVISORIO;
   const termoDefinitivo = documento.titulo === TITULO_TERMO_DEFINITIVO;
   const termo = termoProvisorio || termoDefinitivo;
-  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO || notificacao || termo;
+  const gerencial = documento.titulo === TITULO_RELATORIO_GERENCIAL;
+  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO || gerencial || notificacao || termo;
   const contrato = documento.titulo === TITULO_MINUTA_CONTRATO;
   const titulo = termoProvisorio ? "MINUTA DE TERMO DE RECEBIMENTO PROVISÓRIO"
     : termoDefinitivo ? "MINUTA DE TERMO DE RECEBIMENTO DEFINITIVO"
     : notificacao ? "MINUTA DE NOTIFICAÇÃO AO CONTRATADO"
+    : gerencial ? "MINUTA DE RELATÓRIO GERENCIAL MENSAL"
     : relatorio ? "MINUTA DE RELATÓRIO DE FISCALIZAÇÃO"
     : contrato ? "MINUTA DE CONTRATO"
     : edital ? "MINUTA DE EDITAL"

@@ -5,6 +5,7 @@ import { contrato, medicao, evidencia, eventoAuditoria, ocorrencia } from "@cont
 import { getSessao } from "@/lib/sessao";
 import { formatarMoeda, formatarData, formatarDataHora, diasAte } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
+import { BaixarRelatorioGerencial } from "@/components/baixar-relatorio-gerencial";
 import { PainelCicloContratacao } from "@/components/painel-ciclo";
 import { carregarPainelCiclo } from "@/lib/painel-ciclo-carga";
 import { Barras, BarraProgresso, Rosca } from "@/components/graficos";
@@ -69,7 +70,7 @@ export default async function PaginaInicio() {
 
   return (
     <>
-      <Cabecalho titulo="Início" descricao="Visão geral da fiscalização dos contratos do órgão." />
+      <Cabecalho titulo="Início" descricao="Visão geral da fiscalização dos contratos do órgão." acao={sessao.papel === "fornecedor" ? undefined : <BaixarRelatorioGerencial competenciaInicial={hoje.slice(0, 7)} />} />
 
       <PainelCicloContratacao painel={painelCiclo} />
 
