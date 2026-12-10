@@ -132,6 +132,11 @@ describe("indicadores da medição", () => {
     });
   });
 
+  it("PUT retorna 422 sem percentual informado", async () => {
+    const resposta = await chamar("PUT", { corpo: { indicadorId: INDICADOR_ID } });
+    expect(resposta.status).toBe(422);
+  });
+
   it("PUT retorna 422 para percentual fora do intervalo", async () => {
     const resposta = await chamar("PUT", { corpo: { ...apuracao, percentualAtendido: 101 } });
     expect(resposta.status).toBe(422);
