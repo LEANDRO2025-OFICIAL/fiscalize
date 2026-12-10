@@ -7,6 +7,8 @@ import { getSessao } from "@/lib/sessao";
 import { formatarData } from "@/lib/formatar";
 import { Cabecalho, Cartao, Selo, Vazio } from "@/components/ui";
 
+const PODE_EMITIR = ["administrador", "controlador", "fiscal", "leitor"];
+
 const rotuloSituacao: Record<string, string> = {
   pendente: "Pendente",
   conforme: "Conforme",
@@ -40,6 +42,8 @@ export default async function PaginaRecebimentoDetalhe({
       .innerJoin(contrato, eq(contrato.id, recebimento.contratoId))
       .where(and(eq(recebimento.id, id), eq(recebimento.organizacaoId, sessao.organizacaoId)));
     if (!r) notFound();
+    const podeEmitir = PODE_EMITIR.includes(sessao.papel);
+    const base = `/api/contratos/${r.contratoId}/recebimentos/${r.id}/termo`;
 
     return (
       <>
@@ -60,6 +64,15 @@ export default async function PaginaRecebimentoDetalhe({
             </dl>
           </Cartao>
         </div>
+
+        {podeEmitir && (
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a href={`${base}?tipo=provisorio&formato=docx`} className="rounded-lg border border-borda px-4 py-2 text-sm font-semibold hover:bg-slate-50">Termo provisório (Word)</a>
+            {r.situacao === "conforme" && (
+              <a href={`${base}?tipo=definitivo&formato=docx`} className="rounded-lg bg-marinho px-4 py-2 text-sm font-semibold text-white hover:bg-marinho-2">Termo definitivo (Word)</a>
+            )}
+          </div>
+        )}
       </>
     );
   });
