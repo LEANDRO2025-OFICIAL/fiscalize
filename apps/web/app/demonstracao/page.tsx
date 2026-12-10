@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { risco } from "@contratacao/domain";
 import Link from "next/link";
 import { MarcaCicloGov } from "@/components/marca";
 import { Selo } from "@/components/ui";
 import { formatarData } from "@/lib/formatar";
-import { montarDemonstracao, type Celula, type Destaque, type EtapaDemo, type TabelaDemo, type Tom } from "@/lib/demonstracao";
+import { montarDemonstracao, type CartaoGestaoDemo, type Celula, type Destaque, type EtapaDemo, type TabelaDemo, type Tom } from "@/lib/demonstracao";
 
 // Página pública, somente leitura e sem banco: é gerada uma vez no build a partir dos motores do domínio.
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Demonstração | CicloGov",
-  description: "Um caso fictício percorre o ciclo da contratação pública, do planejamento à fiscalização, com os motores de cálculo do CicloGov.",
+  description: "Um caso fictício percorre o ciclo da contratação pública, do planejamento à fiscalização, e mostra os módulos de gestão do contrato com os motores de cálculo do CicloGov.",
 };
 
 const PONTO: Record<Tom, string> = { neutro: "bg-slate-300", primario: "bg-primario", sucesso: "bg-sucesso", alerta: "bg-alerta", erro: "bg-erro" };
@@ -121,11 +122,103 @@ function Etapa({ etapa, totalCiclo, totalGestao }: { etapa: EtapaDemo; totalCicl
   );
 }
 
+const COR_RISCO: Record<risco.NivelRisco, string> = {
+  baixo: "bg-emerald-50 text-emerald-900",
+  medio: "bg-amber-100 text-amber-900",
+  alto: "bg-orange-200 text-orange-950",
+  critico: "bg-red-200 text-red-950",
+};
+
+type VisualGestao = NonNullable<CartaoGestaoDemo["visual"]>;
+
+function MatrizRiscos({ linhas }: Extract<VisualGestao, { tipo: "matriz" }>) {
+  return (
+    <table className="mt-3 w-full table-fixed border-separate border-spacing-1 text-center text-xs">
+      <caption className="mb-1 text-left text-texto-suave">Quantidade de riscos por probabilidade e impacto</caption>
+      <thead>
+        <tr>
+          <th scope="col" className="w-20 break-words text-left font-medium">Probabilidade</th>
+          {linhas[0]?.map(({ impacto }) => (
+            <th key={impacto} scope="col"><span className="sr-only">Impacto </span>{impacto}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {linhas.map((linha) => (
+          <tr key={linha[0]!.probabilidade}>
+            <th scope="row">{linha[0]!.probabilidade}</th>
+            {linha.map(({ impacto, nivel, quantidade }) => (
+              <td key={impacto} className={`rounded py-1 ${COR_RISCO[nivel]}`}>
+                <span className="sr-only">{risco.ROTULO_NIVEL[nivel]}, quantidade </span>{quantidade}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function CurvaS({ pontos, competenciaAtual }: Extract<VisualGestao, { tipo: "curva" }>) {
+  const realizados = pontos.filter((p) => p.competencia <= competenciaAtual);
+  const escala = Math.max(1, pontos.at(-1)?.valorPrevistoAcumulado ?? 0, realizados.at(-1)?.valorRealizadoAcumulado ?? 0);
+  const moedaEixo = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact" });
+  const x = (i: number) => 78 + ((i + 1) * 202) / pontos.length;
+  const y = (valor: number) => 88 - (valor / escala) * 72;
+  const previsto = pontos.map((p, i) => `${x(i)},${y(p.valorPrevistoAcumulado)}`);
+  const realizado = realizados.map((p, i) => `${x(i)},${y(p.valorRealizadoAcumulado)}`);
+
+  return (
+    <figure className="mt-3">
+      <figcaption className="text-xs font-medium text-texto-suave">Curva S de valores acumulados</figcaption>
+      <svg viewBox="0 0 320 112" role="img" aria-label="Curva S do valor previsto e do valor realizado até a data-base" className="w-full max-w-sm">
+        {[0, escala / 2, escala].map((valor) => (
+          <g key={valor} className="text-texto-suave">
+            <line x1="78" x2="300" y1={y(valor)} y2={y(valor)} className="stroke-borda-forte" />
+            <text x="73" y={y(valor) + 4} textAnchor="end" fill="currentColor" fontSize="11">{moedaEixo.format(valor)}</text>
+          </g>
+        ))}
+        <polyline points={["78,88", ...previsto].join(" ")} fill="none" stroke="currentColor" strokeWidth="3" className="text-primario" />
+        <polyline points={["78,88", ...realizado].join(" ")} fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="6 4" className="text-emerald-700" />
+        {pontos.map(({ competencia }, i) => (
+          <text key={competencia} x={x(i)} y="105" textAnchor="middle" fill="currentColor" fontSize="11" className="text-texto-suave">
+            {competencia.slice(5)}/{competencia.slice(0, 4)}
+          </text>
+        ))}
+      </svg>
+      <div className="flex flex-wrap gap-4 text-xs">
+        <span className="flex items-center gap-2"><span className="w-5 border-t-2 border-primario" />Previsto</span>
+        <span className="flex items-center gap-2"><span className="w-5 border-t-2 border-dashed border-emerald-700" />Realizado</span>
+      </div>
+    </figure>
+  );
+}
+
+function CartaoGestao({ cartao }: { cartao: CartaoGestaoDemo }) {
+  const { visual } = cartao;
+  return (
+    <article id={cartao.id} className="scroll-mt-16 rounded-card border border-borda bg-superficie p-4 shadow-card sm:p-5">
+      <h3 className="text-base font-semibold text-texto">{cartao.titulo}</h3>
+      <p className="mt-1 text-sm text-texto-suave">{cartao.resumo}</p>
+      <p className="mt-3 text-sm font-semibold text-primario-escuro">{cartao.exemplo}</p>
+      {cartao.detalhe && <p className="mt-1 text-xs text-texto-suave">{cartao.detalhe}</p>}
+      {visual?.tipo === "matriz" && <MatrizRiscos {...visual} />}
+      {visual?.tipo === "curva" && <CurvaS {...visual} />}
+      {visual?.tipo === "portaria" && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer font-medium text-primario-escuro">Ver trecho da minuta</summary>
+          <p className="mt-2 whitespace-pre-line text-texto-suave">{visual.trecho}</p>
+        </details>
+      )}
+    </article>
+  );
+}
+
 const curto = (hash: string | null) => (hash ? `${hash.slice(0, 12)}…` : "início da cadeia");
 
 export default function PaginaDemonstracao() {
   const demo = montarDemonstracao();
-  const { trilha } = demo;
+  const { trilha, gestaoContrato } = demo;
   const totalCiclo = demo.etapas.filter((e) => e.bloco === "ciclo").length;
   const totalGestao = demo.etapas.length - totalCiclo;
 
@@ -147,7 +240,8 @@ export default function PaginaDemonstracao() {
           <p className="mt-4 max-w-2xl text-base text-slate-300">
             A {demo.orgao} precisa trocar computadores. Acompanhe o mesmo processo em cinco etapas e, depois, os módulos de gestão do contrato: em cada um, o que o servidor informa, o que o sistema calcula e em que a regra se apoia.
           </p>
-          <p className="mt-3 max-w-2xl text-sm text-slate-400">Os números abaixo não foram digitados nesta página: saem dos mesmos motores de cálculo que rodam no sistema, aplicados aos dados fictícios do caso.</p>
+          <p className="mt-3 max-w-2xl text-sm text-slate-400">Os números abaixo saem dos mesmos motores de cálculo do sistema, aplicados aos dados fictícios da demonstração.</p>
+          <a href="#gestao-contrato" className="mt-5 inline-block text-sm font-semibold text-white underline underline-offset-4 hover:text-slate-300">Ver os módulos de gestão do contrato</a>
         </div>
       </header>
 
@@ -178,10 +272,18 @@ export default function PaginaDemonstracao() {
 
         {demo.etapas.map((e) => <Etapa key={e.id} etapa={e} totalCiclo={totalCiclo} totalGestao={totalGestao} />)}
 
+        <section id="gestao-contrato" aria-labelledby="gestao-contrato-titulo" className="scroll-mt-16 border-t border-borda-forte pt-8">
+          <h2 id="gestao-contrato-titulo" className="font-serif text-2xl font-semibold tracking-[-0.01em] text-texto">Gestão do contrato</h2>
+          <p className="mt-1.5 text-sm text-texto-suave">{gestaoContrato.objeto}. Data-base de {formatarData(gestaoContrato.dataBase)}.</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {gestaoContrato.cartoes.map((cartao) => <CartaoGestao key={cartao.id} cartao={cartao} />)}
+          </div>
+        </section>
+
         <section id="trilha" aria-labelledby="trilha-titulo" className="scroll-mt-16 border-t border-borda-forte pt-8">
           <h2 id="trilha-titulo" className="font-serif text-2xl font-semibold tracking-[-0.01em] text-texto">O que fica registrado</h2>
           <p className="mt-1.5 max-w-3xl text-[0.9375rem] text-texto-suave">
-            Cada passo acima grava um evento na trilha de auditoria. O hash de um evento inclui o hash do anterior, então mudar qualquer registro antigo quebra a sequência dali em diante.
+            A trilha de auditoria abaixo reúne os eventos do exemplo de compra de computadores. O hash de um evento inclui o hash do anterior, então mudar qualquer registro antigo quebra a sequência dali em diante.
           </p>
 
           <div className="mt-5 overflow-hidden rounded-card border border-borda bg-superficie shadow-card">

@@ -160,6 +160,60 @@ describe("módulos de gestão", () => {
   });
 });
 
+describe("cartões de gestão do contrato fictício de obra", () => {
+  const { cartoes, dataBase } = demo.gestaoContrato;
+  const cartao = (id: string) => cartoes.find((c) => c.id === id)!;
+  const exemplo = (id: string) => cartao(id).exemplo.replace(/\u00a0/g, " ");
+
+  it("apresenta os oito módulos em 10/05/2027", () => {
+    expect(dataBase).toBe("2027-05-10");
+    expect(cartoes.map(({ id }) => id)).toEqual([
+      "equipe-portaria", "garantia-contratual", "imr", "matriz-riscos", "cronograma",
+      "checklist-encerramento", "desempenho-fornecedor", "diario-obra",
+    ]);
+    for (const c of cartoes) {
+      expect(c.resumo).not.toBe("");
+      expect(c.exemplo).not.toBe("");
+    }
+    expect(JSON.stringify(demo.gestaoContrato)).not.toMatch(/[–—]|00000000000000/);
+  });
+
+  it("mostra a minuta preenchida, o alerta da garantia e a glosa sugerida", () => {
+    expect(exemplo("equipe-portaria")).toBe("12 seções geradas na minuta");
+    expect(cartao("equipe-portaria").visual).toMatchObject({
+      tipo: "portaria", trecho: expect.stringContaining("fiscal técnico Fiscal Técnico Exemplo"),
+    });
+    expect(exemplo("garantia-contratual")).toBe("Vencimento em 15 dias (25/05/2027). Alerta de vencimento");
+    expect(cartao("garantia-contratual").detalhe).toContain("5% do valor do contrato");
+    expect(exemplo("imr")).toBe("R$ 1.500,00 de glosa sugerida");
+    expect(cartao("imr").detalhe).toContain("85%");
+  });
+
+  it("mostra as 25 células da matriz e alimenta a curva com medições aprovadas", () => {
+    const matriz = cartao("matriz-riscos").visual;
+    expect(matriz?.tipo).toBe("matriz");
+    if (matriz?.tipo !== "matriz") throw new Error("Matriz ausente");
+    expect(matriz.linhas.map((linha) => linha.length)).toEqual([5, 5, 5, 5, 5]);
+    expect(matriz.linhas[1]?.[4]).toMatchObject({ probabilidade: 4, impacto: 5, nivel: "critico", quantidade: 1 });
+    const curva = cartao("cronograma").visual;
+    expect(curva?.tipo).toBe("curva");
+    if (curva?.tipo !== "curva") throw new Error("Curva S ausente");
+    expect(curva.competenciaAtual).toBe("2027-05");
+    expect(curva.pontos.map((p) => [p.valorPrevistoAcumulado, p.valorRealizadoAcumulado])).toEqual([
+      [10000, 9000], [40000, 33000], [85000, 51000], [100000, 51000],
+    ]);
+    expect(exemplo("cronograma")).toContain("R$ 51.000,00 realizados de R$ 85.000,00 previstos");
+  });
+
+  it("resume o encerramento, o histórico do fornecedor e só os registros do mês do diário", () => {
+    expect(exemplo("checklist-encerramento")).toBe("4 de 8 itens pendentes");
+    expect(cartao("checklist-encerramento").detalhe).toContain("recebimento definitivo, medições, ocorrências, garantia contratual");
+    expect(exemplo("desempenho-fornecedor")).toBe("2 contratos, 85% de IMR e R$ 600,00 em glosas registradas");
+    expect(exemplo("diario-obra")).toBe("Maio: 4 dias registrados, 1 dia impraticável");
+    expect(cartao("diario-obra").detalhe).toContain("Efetivo médio de 6 pessoas");
+  });
+});
+
 describe("superfície pública", () => {
   const app = join(dirname(fileURLToPath(import.meta.url)), "..", "app");
 
