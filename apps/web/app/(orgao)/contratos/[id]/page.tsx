@@ -92,6 +92,18 @@ export default async function PaginaContrato({ params, searchParams }: { params:
         </div>
       )}
 
+      {sessao.papel !== "fornecedor" && (
+        <div className="mb-4 text-sm">
+          <p className="flex flex-wrap items-center gap-x-2">
+            <strong>Minuta de portaria de designação de gestor e fiscais:</strong>
+            <a href={`/api/contratos/${c.id}/portaria?formato=md`} className="font-medium text-primario hover:underline">Baixar Markdown</a>
+            <span aria-hidden="true">|</span>
+            <a href={`/api/contratos/${c.id}/portaria?formato=docx`} className="font-medium text-primario hover:underline">Baixar Word</a>
+          </p>
+          <p className="mt-1 text-texto-suave">Minuta para conferência e assinatura pela autoridade competente.</p>
+        </div>
+      )}
+
       <CicloContratacao elos={elos} />
 
       <p className="mb-4 text-sm"><Link href={`/contratos/${c.id}/linha-do-tempo`} className="font-medium text-primario hover:underline">Linha do tempo</Link></p>

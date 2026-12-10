@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import { strToU8, zipSync } from "fflate";
 import { TITULO_RELATORIO_GERENCIAL } from "../gestao/relatorio-gerencial";
 import { TITULO_MINUTA_NOTIFICACAO } from "../fiscalizacao/notificacao";
+import { TITULO_MINUTA_PORTARIA } from "../fiscalizacao/portaria";
 import { TITULO_TERMO_DEFINITIVO, TITULO_TERMO_PROVISORIO } from "../fiscalizacao/recebimento-termo";
 import { TITULO_RELATORIO_FISCALIZACAO } from "../fiscalizacao/relatorio";
 import { TITULO_MINUTA_CONTRATO } from "./contrato-minuta";
@@ -75,15 +76,17 @@ function conteudoSecao(secao: SecaoDocumento, preservarTextoPendente: boolean): 
 export function documentoParaDocx(documento: Documento): Buffer {
   const edital = documento.titulo === TITULO_MINUTA_EDITAL;
   const notificacao = documento.titulo === TITULO_MINUTA_NOTIFICACAO;
+  const portaria = documento.titulo === TITULO_MINUTA_PORTARIA;
   const termoProvisorio = documento.titulo === TITULO_TERMO_PROVISORIO;
   const termoDefinitivo = documento.titulo === TITULO_TERMO_DEFINITIVO;
   const termo = termoProvisorio || termoDefinitivo;
   const gerencial = documento.titulo === TITULO_RELATORIO_GERENCIAL;
-  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO || gerencial || notificacao || termo;
+  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO || gerencial || notificacao || portaria || termo;
   const contrato = documento.titulo === TITULO_MINUTA_CONTRATO;
   const titulo = termoProvisorio ? "MINUTA DE TERMO DE RECEBIMENTO PROVISÓRIO"
     : termoDefinitivo ? "MINUTA DE TERMO DE RECEBIMENTO DEFINITIVO"
     : notificacao ? "MINUTA DE NOTIFICAÇÃO AO CONTRATADO"
+    : portaria ? "MINUTA DE PORTARIA DE DESIGNAÇÃO DE GESTOR E FISCAIS DO CONTRATO"
     : gerencial ? "MINUTA DE RELATÓRIO GERENCIAL MENSAL"
     : relatorio ? "MINUTA DE RELATÓRIO DE FISCALIZAÇÃO"
     : contrato ? "MINUTA DE CONTRATO"
@@ -98,7 +101,7 @@ export function documentoParaDocx(documento: Documento): Buffer {
     paragrafo(trecho(titulo, "<w:b/>"), "center"),
     // O relatório traz o aviso no topo e a própria seção de assinatura do fiscal.
     ...(relatorio ? [paragrafo(trecho(documento.aviso, "<w:i/>"))] : []),
-    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato || notificacao || termo)),
+    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato || notificacao || portaria || termo)),
     ...pendencias.map((p) => paragrafo(trecho(`${p.bloqueante ? "[BLOQUEANTE] " : ""}${p.mensagem}`, p.bloqueante ? "<w:b/>" : ""))),
     ...(!relatorio ? [paragrafo(trecho(AVISO_REVISAO, "<w:i/>")), ...assinaturas] : []),
   ].join("");
