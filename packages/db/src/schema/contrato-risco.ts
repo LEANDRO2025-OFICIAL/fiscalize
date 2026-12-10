@@ -1,0 +1,7 @@
+import { index, pgTable, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core"; import { organizacao } from "./organizacao"; import { contrato } from "./contrato";
+// Matriz de riscos da execução (migração 0025). Probabilidade e impacto de 1 a 5.
+export const ALOCACOES_RISCO = ["contratante", "contratada", "compartilhado"] as const;
+export type AlocacaoRiscoRegistro = (typeof ALOCACOES_RISCO)[number];
+export const SITUACOES_RISCO = ["aberto", "mitigado", "materializado", "encerrado"] as const;
+export type SituacaoRiscoRegistro = (typeof SITUACOES_RISCO)[number];
+export const contratoRisco = pgTable("contrato_risco", { id: uuid("id").primaryKey().defaultRandom(), organizacaoId: uuid("organizacao_id").notNull().references(() => organizacao.id), contratoId: uuid("contrato_id").notNull().references(() => contrato.id), descricao: text("descricao").notNull(), causa: text("causa"), consequencia: text("consequencia"), probabilidade: smallint("probabilidade").notNull(), impacto: smallint("impacto").notNull(), alocacao: text("alocacao", { enum: ALOCACOES_RISCO }).notNull(), resposta: text("resposta"), responsavel: text("responsavel"), situacao: text("situacao", { enum: SITUACOES_RISCO }).notNull().default("aberto"), criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(), atualizadoEm: timestamp("atualizado_em", { withTimezone: true }).notNull().defaultNow() }, (t) => [index("contrato_risco_org_idx").on(t.organizacaoId), index("contrato_risco_contrato_idx").on(t.contratoId)]);

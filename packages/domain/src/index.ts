@@ -20,5 +20,6 @@ export * as linhaTempo from "./linha-tempo";
 export * as gestao from "./gestao";
 export * as garantia from "./garantia";
 export * as imr from "./imr";
+export * as risco from "./risco";
 export { hojeISO, FUSO_PADRAO } from "./hoje";
 export { inferirNaturezaPncp, normalizarNomePncp } from "./pncp/inferir-natureza";

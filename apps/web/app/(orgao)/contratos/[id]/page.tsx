@@ -15,9 +15,12 @@ import { EquipeFiscalizacao } from "@/components/equipe-fiscalizacao";
 import { PODE_GERIR_EQUIPE, ROTULO_FUNCAO, listarEquipe } from "@/lib/equipe";
 import { FUNCOES_EQUIPE } from "@contratacao/db/schema";
 import { GarantiaContratual } from "@/components/garantia-contratual";
+import { RiscosExecucao } from "@/components/riscos-execucao";
+import { PODE_GERIR_RISCO, PODE_VER_RISCO, listarRiscos } from "@/lib/riscos";
+import { fiscalPodeOperar } from "@/lib/designacao";
 import { PODE_GERIR_GARANTIA, listarGarantias } from "@/lib/garantia";
 import { MODALIDADES_GARANTIA } from "@contratacao/db/schema";
-import { garantia as dominioGarantia } from "@contratacao/domain";
+import { garantia as dominioGarantia, risco as dominioRisco } from "@contratacao/domain";
 import { IndicadoresImr } from "@/components/indicadores-imr";
 import { PODE_GERIR_IMR, listarIndicadores } from "@/lib/imr";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
@@ -70,6 +73,8 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const piorLimite = lim.situacaoAcrescimo === "excedido" || lim.situacaoSupressao === "excedido" ? "excedido" : lim.situacaoAcrescimo === "atencao" || lim.situacaoSupressao === "atencao" ? "atencao" : "ok";
   const equipe = sessao.papel === "fornecedor" ? [] : await listarEquipe(db, org, id);
   const garantias = sessao.papel === "fornecedor" ? [] : await listarGarantias(db, org, id);
+  const verRiscos = PODE_VER_RISCO.includes(sessao.papel) && (sessao.papel !== "fiscal" || await fiscalPodeOperar(db, org, sessao.usuarioId, id));
+  const riscos = verRiscos ? await listarRiscos(db, org, id) : [];
   const indicadoresImr = sessao.papel === "fornecedor" ? [] : await listarIndicadores(db, org, id);
   const elos = await carregarCiclo(db, org, sessao.papel, { contratoId: c.id });
   const fiscalAtual = fiscais.find((f) => f.id === c.fiscalId);
@@ -267,6 +272,23 @@ export default async function PaginaContrato({ params, searchParams }: { params:
                 emissor: g.emissor, numeroDocumento: g.numeroDocumento, inicio: g.inicio, vencimento: g.vencimento, situacao: g.situacao, rotuloSituacao: rotuloSit,
                 avisoFimContrato: dominioGarantia.venceAntesDoFimDoContrato({ vencimento: g.vencimento, situacao: g.situacao }, c.dataFim),
               };
+            })}
+          />
+        </Cartao>
+      )}
+
+      {verRiscos && (
+        <Cartao titulo="Riscos da execução" id="riscos" className="mt-6">
+          <RiscosExecucao
+            contratoId={c.id}
+            podeGerir={PODE_GERIR_RISCO.includes(sessao.papel)}
+            podeAtualizar={sessao.papel === "fiscal" || PODE_GERIR_RISCO.includes(sessao.papel)}
+            mapa={dominioRisco.mapaCalor(riscos)}
+            alocacoes={dominioRisco.ALOCACOES_RISCO.map((v) => ({ valor: v, rotulo: dominioRisco.ROTULO_ALOCACAO[v] }))}
+            situacoes={dominioRisco.SITUACOES_RISCO.map((v) => ({ valor: v, rotulo: dominioRisco.ROTULO_SITUACAO[v] }))}
+            itens={riscos.map((r) => {
+              const nivel = dominioRisco.nivelRisco(r.probabilidade, r.impacto);
+              return { ...r, nivel, rotuloNivel: dominioRisco.ROTULO_NIVEL[nivel], rotuloAlocacao: dominioRisco.ROTULO_ALOCACAO[r.alocacao], rotuloSituacao: dominioRisco.ROTULO_SITUACAO[r.situacao] };
             })}
           />
         </Cartao>
