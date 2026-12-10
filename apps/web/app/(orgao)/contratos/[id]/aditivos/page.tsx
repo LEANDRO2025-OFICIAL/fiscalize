@@ -7,7 +7,7 @@ import { getSessao } from "@/lib/sessao";
 import { formatarData, formatarMoeda } from "@/lib/formatar";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
 import { NovoAditivo } from "@/components/novo-aditivo";
-import { aditivos as dominioAditivos } from "@contratacao/domain/src";
+import { aditivos as dominioAditivos, prorrogacao as dominioProrrogacao } from "@contratacao/domain/src";
 
 const selTom = { ok: "sucesso", atencao: "alerta", excedido: "erro" } as const;
 const selTxt = { ok: "Dentro do limite", atencao: "Atenção: perto do limite", excedido: "Limite excedido" } as const;
@@ -52,6 +52,7 @@ export default async function PaginaAditivos({ params, searchParams }: { params:
       numero: contrato.numero,
       objeto: contrato.objeto,
       valorGlobal: contrato.valorGlobal,
+      dataAssinatura: contrato.dataAssinatura,
     }).from(contrato).where(and(
       eq(contrato.id, contratoId),
       eq(contrato.organizacaoId, sessao.organizacaoId)
@@ -70,6 +71,7 @@ export default async function PaginaAditivos({ params, searchParams }: { params:
 
   if (!contratoBasico) notFound();
   const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: contratoBasico.valorGlobal, aditivos: aditivos.map((a) => ({ tipo: a.tipo, valor: a.valor })), reforma });
+  const fimMaximo = dominioProrrogacao.avaliarProrrogacao({ dataInicio: contratoBasico.dataAssinatura, dataFimAtual: contratoBasico.dataAssinatura, continuo: true, hoje: contratoBasico.dataAssinatura }).novaDataFimMaxima;
   const proximoNumero = aditivos.reduce((m, a) => Math.max(m, a.numero), 0) + 1;
 
   return (
@@ -137,9 +139,9 @@ export default async function PaginaAditivos({ params, searchParams }: { params:
       </section>
 
       {podeGerir && (
-        <section className="mt-6">
+        <section className="mt-6" id="novo-aditivo">
           <Cartao titulo="Registrar novo aditivo">
-            <NovoAditivo contratoId={contratoId} proximoNumero={proximoNumero} reforma={reforma} />
+            <NovoAditivo contratoId={contratoId} proximoNumero={proximoNumero} reforma={reforma} limiteDecenalFim={fimMaximo} />
           </Cartao>
         </section>
       )}

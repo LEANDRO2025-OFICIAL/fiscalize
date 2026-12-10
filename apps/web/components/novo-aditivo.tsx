@@ -13,12 +13,14 @@ const TIPOS = [
   ["outro", "Outro"],
 ] as const;
 
-export function NovoAditivo({ contratoId, proximoNumero, reforma = false }: { contratoId: string; proximoNumero: number; reforma?: boolean }) {
+export function NovoAditivo({ contratoId, proximoNumero, reforma = false, limiteDecenalFim }: { contratoId: string; proximoNumero: number; reforma?: boolean; limiteDecenalFim?: string }) {
   const router = useRouter();
   const [f, setF] = useState({ numero: String(proximoNumero), tipo: "prorrogacao", objeto: "", valor: "0", dataAssinatura: "", dataPublicacao: "", vigenciaInicio: "", vigenciaFim: "" });
   const [msg, setMsg] = useState<{ tom: "ok" | "erro" | "alerta"; texto: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((v) => ({ ...v, [k]: e.target.value }));
+
+  const passaDecenal = f.tipo === "prorrogacao" && !!limiteDecenalFim && !!f.vigenciaFim && f.vigenciaFim > limiteDecenalFim;
 
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
@@ -82,6 +84,7 @@ export function NovoAditivo({ contratoId, proximoNumero, reforma = false }: { co
           <input id="ad-fim" type="date" value={f.vigenciaFim} onChange={set("vigenciaFim")} className={campo} />
         </div>
       </div>
+      {passaDecenal && limiteDecenalFim && <p role="alert" className="sm:col-span-2 rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta">A nova vigência passa da vigência máxima decenal (art. 107 da Lei 14.133/2021), contada da assinatura: o último dia cabível é {limiteDecenalFim.split("-").reverse().join("/")}. Confira antes de registrar; o sistema não bloqueia.</p>}
       <div className="sm:col-span-2">
         <button disabled={ocupado} className="rounded-lg bg-primario px-5 py-2.5 text-sm font-semibold text-white hover:bg-primario-escuro disabled:opacity-60">{ocupado ? "Registrando…" : "Registrar aditivo"}</button>
       </div>

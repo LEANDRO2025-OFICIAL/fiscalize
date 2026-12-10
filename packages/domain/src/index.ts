@@ -10,3 +10,4 @@ export * as notificacao from "./fiscalizacao/notificacao";
 export * as agenda from "./agenda";
 export * as aditivos from "./aditivos";
 export * as sancoes from "./sancoes";
+export * as prorrogacao from "./prorrogacao";
