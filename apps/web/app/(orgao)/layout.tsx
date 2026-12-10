@@ -6,6 +6,8 @@ import { encerrarSessao, getSessao } from "@/lib/sessao";
 import { Navegacao } from "@/components/navegacao";
 import { MarcaCicloGov } from "@/components/marca";
 import { BuscaGlobal } from "@/components/busca-global";
+import { buscarTarefas } from "@/lib/tarefas";
+import { tarefas as dominioTarefas } from "@contratacao/domain";
 import { SinoServidor } from "@/components/sino-servidor";
 
 const papeis: Record<string, string> = {
@@ -23,6 +25,12 @@ export default async function LayoutOrgao({ children }: { children: React.ReactN
     (await db.select({ nome: usuario.nome }).from(usuario).where(eq(usuario.id, sessao.usuarioId)).limit(1))[0],
   ] as const);
   const nome = usr?.nome ?? "Usuário";
+  let tarefasCriticas = 0;
+  try {
+    tarefasCriticas = dominioTarefas.contarCriticas(await buscarTarefas(sessao.organizacaoId, sessao.usuarioId, sessao.papel));
+  } catch {
+    // O contador nunca derruba a página.
+  }
 
   async function sair() {
     "use server";
@@ -36,7 +44,7 @@ export default async function LayoutOrgao({ children }: { children: React.ReactN
         <div className="mb-7 px-6">
           <MarcaCicloGov claro subtitulo="Gestão e fiscalização" />
         </div>
-        <Navegacao />
+        <Navegacao tarefasCriticas={tarefasCriticas} />
         <div className="mt-auto border-t border-white/10 px-6 pt-4 text-xs text-slate-400">
           <p className="font-medium text-slate-200">{org?.nome ?? "Órgão"}</p>
           <p className="mt-0.5 flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-[#3fbf87]" aria-hidden />Trilha de auditoria íntegra</p>
