@@ -1,7 +1,7 @@
 import { and, eq, isNotNull } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { contrato } from "@contratacao/db/schema";
-import { conciliacaoPncp } from "@contratacao/domain";
+import { conciliacaoPncp, hojeISO } from "@contratacao/domain";
 import { exigirMesmaOrigem } from "../../../../lib/origem";
 import { LIMITE_CSV_PNCP, podeConciliarPncp, type RespostaConciliacaoPncp } from "../../../../lib/pncp-conciliacao";
 import { getSessao } from "../../../../lib/sessao";
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     dataPublicacaoPncp: null,
   }] : []);
 
-  const resultado = conciliar(registros, pncp, { hoje: new Date().toISOString().slice(0, 10) });
+  const resultado = conciliar(registros, pncp, { hoje: hojeISO() });
   const resposta: RespostaConciliacaoPncp = {
     casados: resultado.casados,
     soNoErp: resultado.soNoErp,

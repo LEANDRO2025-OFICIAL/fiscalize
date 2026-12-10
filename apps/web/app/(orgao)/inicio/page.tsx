@@ -9,6 +9,7 @@ import { BaixarRelatorioGerencial } from "@/components/baixar-relatorio-gerencia
 import { PainelCicloContratacao } from "@/components/painel-ciclo";
 import { carregarPainelCiclo } from "@/lib/painel-ciclo-carga";
 import { Barras, BarraProgresso, Rosca } from "@/components/graficos";
+import { hojeISO } from "@contratacao/domain";
 
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
@@ -16,7 +17,7 @@ export default async function PaginaInicio() {
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
   const org = sessao.organizacaoId;
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeISO();
 
   const [resumo] = await db.select({
     vigentes: sql<number>`count(*) filter (where ${contrato.situacao} = 'vigente')::int`,

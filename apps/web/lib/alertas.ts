@@ -2,7 +2,7 @@ import { cache } from "react";
 import { and, eq, inArray } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { aditivo, contrato, medicao } from "@contratacao/db/schema";
-import { aditivos as dominioAditivos, agenda, prorrogacao as dominioProrrogacao } from "@contratacao/domain";
+import { aditivos as dominioAditivos, agenda, prorrogacao as dominioProrrogacao, hojeISO } from "@contratacao/domain";
 import { buscarPrazosAgenda } from "@/lib/agenda";
 
 export type NivelAlerta = "critico" | "atencao";
@@ -85,9 +85,9 @@ export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
 }
 
 // Carrega o que falta além da agenda (que já tem sua consulta) e monta a lista. Cache por requisição:
-// layout e página compartilham o mesmo resultado.
-export const buscarAlertas = cache(async (organizacaoId: string): Promise<Alerta[]> => {
-  const hoje = new Date().toISOString().slice(0, 10);
+// layout e página compartilham o mesmo resultado. "referencia" (AAAA-MM-DD) substitui hoje, p.ex. no relatório de competência passada.
+export const buscarAlertas = cache(async (organizacaoId: string, referencia?: string): Promise<Alerta[]> => {
+  const hoje = referencia ?? hojeISO();
   const [prazos, extra] = await Promise.all([
     buscarPrazosAgenda(organizacaoId),
     comOrganizacao(organizacaoId, async (db) => {

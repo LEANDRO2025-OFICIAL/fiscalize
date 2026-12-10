@@ -6,7 +6,7 @@ import { contrato, penalidade } from "@contratacao/db/schema";
 import { listarFeriados } from "@/lib/feriados";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { getSessao } from "@/lib/sessao";
-import { sancoes } from "@contratacao/domain";
+import { sancoes, hojeISO } from "@contratacao/domain";
 
 const PODE_GERIR = ["administrador", "controlador", "fiscal"];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -67,7 +67,7 @@ export async function POST(request: Request, { params }: Params) {
     if (tipoSancao === "multa" && !prazoResposta) {
       // Feriados cadastrados pelo órgão entram na contagem; lista vazia mantém a nota de conferência.
       const feriados = (await listarFeriados(db, org)).map((f) => f.data);
-      prazoResposta = sancoes.prazoDefesaMulta(new Date().toISOString().slice(0, 10), feriados).dataFinal;
+      prazoResposta = sancoes.prazoDefesaMulta(hojeISO(), feriados).dataFinal;
     }
 
     const [novo] = await db.insert(penalidade).values({

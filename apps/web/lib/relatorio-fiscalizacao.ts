@@ -3,7 +3,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import {
   contrato, designacao, evidencia, itemContratado, medicao, obrigacao, ocorrencia, recebimento, usuario,
 } from "@contratacao/db/schema";
-import { fiscalizacao } from "@contratacao/domain";
+import { fiscalizacao, hojeISO } from "@contratacao/domain";
 import { lerMemoria } from "@/lib/medicao";
 
 export async function carregarRelatorioFiscalizacao(id: string, org: string, competencia: string) {
@@ -55,7 +55,7 @@ export async function carregarRelatorioFiscalizacao(id: string, org: string, com
 
     return {
       competencia,
-      dataReferencia: new Date().toISOString().slice(0, 10),
+      dataReferencia: hojeISO(),
       contrato: { numero: c.numero, objeto: c.objeto, fornecedorNome: c.fornecedorNome, valorGlobal: Number(c.valorGlobal) },
       fiscal: fiscal ? { nome: fiscal.nome, portaria: designada?.portaria ?? null } : null,
       medicoes: medicoes.map((m) => {

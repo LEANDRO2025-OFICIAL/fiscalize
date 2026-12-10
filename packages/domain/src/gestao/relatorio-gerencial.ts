@@ -122,3 +122,16 @@ export function gerarRelatorioGerencial(dados: DadosRelatorioGerencial): Documen
     aviso: `${AVISO_REVISAO} Confira os números e complete a análise antes de assinar.`,
   };
 }
+
+/**
+ * Data de referência de alertas e prazos do relatório: último dia da competência quando ela é
+ * anterior ao mês de "hoje"; caso contrário, hoje. Entradas: AAAA-MM e AAAA-MM-DD.
+ */
+export function dataReferenciaCompetencia(competencia: string, hoje: string): string {
+  if (!competenciaValida(competencia)) throw new Error("Competência inválida: use AAAA-MM.");
+  if (competencia >= hoje.slice(0, 7)) return hoje;
+  const ano = Number(competencia.slice(0, 4));
+  const mes = Number(competencia.slice(5, 7));
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  return `${competencia}-${String(ultimo).padStart(2, "0")}`;
+}

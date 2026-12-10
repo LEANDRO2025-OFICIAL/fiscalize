@@ -16,6 +16,7 @@ import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fisca
 import { carregarCiclo } from "@/lib/ciclo-carga";
 import { aditivos as dominioAditivos, prorrogacao as dominioProrrogacao } from "@contratacao/domain/src";
 import { curvaAbc } from "@contratacao/domain/src/orcamento-obra";
+import { hojeISO } from "@contratacao/domain";
 
 const medSel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
 
@@ -50,7 +51,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   // Contínuo vale pelo cadastro quando informado; só sem a informação cai na presunção pela natureza ("servico"). A data de assinatura é a referência de início.
   const natureza = dominioProrrogacao.resolverContinuo(c.continuo, c.categoria);
   const prorr = c.situacao === "vigente"
-    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: natureza.continuo, hoje: new Date().toISOString().slice(0, 10) })
+    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: natureza.continuo, hoje: hojeISO() })
     : null;
   const janelaSel = { antecipada: ["neutro", "Janela antecipada"], planejar: ["alerta", "Hora de planejar"], urgente: ["erro", "Urgente"], vencido: ["erro", "Prazo vencido"] } as const;
   const medido = medicoes.filter((m) => m.situacao === "aprovada").reduce((s, m) => s + Number(m.valorLiquido), 0);

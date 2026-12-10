@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { Selo, Tabela, Cartao, Vazio } from "@/components/ui";
 import { formatarMoeda, formatarData } from "@/lib/formatar";
+import { hojeISO } from "@contratacao/domain/src/hoje";
 
 type Lancamento = {
   id: string;
@@ -62,7 +63,7 @@ export function ExecucaoFunil({
   const [novoDocumento, setNovoDocumento] = useState("");
   const [novoMedicao, setNovoMedicao] = useState("");
   const [novoObservacao, setNovoObservacao] = useState("");
-  const [novoData, setNovoData] = useState(new Date().toISOString().slice(0, 10));
+  const [novoData, setNovoData] = useState(hojeISO());
   const [alerta, setAlerta] = useState<string | null>(null);
 
   const podeLiquidarOuPagar = novoTipo === "liquidacao" || novoTipo === "pagamento";

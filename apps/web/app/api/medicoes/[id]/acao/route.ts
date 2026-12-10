@@ -6,6 +6,7 @@ import { registrarEvento } from "@contratacao/db/auditoria";
 import { medicao, recebimento } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 import { lerMemoria } from "@/lib/medicao";
+import { hojeISO } from "@contratacao/domain";
 
 const GESTAO = ["administrador", "controlador"];
 const OPERA = ["administrador", "controlador", "fiscal"];
@@ -42,7 +43,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         const aprovou = await db.transaction(async (tx) => {
           const [ok] = await tx.update(medicao).set({ situacao: "aprovada", aprovadoPorId: sessao.usuarioId }).where(and(eq(medicao.id, id), eq(medicao.situacao, "submetida"))).returning({ id: medicao.id });
           if (!ok) return false;
-          await tx.insert(recebimento).values({ organizacaoId: org, contratoId: m.contratoId, medicaoId: id, data: new Date().toISOString().slice(0, 10), situacao: "pendente" });
+          await tx.insert(recebimento).values({ organizacaoId: org, contratoId: m.contratoId, medicaoId: id, data: hojeISO(), situacao: "pendente" });
           return true;
         });
         if (!aprovou) return erro("A medição mudou de situação. Atualize a página.");
@@ -66,7 +67,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const [r] = await db.select({ id: recebimento.id, situacao: recebimento.situacao }).from(recebimento).where(and(eq(recebimento.medicaoId, id), eq(recebimento.organizacaoId, org)));
       if (!r) return erro("Recebimento não encontrado.", 404);
       if (r.situacao !== "pendente") return erro("O recebimento já foi registrado.");
-      await db.update(recebimento).set({ situacao: b.situacao as "conforme" | "divergente", parecer: parecer || "Objeto recebido conforme especificações do contrato.", data: new Date().toISOString().slice(0, 10) }).where(and(eq(recebimento.id, r.id), eq(recebimento.situacao, "pendente"))).returning({ id: recebimento.id }).then((x) => { if (!x.length) throw new Error("conflito"); });
+      await db.update(recebimento).set({ situacao: b.situacao as "conforme" | "divergente", parecer: parecer || "Objeto recebido conforme especificações do contrato.", data: hojeISO() }).where(and(eq(recebimento.id, r.id), eq(recebimento.situacao, "pendente"))).returning({ id: recebimento.id }).then((x) => { if (!x.length) throw new Error("conflito"); });
       await evento({ recebimento: b.situacao });
       return NextResponse.json({ ok: true });
     }

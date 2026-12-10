@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { documentoParaMarkdown } from "../planejamento/documentos";
 import { documentoParaDocx } from "../planejamento/docx";
-import { competenciaValida, gerarRelatorioGerencial, type DadosRelatorioGerencial } from "./relatorio-gerencial";
+import { competenciaValida, dataReferenciaCompetencia, gerarRelatorioGerencial, type DadosRelatorioGerencial } from "./relatorio-gerencial";
 
 const base: DadosRelatorioGerencial = {
   orgao: "Órgão de Exemplo",
@@ -92,5 +92,22 @@ describe("documentoParaDocx do relatório gerencial", () => {
     expect(xml).not.toContain("**");
     expect(xml).not.toMatch(/[—–]/);
     expect(xml.match(/Local e data/g)).toHaveLength(1);
+  });
+});
+
+describe("dataReferenciaCompetencia", () => {
+  it("usa o último dia da competência quando ela é anterior ao mês atual", () => {
+    expect(dataReferenciaCompetencia("2026-10", "2026-12-10")).toBe("2026-10-31");
+    expect(dataReferenciaCompetencia("2026-11", "2026-12-10")).toBe("2026-11-30");
+    expect(dataReferenciaCompetencia("2028-02", "2028-05-02")).toBe("2028-02-29");
+    expect(dataReferenciaCompetencia("2026-02", "2026-03-01")).toBe("2026-02-28");
+    expect(dataReferenciaCompetencia("2025-12", "2026-01-15")).toBe("2025-12-31");
+  });
+  it("usa hoje na competência atual ou futura", () => {
+    expect(dataReferenciaCompetencia("2026-12", "2026-12-10")).toBe("2026-12-10");
+    expect(dataReferenciaCompetencia("2027-01", "2026-12-10")).toBe("2026-12-10");
+  });
+  it("rejeita competência inválida", () => {
+    expect(() => dataReferenciaCompetencia("2026-13", "2026-12-10")).toThrow();
   });
 });
