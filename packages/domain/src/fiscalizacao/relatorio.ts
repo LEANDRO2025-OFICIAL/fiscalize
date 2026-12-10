@@ -2,6 +2,8 @@ import { calcularVencimentos } from "../contrato-vivo/calcular-vencimentos";
 import { curvaAbc, participacaoPorClasse } from "../orcamento-obra";
 import { AVISO_REVISAO, brl, PREENCHER, type Documento, type SecaoDocumento } from "../planejamento/tipos";
 
+import { ROTULO_SITUACAO_ENCERRAMENTO, TITULO_ENCERRAMENTO, type ItemChecklistEncerramento } from "./encerramento";
+
 export const TITULO_RELATORIO_FISCALIZACAO = "Minuta de Relatório de Fiscalização";
 
 interface MedicaoRelatorio {
@@ -17,6 +19,7 @@ interface MedicaoRelatorio {
 
 export interface DadosRelatorioFiscalizacao {
   competencia: string;
+  checklist?: readonly ItemChecklistEncerramento[];
   dataReferencia: string;
   contrato: { numero: string; objeto: string; fornecedorNome: string; valorGlobal: number };
   fiscal?: { nome: string; portaria?: string | null } | null;
@@ -113,6 +116,18 @@ export function gerarRelatorioFiscalizacao(dados: DadosRelatorioFiscalizacao): D
     `Data de referência: ${formatarDia(dataReferencia)}.`,
     lista(prazos, "Nenhuma obrigação registrada nessa janela de prazos."),
   ].join("\n\n"));
+  if (dados.checklist?.length) {
+    secoes.push({
+      id: String(secoes.length + 1),
+      titulo: TITULO_ENCERRAMENTO,
+      texto: lista(dados.checklist.map((item) => {
+        const situacao = item.chave === "saldo" ? "Informativo" : ROTULO_SITUACAO_ENCERRAMENTO[item.situacao];
+        return `${item.rotulo} (${situacao}). ${item.detalhe}`;
+      }), ""),
+      obrigatoria: false,
+      pendente: false,
+    });
+  }
   adicionar("Providências recomendadas", PREENCHER("registrar as providências recomendadas"), true);
   adicionar("Conclusão do fiscal", PREENCHER("registrar a conclusão após a conferência"), true);
   adicionar("Assinatura do fiscal", "- Assinatura: ______________________________\n- Local e data: ______________________________");

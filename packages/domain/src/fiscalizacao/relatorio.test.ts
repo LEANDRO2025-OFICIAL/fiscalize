@@ -35,6 +35,23 @@ const markdown = (parcial: Partial<DadosRelatorioFiscalizacao> = {}) =>
   documentoParaMarkdown(gerarRelatorioFiscalizacao({ ...base, ...parcial }));
 
 describe("gerarRelatorioFiscalizacao", () => {
+  it("inclui o checklist como seção opcional no Markdown e no Word quando fornecido", () => {
+    expect(markdown()).not.toContain("Encerramento do contrato");
+    const documento = gerarRelatorioFiscalizacao({
+      ...base,
+      checklist: [{ chave: "garantia", rotulo: "Garantia contratual", situacao: "pendente", detalhe: "Garantias a liberar ou executar: 1." }],
+    });
+    expect(documento.secoes.find((secao) => secao.titulo === "Encerramento do contrato")).toMatchObject({
+      obrigatoria: false,
+      texto: "- Garantia contratual (Pendente). Garantias a liberar ou executar: 1.",
+    });
+    expect(documentoParaMarkdown(documento)).toContain("Garantia contratual (Pendente). Garantias a liberar ou executar: 1.");
+    const zip = unzipSync(documentoParaDocx(documento));
+    const xml = strFromU8(zip["word/document.xml"]!);
+    expect(xml).toContain("Encerramento do contrato");
+    expect(xml).toContain("Garantias a liberar ou executar: 1.");
+  });
+
   it("registra um período sem medições e mantém o acumulado anterior", () => {
     const md = markdown({ medicoes: [{ ...medicao, competencia: "2027-02-01" }] });
     expect(md).toContain("# Minuta de Relatório de Fiscalização");

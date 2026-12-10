@@ -4,6 +4,7 @@ import {
   contrato, designacao, evidencia, itemContratado, medicao, obrigacao, ocorrencia, recebimento, usuario,
 } from "@contratacao/db/schema";
 import { fiscalizacao, hojeISO } from "@contratacao/domain";
+import { carregarChecklistEncerramento } from "@/lib/encerramento-contrato";
 import { lerMemoria } from "@/lib/medicao";
 
 export async function carregarRelatorioFiscalizacao(id: string, org: string, competencia: string) {
@@ -53,8 +54,13 @@ export async function carregarRelatorioFiscalizacao(id: string, org: string, com
     const [fiscal] = fiscalId ? await db.select({ nome: usuario.nome }).from(usuario)
       .where(and(eq(usuario.id, fiscalId), eq(usuario.organizacaoId, org))) : [];
 
+    const checklist = competencia === c.dataFim.slice(0, 7)
+      ? await carregarChecklistEncerramento(db, org, c, { obrigacoesPendentes: obrigacoes.length })
+      : undefined;
+
     return {
       competencia,
+      ...(checklist ? { checklist } : {}),
       dataReferencia: hojeISO(),
       contrato: { numero: c.numero, objeto: c.objeto, fornecedorNome: c.fornecedorNome, valorGlobal: Number(c.valorGlobal) },
       fiscal: fiscal ? { nome: fiscal.nome, portaria: designada?.portaria ?? null } : null,
