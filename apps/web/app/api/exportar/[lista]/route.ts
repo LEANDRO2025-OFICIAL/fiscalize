@@ -16,7 +16,7 @@ const num = (v: string | number | null | undefined) => (v === null || v === unde
 
 const rotuloContrato = { vigente: "Vigente", suspenso: "Suspenso", encerrado: "Encerrado" } as const;
 const rotuloMedicao = { rascunho: "Rascunho", submetida: "Submetida", aprovada: "Aprovada", rejeitada: "Rejeitada" } as const;
-const rotuloOrigemPrazo: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade" };
+const rotuloOrigemPrazo: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia" };
 const rotuloSituacaoPrazo: Record<string, string> = { vencido: "Vencido", hoje: "Vence hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias" };
 const rotuloOrigemControle: Record<string, string> = { TCU: "TCU", TCE: "TCE", CGU: "CGU", auditoria_interna: "Auditoria interna" };
 const rotuloSituacaoControle: Record<string, string> = { aberta: "Aberta", em_tratativa: "Em tratativa", atendida: "Atendida", vencida: "Vencida" };
