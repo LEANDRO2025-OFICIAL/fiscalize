@@ -1,57 +1,64 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, eq, sql, sum } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
-import { aditivo, contrato, ocorrencia, penalidade } from "@contratacao/db/schema";
-import { fornecedores } from "@contratacao/domain";
+import { aditivo, contrato } from "@contratacao/db/schema";
+import { fornecedores, hojeISO } from "@contratacao/domain";
+import { carregarDesempenhoFornecedores, detalharPenalidades, filtrosFornecedores, recorteContratosFornecedores, SITUACOES_FORNECEDORES as SITUACOES } from "@/lib/fornecedores";
 import { getSessao } from "@/lib/sessao";
 import { formatarCnpj, formatarData, formatarMoeda } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
 
-const SITUACOES = { vigente: ["sucesso", "Vigente"], suspenso: ["alerta", "Suspenso"], encerrado: ["neutro", "Encerrado"] } as const;
-type Situacao = keyof typeof SITUACOES;
+const ORDENS = {
+  nome: "Fornecedor", contratos: "Contratos", valor: "Valor global", imr: "Fator médio do IMR",
+  glosas: "Glosas", ocorrencias: "Ocorrências", penalidades: "Total de penalidades", atraso: "Atraso médio",
+} as const;
+const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const FAIXAS = { baixa: ["sucesso", "Baixa"], moderada: ["alerta", "Moderada"], alta: ["erro", "Alta"] } as const;
 const pct = (n: number) => `${n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 const reais = (centavos: number) => formatarMoeda(centavos / 100);
 
-function href(p: { ano?: string | undefined; situacao?: string | undefined; cnpj?: string | undefined }) {
+function href(caminho: string, p: Record<string, string | undefined>) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(p)) if (v) q.set(k, v);
-  const s = q.toString();
-  return s ? `/fornecedores?${s}` : "/fornecedores";
+  return q.size ? `${caminho}?${q}` : caminho;
 }
 
-export default async function PaginaFornecedores({ searchParams }: { searchParams: Promise<{ ano?: string; situacao?: string; cnpj?: string }> }) {
+export default async function PaginaFornecedores({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const sessao = await getSessao();
   if (sessao.papel === "fornecedor") notFound();
   const sp = await searchParams;
-  const situacao = Object.keys(SITUACOES).includes(sp.situacao ?? "") ? (sp.situacao as Situacao) : undefined;
-  const cnpjSel = fornecedores.normalizarCnpj(sp.cnpj ?? "");
+  const cnpjSel = typeof sp.cnpj === "string" && /^\d{14}$/.test(sp.cnpj) ? sp.cnpj : undefined;
 
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     const org = sessao.organizacaoId;
-    const todos = await db
-      .select({ id: contrato.id, numero: contrato.numero, objeto: contrato.objeto, fornecedorNome: contrato.fornecedorNome, fornecedorCnpj: contrato.fornecedorCnpj, valorGlobal: contrato.valorGlobal, situacao: contrato.situacao, dataAssinatura: contrato.dataAssinatura, dataFim: contrato.dataFim })
-      .from(contrato)
-      .where(eq(contrato.organizacaoId, org));
-    const anos = [...new Set(todos.map((c) => c.dataAssinatura.slice(0, 4)))].sort().reverse();
-    const ano = anos.includes(sp.ano ?? "") ? sp.ano : undefined;
-    const filtrados = todos.filter((c) => (!ano || c.dataAssinatura.startsWith(ano)) && (!situacao || c.situacao === situacao));
-    const ids = filtrados.map((c) => c.id);
+    const anosDb = await db.selectDistinct({ ano: sql<string>`to_char(${contrato.dataAssinatura}, 'YYYY')` })
+      .from(contrato).where(eq(contrato.organizacaoId, org));
+    const anos = anosDb.map((r) => r.ano).sort().reverse();
+    const filtros = filtrosFornecedores({ ...sp, ano: typeof sp.ano === "string" && anos.includes(sp.ano) ? sp.ano : undefined });
+    const { ano, situacao, ordem, direcao } = filtros;
+    const [{ contratos: filtrados, desempenho, penalidades, ocorrencias }, aditivos] = await Promise.all([
+      carregarDesempenhoFornecedores(db, org, filtros, hojeISO()),
+      db.select({ contratoId: aditivo.contratoId, tipo: aditivo.tipo, valor: sum(aditivo.valor), quantidade: count() })
+        .from(aditivo).innerJoin(contrato, eq(contrato.id, aditivo.contratoId))
+        .where(and(recorteContratosFornecedores(org, filtros), eq(aditivo.organizacaoId, org)))
+        .groupBy(aditivo.contratoId, aditivo.tipo),
+    ]);
 
-    const [ads, pens, ocs] = ids.length
-      ? await Promise.all([
-          db.select({ contratoId: aditivo.contratoId, tipo: aditivo.tipo, valor: aditivo.valor }).from(aditivo).where(and(eq(aditivo.organizacaoId, org), inArray(aditivo.contratoId, ids))),
-          db.select({ contratoId: penalidade.contratoId, situacao: penalidade.situacao }).from(penalidade).where(and(eq(penalidade.organizacaoId, org), inArray(penalidade.contratoId, ids))),
-          db.select({ contratoId: ocorrencia.contratoId, status: ocorrencia.status }).from(ocorrencia).where(and(eq(ocorrencia.organizacaoId, org), inArray(ocorrencia.contratoId, ids))),
-        ])
-      : [[], [], []];
-
-    const r = fornecedores.consolidarPorFornecedor(filtrados, ads, pens, ocs);
+    const r = fornecedores.consolidarPorFornecedor(
+      filtrados, aditivos.map((a) => ({ ...a, valor: a.valor ?? "0" })), penalidades, ocorrencias,
+    );
     const maior = r.fornecedores[0];
     const [tomFaixa, rotuloFaixa] = FAIXAS[r.faixa];
-    const selecionado = cnpjSel ? r.fornecedores.find((f) => f.cnpj === cnpjSel) : undefined;
+    const referencias = new Map(filtrados.map((c) => [fornecedores.normalizarCnpj(c.fornecedorCnpj), c.id]));
+    const referenciaSelecionada = typeof sp.contrato === "string" ? filtrados.find((c) => c.id === sp.contrato) : undefined;
+    const documentoSelecionado = cnpjSel ?? (referenciaSelecionada ? fornecedores.normalizarCnpj(referenciaSelecionada.fornecedorCnpj) : undefined);
+    const selecionado = r.fornecedores.find((f) => f.cnpj === documentoSelecionado);
     const contratosDoFornecedor = selecionado ? filtrados.filter((c) => fornecedores.normalizarCnpj(c.fornecedorCnpj) === selecionado.cnpj) : [];
+    const pagina = (selecao: Record<string, string | undefined> = {}) => href("/fornecedores", { ...filtros, ...selecao });
+    const mascarar = fornecedores.mascararCpfNoTexto;
     const chip = (ativo: boolean) => `rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${ativo ? "bg-primario text-white ring-primario" : "bg-white text-texto-suave ring-slate-200 hover:bg-slate-50"}`;
 
     return (
@@ -61,7 +68,7 @@ export default async function PaginaFornecedores({ searchParams }: { searchParam
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           <Indicador rotulo="Fornecedores ativos" valor={String(r.fornecedores.length)} detalhe={`${filtrados.length} contrato(s) · ${reais(r.valorTotalCentavos)}`} tom="primario" />
           <Indicador rotulo="Índice de concentração (HHI)" valor={r.indiceHHI.toLocaleString("pt-BR", { maximumFractionDigits: 0 })} detalhe={`Faixa ${rotuloFaixa.toLowerCase()} (escala de 0 a 10.000)`} tom={tomFaixa} />
-          <Indicador rotulo="Maior participação" valor={maior ? pct(maior.participacaoPercentual) : "0,0%"} detalhe={maior ? maior.nome : "Sem contratos no filtro"} tom={maior?.alertaConcentracao ? "alerta" : "neutro"} />
+          <Indicador rotulo="Maior participação" valor={maior ? pct(maior.participacaoPercentual) : "0,0%"} detalhe={maior ? mascarar(maior.nome) : "Sem contratos no filtro"} tom={maior?.alertaConcentracao ? "alerta" : "neutro"} />
         </div>
 
         <Cartao className="mb-6">
@@ -78,16 +85,62 @@ export default async function PaginaFornecedores({ searchParams }: { searchParam
                 {Object.entries(SITUACOES).map(([k, [, rotulo]]) => <option key={k} value={k}>{rotulo}</option>)}
               </select>
             </label>
-            <button className="rounded-lg bg-primario px-4 py-1.5 text-sm font-semibold text-white hover:bg-primario-escuro">Filtrar</button>
+            <label className="text-xs font-medium text-texto-suave">Ordenar desempenho por
+              <select name="ordem" defaultValue={ordem} className="mt-1 block rounded-lg border border-borda-forte bg-white px-3 py-1.5 text-sm text-texto">
+                {Object.entries(ORDENS).map(([chave, rotulo]) => <option key={chave} value={chave}>{rotulo}</option>)}
+              </select>
+            </label>
+            <label className="text-xs font-medium text-texto-suave">Direção
+              <select name="direcao" defaultValue={direcao} className="mt-1 block rounded-lg border border-borda-forte bg-white px-3 py-1.5 text-sm text-texto">
+                <option value="asc">Crescente</option>
+                <option value="desc">Decrescente</option>
+              </select>
+            </label>
+            <button className="rounded-lg bg-primario px-4 py-1.5 text-sm font-semibold text-white hover:bg-primario-escuro">Aplicar</button>
             {(ano || situacao) && <Link href="/fornecedores" className={chip(false)}>Limpar filtros</Link>}
           </form>
         </Cartao>
 
         {r.fornecedores.some((f) => f.alertaConcentracao) && (
           <p role="status" className="mb-6 rounded-card border border-amber-200 bg-alerta-suave px-5 py-3 text-sm text-alerta">
-            Atenção: {r.fornecedores.filter((f) => f.alertaConcentracao).map((f) => f.nome).join(", ")} {r.fornecedores.filter((f) => f.alertaConcentracao).length > 1 ? "superam" : "supera"} {fornecedores.LIMITE_ALERTA_PERCENTUAL}% do valor contratado no recorte. Vale conferir se a distribuição foi planejada.
+            Atenção: {r.fornecedores.filter((f) => f.alertaConcentracao).map((f) => mascarar(f.nome)).join(", ")} {r.fornecedores.filter((f) => f.alertaConcentracao).length > 1 ? "superam" : "supera"} {fornecedores.LIMITE_ALERTA_PERCENTUAL}% do valor contratado no recorte. Vale conferir se a distribuição foi planejada.
           </p>
         )}
+
+        <Cartao className="mb-6" titulo="Desempenho por fornecedor" acao={
+          <a href={href("/api/exportar/fornecedores", filtros)} className="text-sm font-medium text-primario hover:underline">Exportar CSV</a>
+        }>
+          <p className="px-5 pt-4 text-sm text-texto-suave">{fornecedores.AVISO_DESEMPENHO}</p>
+          {desempenho.length === 0 ? (
+            <Vazio titulo="Nenhum contrato no recorte" texto="Ajuste os filtros para consultar os indicadores." />
+          ) : (
+            <>
+              <p className="px-5 pb-4 pt-2 text-xs text-texto-suave">O cálculo do IMR usa as apurações de indicadores ativos. A coluna de penalidades inclui os registros não cancelados.</p>
+              <Tabela colunas={[
+                { rotulo: "Fornecedor" }, { rotulo: "Contratos", alinhar: "direita" },
+                { rotulo: "Valor global", alinhar: "direita" }, { rotulo: "Fator médio ponderado do IMR", alinhar: "direita" },
+                { rotulo: "Glosas", alinhar: "direita" }, { rotulo: "Ocorrências", alinhar: "direita" },
+                { rotulo: "Penalidades por tipo" }, { rotulo: "Atraso médio das obrigações vencidas", alinhar: "direita" },
+              ]}>
+                {desempenho.map((f) => (
+                  <tr key={f.contratoReferencia}>
+                    <td className="px-5 py-3.5">
+                      <p className="font-semibold">{f.nome}</p>
+                      <p className="tabular text-xs text-texto-suave">{formatarCnpj(f.documento)}</p>
+                    </td>
+                    <td className="tabular px-5 py-3.5 text-right">{f.contratos}</td>
+                    <td className="tabular px-5 py-3.5 text-right">{reais(f.valorGlobalCentavos)}</td>
+                    <td className="tabular px-5 py-3.5 text-right">{f.fatorImr === null ? "Sem apuração" : `${decimal.format(f.fatorImr * 100)}%`}</td>
+                    <td className="tabular px-5 py-3.5 text-right">{reais(f.glosasCentavos)}</td>
+                    <td className="tabular px-5 py-3.5 text-right">{f.ocorrencias}</td>
+                    <td className="px-5 py-3.5">{detalharPenalidades(f) || "0"}</td>
+                    <td className="tabular px-5 py-3.5 text-right">{f.atrasoMedioDias === null ? "Sem vencidas" : `${decimal.format(f.atrasoMedioDias)} dia(s)`}</td>
+                  </tr>
+                ))}
+              </Tabela>
+            </>
+          )}
+        </Cartao>
 
         <Cartao titulo="Fornecedores por valor contratado">
           {r.fornecedores.length === 0 ? (
@@ -95,8 +148,8 @@ export default async function PaginaFornecedores({ searchParams }: { searchParam
           ) : (
             <Tabela colunas={[{ rotulo: "Fornecedor" }, { rotulo: "Contratos", alinhar: "direita" }, { rotulo: "Valor total", alinhar: "direita" }, { rotulo: "Participação", alinhar: "direita" }, { rotulo: "Aditivos", alinhar: "direita" }, { rotulo: "Acrescido", alinhar: "direita" }, { rotulo: "Penalidades", alinhar: "direita" }, { rotulo: "Ocorrências abertas", alinhar: "direita" }, { rotulo: "Sinais" }]}>
               {r.fornecedores.map((f) => (
-                <tr key={f.cnpj}>
-                  <td className="px-5 py-3.5"><Link href={href({ ano, situacao, cnpj: f.cnpj })} className="font-semibold text-primario hover:underline">{f.nome}</Link><p className="tabular text-xs text-texto-suave">{formatarCnpj(f.cnpj)}</p></td>
+                <tr key={referencias.get(f.cnpj)}>
+                  <td className="px-5 py-3.5"><Link href={pagina(f.cnpj.length === 14 ? { cnpj: f.cnpj } : { contrato: referencias.get(f.cnpj) })} className="font-semibold text-primario hover:underline">{mascarar(f.nome)}</Link><p className="tabular text-xs text-texto-suave">{formatarCnpj(fornecedores.documentoFornecedor(f.cnpj))}</p></td>
                   <td className="tabular px-5 py-3.5 text-right">{f.contratos}</td>
                   <td className="tabular px-5 py-3.5 text-right font-medium">{reais(f.valorTotalCentavos)}</td>
                   <td className="tabular px-5 py-3.5 text-right">{pct(f.participacaoPercentual)}</td>
@@ -117,14 +170,14 @@ export default async function PaginaFornecedores({ searchParams }: { searchParam
         </Cartao>
 
         {selecionado && (
-          <Cartao className="mt-6" titulo={`Contratos de ${selecionado.nome}`} acao={<Link href={href({ ano, situacao })} className="text-xs font-medium text-primario hover:underline">Fechar</Link>}>
+          <Cartao className="mt-6" titulo={`Contratos de ${mascarar(selecionado.nome)}`} acao={<Link href={pagina()} className="text-xs font-medium text-primario hover:underline">Fechar</Link>}>
             <Tabela colunas={[{ rotulo: "Número" }, { rotulo: "Objeto" }, { rotulo: "Vigência" }, { rotulo: "Valor global", alinhar: "direita" }, { rotulo: "Situação" }]}>
               {contratosDoFornecedor.map((c) => {
                 const [tom, rotulo] = SITUACOES[c.situacao];
                 return (
                   <tr key={c.id}>
-                    <td className="px-5 py-3.5"><Link href={`/contratos/${c.id}`} className="font-semibold text-primario hover:underline">{c.numero}</Link></td>
-                    <td className="px-5 py-3.5">{c.objeto}</td>
+                    <td className="px-5 py-3.5"><Link href={`/contratos/${c.id}`} className="font-semibold text-primario hover:underline">{mascarar(c.numero)}</Link></td>
+                    <td className="px-5 py-3.5">{mascarar(c.objeto)}</td>
                     <td className="tabular px-5 py-3.5 text-texto-suave">{formatarData(c.dataAssinatura)} a {formatarData(c.dataFim)}</td>
                     <td className="tabular px-5 py-3.5 text-right font-medium">{formatarMoeda(c.valorGlobal)}</td>
                     <td className="px-5 py-3.5"><Selo tom={tom}>{rotulo}</Selo></td>

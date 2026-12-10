@@ -5,10 +5,12 @@ import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, exercicios, itensPlano, medicao, planosContratacao, recomendacoesControle } from "@contratacao/db/schema";
 import { agenda, exportacao, hojeISO } from "@contratacao/domain";
 import { buscarPrazosAgenda } from "@/lib/agenda";
+import { carregarDesempenhoFornecedores, detalharPenalidades, filtrosFornecedores } from "@/lib/fornecedores";
+import { formatarCnpj } from "@/lib/formatar";
 import { getSessao } from "@/lib/sessao";
 
 const LIMITE = 5000;
-const listas = ["contratos", "medicoes", "agenda", "determinacoes", "pca"] as const;
+const listas = ["contratos", "medicoes", "agenda", "determinacoes", "pca", "fornecedores"] as const;
 type Lista = (typeof listas)[number];
 
 const { formatarDataCsv: dt } = exportacao;
@@ -22,7 +24,7 @@ const rotuloOrigemControle: Record<string, string> = { TCU: "TCU", TCE: "TCE", C
 const rotuloSituacaoControle: Record<string, string> = { aberta: "Aberta", em_tratativa: "Em tratativa", atendida: "Atendida", vencida: "Vencida" };
 const rotuloRisco: Record<string, string> = { alto: "Alto", medio: "Médio", baixo: "Baixo" };
 
-async function montar(lista: Lista, org: string): Promise<string> {
+async function montar(lista: Lista, org: string, busca: URLSearchParams): Promise<string> {
   const { gerarCsv } = exportacao;
   const hoje = hojeISO();
   const hojeBr = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
@@ -39,6 +41,23 @@ async function montar(lista: Lista, org: string): Promise<string> {
   }
 
   return comOrganizacao(org, async (db) => {
+    if (lista === "fornecedores") {
+      const filtros = filtrosFornecedores({
+        ano: busca.get("ano"), situacao: busca.get("situacao"), ordem: busca.get("ordem"), direcao: busca.get("direcao"),
+      });
+      const { desempenho } = await carregarDesempenhoFornecedores(db, org, filtros, hoje);
+      return gerarCsv([
+        { rotulo: "Fornecedor", valor: (f) => f.nome },
+        { rotulo: "Documento do fornecedor", valor: (f) => formatarCnpj(f.documento) },
+        { rotulo: "Contratos", valor: (f) => f.contratos },
+        { rotulo: "Valor global (R$)", valor: (f) => f.valorGlobalCentavos / 100 },
+        { rotulo: "Fator médio ponderado do IMR (%)", valor: (f) => f.fatorImr === null ? null : Math.round(f.fatorImr * 10_000) / 100 },
+        { rotulo: "Glosas (R$)", valor: (f) => f.glosasCentavos / 100 },
+        { rotulo: "Ocorrências", valor: (f) => f.ocorrencias },
+        { rotulo: "Penalidades por tipo", valor: detalharPenalidades },
+        { rotulo: "Atraso médio das obrigações vencidas (dias)", valor: (f) => f.atrasoMedioDias === null ? null : Math.round(f.atrasoMedioDias * 100) / 100 },
+      ], desempenho.slice(0, LIMITE));
+    }
     if (lista === "contratos") {
       const l = await db.select().from(contrato).where(eq(contrato.organizacaoId, org)).orderBy(contrato.numero).limit(LIMITE);
       return gerarCsv([
@@ -100,13 +119,13 @@ async function montar(lista: Lista, org: string): Promise<string> {
   });
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ lista: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ lista: string }> }) {
   const { lista } = await params;
   if (!(listas as readonly string[]).includes(lista)) return NextResponse.json({ erro: "Lista inexistente." }, { status: 404 });
   const sessao = await getSessao();
   if (sessao.papel === "fornecedor") return NextResponse.json({ erro: "Sem permissão." }, { status: 403 });
 
-  const csv = await montar(lista as Lista, sessao.organizacaoId);
+  const csv = await montar(lista as Lista, sessao.organizacaoId, new URL(req.url).searchParams);
   const linhas = Math.max(0, csv.split("\r\n").length - 2);
   await comOrganizacao(sessao.organizacaoId, (tx) =>
     registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "criacao", entidade: "exportacao_csv", atorId: sessao.usuarioId, payload: { lista, linhas } }, tx));
