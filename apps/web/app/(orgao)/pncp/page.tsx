@@ -51,7 +51,7 @@ export default async function PaginaPncp() {
                 <input
                   id="pncp-numero"
                   name="pncpNumeroControle"
-                  placeholder="Ex: 12345678901234"
+                  placeholder="00000000000000-2-000001/2026"
                   className="mt-1.5 w-full rounded-lg border border-borda-forte bg-white px-3 py-2.5 text-sm focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/25"
                   required
                 />

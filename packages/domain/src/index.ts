@@ -20,3 +20,4 @@ export * as gestao from "./gestao";
 export * as garantia from "./garantia";
 export * as imr from "./imr";
 export { hojeISO, FUSO_PADRAO } from "./hoje";
+export { inferirNaturezaPncp, normalizarNomePncp } from "./pncp/inferir-natureza";

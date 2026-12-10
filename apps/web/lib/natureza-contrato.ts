@@ -21,3 +21,28 @@ export function validarNatureza(corpo: Record<string, unknown> | null | undefine
 }
 
 export const continuoParaEntrada = (c: boolean | null | undefined): ContinuoEntrada => (c === true ? "sim" : c === false ? "nao" : "nao_informado");
+
+export function origemNaturezaPncp(
+  evento: { tipo: string; payload: string } | undefined,
+  contrato: { continuo: boolean | null; reformaEdificioEquipamento: boolean },
+) {
+  const semInferencia = { continuo: false, reforma: false };
+  if (evento?.tipo !== "criacao") return semInferencia;
+
+  try {
+    const p = JSON.parse(evento.payload) as {
+      origem?: string;
+      continuo?: boolean | null;
+      reformaEdificioEquipamento?: boolean;
+      naturezaPncp?: { continuoInferido?: boolean; reformaInferida?: boolean };
+    } | null;
+    if (p?.origem !== "pncp") return semInferencia;
+
+    return {
+      continuo: p.naturezaPncp?.continuoInferido === true && contrato.continuo !== null && p.continuo === contrato.continuo,
+      reforma: p.naturezaPncp?.reformaInferida === true && contrato.reformaEdificioEquipamento && p.reformaEdificioEquipamento === true,
+    };
+  } catch {
+    return semInferencia;
+  }
+}
