@@ -39,7 +39,10 @@ Os módulos seguem o ciclo da contratação.
 
 ### Contrato e fiscalização (Fiscalize)
 
-- Cadastro de contratos e itens, designação de fiscais e minuta de contrato em Word.
+- Cadastro de contratos e itens, equipe de fiscalização com gestor, fiscais e suplentes, minuta de portaria de designação e minuta de contrato em Word.
+- Garantia contratual com alerta de vencimento e Instrumento de Medição de Resultado (IMR) com sugestão de glosa.
+- Matriz de riscos 5×5 da execução e cronograma físico-financeiro com curva S do previsto e realizado.
+- Diário de obra com resumo mensal de registros, dias impraticáveis e efetivo médio, e checklist de encerramento do contrato.
 - Planilha orçamentária em CSV, com curva ABC e destaque dos itens da classe A nas medições.
 - Medições com saldo por item, glosas, recebimentos e minutas de termo de recebimento provisório e definitivo.
 - Ocorrências com foto e geolocalização, evidências com SHA-256 e mapa de obras.
@@ -55,7 +58,7 @@ Os módulos seguem o ciclo da contratação.
 - Painel do ciclo da contratação na tela inicial, com números do órgão.
 - Central de alertas e agenda de prazos unificada, com exportação em calendário .ics e cadastro de feriados do órgão.
 - Busca global com resultados agrupados.
-- Painel de concentração de contratos por fornecedor, com índice HHI.
+- Painel de concentração de contratos por fornecedor, com índice HHI, e indicadores de desempenho por fornecedor.
 - Relatório gerencial mensal do órgão em Word ABNT.
 - Exportação CSV das listas principais, com proteção contra injeção de fórmula.
 - Determinações do TCU, do TCE, da CGU e da auditoria interna, com responsável, prazo, reincidência e evidências versionadas. O pacote de domínio inclui o MonitorTCE.
@@ -72,9 +75,9 @@ Everything is a draft: the software does not sign or file anything, and legal ci
 
 **Tender.** Tender registration through the UI with strict validation, contract generated from the tender, PNCP reconciliation and risk signals in RadarCompras.
 
-**Contract and oversight (Fiscalize).** Contracts and items, fiscal designation, draft contract, budget spreadsheet (CSV) with ABC curve, measurements with per-item balance and deductions, provisional and definitive receipt drafts, geolocated occurrences, SHA-256 evidence and a works map. It also drafts the monthly oversight report and the notice to the contractor. Controls include the cap on additions and reductions per amendment (art. 125), support for extending continuous contracts (arts. 106 and 107), and a check of sanction proportionality and defense deadlines (arts. 156 and 157). A contract timeline and a PDF dossier for the Court of Accounts are included.
+**Contract and oversight (Fiscalize).** Contracts and items, oversight teams with a draft designation order, draft contract, budget spreadsheet (CSV) with ABC curve, measurements with per-item balance and deductions, provisional and definitive receipt drafts, geolocated occurrences, SHA-256 evidence and a works map. It also drafts the monthly oversight report and the notice to the contractor. Contract management includes guarantees with expiry alerts, performance measurement (IMR) with suggested deductions, a 5×5 execution risk matrix, a physical and financial schedule with a planned versus actual S-curve, a works diary with a monthly summary, and a contract closeout checklist. Controls include the cap on additions and reductions per amendment (art. 125), support for extending continuous contracts (arts. 106 and 107), and a check of sanction proportionality and defense deadlines (arts. 156 and 157). A contract timeline and a PDF dossier for the Court of Accounts are included.
 
-**Control and management.** Procurement cycle dashboard, alerts center, unified deadline calendar with .ics export and per-body holidays, global search, supplier concentration (HHI), monthly management report in Word, CSV export protected against formula injection, and follow-up of audit-body determinations.
+**Control and management.** Procurement cycle dashboard, alerts center, unified deadline calendar with .ics export and per-body holidays, global search, supplier concentration (HHI) and performance indicators, monthly management report in Word, CSV export protected against formula injection, and follow-up of audit-body determinations.
 
 [Demonstração online com dados fictícios](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/demo/fiscalize/) · [Página do produto na LS AGI Brasil](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/produtos/fiscalize.html)
 

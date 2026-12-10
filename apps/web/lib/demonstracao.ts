@@ -6,6 +6,7 @@ import {
   calcularMedicao, calcularVencimentos, validarDesignacao, validarExecucao,
   aditivos, agenda, conciliacaoPncp, fiscalizacao, fornecedores, gestao, monitorTce, notificacao,
   planejamento, prorrogacao, recebimentoTermo, sancoes,
+  cronograma, diario, encerramento, garantia, imr, portaria, risco,
 } from "@contratacao/domain";
 import { demo as demoPlanejamento } from "@contratacao/domain/src/planejamento/demo";
 import { jsonCanonico } from "@contratacao/audit";
@@ -40,6 +41,17 @@ export interface EtapaDemo {
   motores: string[];
   fundamento: string[];
 }
+export interface CartaoGestaoDemo {
+  id: string;
+  titulo: string;
+  resumo: string;
+  exemplo: string;
+  detalhe?: string;
+  visual?:
+    | { tipo: "portaria"; trecho: string }
+    | { tipo: "matriz"; linhas: risco.CelulaMapa[][] }
+    | { tipo: "curva"; pontos: cronograma.PontoCurvaS[]; competenciaAtual: string };
+}
 export interface EventoTrilha {
   sequencia: number;
   etapa: string;
@@ -56,6 +68,7 @@ export interface Demonstracao {
   objeto: string;
   resumo: Destaque[];
   etapas: EtapaDemo[];
+  gestaoContrato: { dataBase: string; objeto: string; cartoes: CartaoGestaoDemo[] };
   trilha: {
     eventos: EventoTrilha[];
     integra: boolean;
@@ -155,6 +168,49 @@ const MODULOS = {
     { id: "CT-DEMO-7", nome: "Fornecedor Delta Ltda (fictícia)", cnpj: "00000000000004", valor: 95400 },
   ],
   licitacao: { numero: "Pregão 004/2027 (fictício)", dataAbertura: "2027-02-10" },
+} as const;
+
+const OBRA = {
+  contrato: {
+    id: "CT-DEMO-OBRA", numero: "031/2027", objeto: "Construção de um almoxarifado",
+    dataAssinatura: "2027-03-01", dataFim: "2027-06-25", valorGlobal: "100000",
+  },
+  contratada: { nome: "Construtora Exemplo (fictícia)", identificador: "00000000000000" },
+  equipe: {
+    gestor: { nome: "Gestor Exemplo" },
+    fiscalTecnico: { nome: "Fiscal Técnico Exemplo" },
+    fiscalAdministrativo: { nome: "Fiscal Administrativo Exemplo" },
+    suplentes: [{ nome: "Suplente Exemplo" }],
+  },
+  garantia: { modalidade: "seguro_garantia", valor: 5000, inicio: "2027-03-01", vencimento: "2027-05-25", situacao: "vigente" },
+  indicadores: [
+    { peso: 3, percentualAtendido: 85, faixas: [{ ate_percentual_atendido: 90, fator: 0.8 }, { ate_percentual_atendido: 100, fator: 1 }] },
+    { peso: 1, percentualAtendido: 100, faixas: [{ ate_percentual_atendido: 100, fator: 1 }] },
+  ],
+  medicaoEmAnalise: { competencia: "2027-05", situacao: "submetida", valorLiquido: "10000" },
+  riscos: [
+    { descricao: "Atraso na entrega de materiais", probabilidade: 4, impacto: 5, situacao: "aberto" },
+    { descricao: "Interrupção por chuva", probabilidade: 3, impacto: 3, situacao: "mitigado" },
+  ],
+  previsoes: [
+    { competencia: "2027-03", percentualFisicoPrevisto: "10", valorPrevisto: "10000" },
+    { competencia: "2027-04", percentualFisicoPrevisto: "30", valorPrevisto: "30000" },
+    { competencia: "2027-05", percentualFisicoPrevisto: "45", valorPrevisto: "45000" },
+    { competencia: "2027-06", percentualFisicoPrevisto: "15", valorPrevisto: "15000" },
+  ],
+  medicoes: [
+    { competencia: "2027-03", situacao: "aprovada", valorLiquido: "9000", valorGlosa: 200 },
+    { competencia: "2027-04", situacao: "aprovada", valorLiquido: "24000", valorGlosa: 100 },
+    { competencia: "2027-05", situacao: "aprovada", valorLiquido: "18000", valorGlosa: 300 },
+  ],
+  ocorrencias: [{ status: "aberta" }, { status: "encerrada" }],
+  diario: [
+    { data: "2027-04-30", clima: "bom", efetivoProprio: 5, efetivoTerceiros: 4 },
+    { data: "2027-05-04", clima: "bom", efetivoProprio: 5, efetivoTerceiros: 3 },
+    { data: "2027-05-05", clima: "chuva_leve", efetivoProprio: 4, efetivoTerceiros: 2 },
+    { data: "2027-05-06", clima: "impraticavel", efetivoProprio: 1, efetivoTerceiros: 0 },
+    { data: "2027-05-07", clima: "bom", efetivoProprio: 6, efetivoTerceiros: 3 },
+  ],
 } as const;
 
 const INSUMOS_ETP = {
@@ -270,6 +326,104 @@ function tentar(fn: () => unknown): { ok: true } | { ok: false; motivo: string }
   } catch (e) {
     return { ok: false, motivo: e instanceof Error ? e.message : String(e) };
   }
+}
+
+function montarGestaoContrato(): Demonstracao["gestaoContrato"] {
+  const dataBase = CASO.hojeFiscalizacao;
+  const competenciaAtual = dataBase.slice(0, 7);
+  const { contrato, contratada, equipe } = OBRA;
+  const minuta = portaria.montarPortariaDesignacao({ contrato, contratada, ...equipe, suplentes: [...equipe.suplentes] });
+  const designacao = minuta.secoes.find((secao) => secao.titulo === "Designação");
+  const apolice = garantia.validarGarantia(OBRA.garantia);
+  const plano = cronograma.validarCronograma(OBRA.previsoes, contrato.valorGlobal);
+  const mes = diario.resumirMes(OBRA.diario, competenciaAtual);
+  if (!designacao || !apolice.ok || !plano.ok || !mes) throw new Error("Dados da obra de demonstração inválidos");
+
+  const situacaoGarantia = garantia.situacaoGarantia(OBRA.garantia, dataBase);
+  const diasGarantia = garantia.diasParaVencer(apolice.vencimento, dataBase);
+  const cobertura = garantia.percentualSobreValorGlobal(apolice.valorCentavos, contrato.valorGlobal);
+  const valorMedidoEmAnalise = Number(OBRA.medicaoEmAnalise.valorLiquido);
+  const sugestao = imr.sugestaoImr(OBRA.indicadores, centavos(valorMedidoEmAnalise));
+  const riscoPrincipal = OBRA.riscos[0];
+  const { probabilidade, impacto } = riscoPrincipal;
+  const pontos = cronograma.compararCronograma(plano.previsoes, [...OBRA.medicoes, OBRA.medicaoEmAnalise], contrato.valorGlobal);
+  const acumulado = pontos.find((ponto) => ponto.competencia === competenciaAtual);
+  if (!acumulado) throw new Error("Competência da demonstração ausente no cronograma");
+
+  const checklist = encerramento.checklistEncerramento({
+    valorGlobal: contrato.valorGlobal, medicoes: [...OBRA.medicoes, OBRA.medicaoEmAnalise], recebimentos: [],
+    obrigacoesPendentes: 0, ocorrencias: OBRA.ocorrencias, penalidades: [],
+    garantias: [OBRA.garantia], determinacoes: [],
+  });
+  const pendencias = checklist.filter((item) => item.situacao === "pendente");
+  const [desempenho] = fornecedores.desempenhoFornecedor({
+    contratos: [
+      { id: contrato.id, fornecedorNome: contratada.nome, fornecedorCnpj: contratada.identificador, valorGlobal: contrato.valorGlobal },
+      { id: "CT-DEMO-OBRA-ANTERIOR", fornecedorNome: contratada.nome, fornecedorCnpj: contratada.identificador, valorGlobal: 40000 },
+    ],
+    medicoes: OBRA.medicoes.map((m) => ({ contratoId: contrato.id, valorGlosa: m.valorGlosa })),
+    apuracoes: OBRA.indicadores.map((indicador) => ({ ...indicador, contratoId: contrato.id, quantidade: 1 })),
+    ocorrencias: [{ contratoId: contrato.id, quantidade: OBRA.ocorrencias.length }],
+    penalidades: [], atrasos: [],
+  });
+  if (!desempenho || desempenho.fatorImr === null || cobertura === null) throw new Error("Indicadores da demonstração ausentes");
+
+  return {
+    dataBase,
+    objeto: `${contrato.objeto} (contrato fictício nº ${contrato.numero})`,
+    cartoes: [
+      {
+        id: "equipe-portaria", titulo: "Equipe de fiscalização e minuta de portaria",
+        resumo: "Organiza gestor, fiscais e suplentes e preenche a minuta com as designações.",
+        exemplo: `${minuta.secoes.length} seções geradas na minuta`,
+        detalhe: portaria.RODAPE_PORTARIA,
+        visual: { tipo: "portaria", trecho: designacao.texto },
+      },
+      {
+        id: "garantia-contratual", titulo: "Garantia contratual",
+        resumo: "Acompanha o valor e a vigência da garantia e sinaliza o vencimento.",
+        exemplo: `Vencimento em ${diasGarantia} dias (${formatarData(apolice.vencimento)})${situacaoGarantia === "vence_em_breve" ? ". Alerta de vencimento" : ""}`,
+        detalhe: `${garantia.ROTULO_MODALIDADE[apolice.modalidade]} de ${moeda(apolice.valorCentavos / 100)}, equivalente a ${percentual(cobertura)} do valor do contrato.`,
+      },
+      {
+        id: "imr", titulo: "IMR e glosa sugerida",
+        resumo: "Pondera os indicadores do Instrumento de Medição de Resultado e sugere uma glosa.",
+        exemplo: `${moeda(sugestao.glosaCentavos / 100)} de glosa sugerida`,
+        detalhe: `Fator de ${percentual(sugestao.fator * 100)} sobre uma medição de ${moeda(valorMedidoEmAnalise)}. A decisão é do gestor.`,
+      },
+      {
+        id: "matriz-riscos", titulo: "Matriz de riscos 5×5",
+        resumo: "Classifica os riscos da execução cruzando probabilidade e impacto.",
+        exemplo: `${riscoPrincipal.descricao}: ${risco.ROTULO_NIVEL[risco.nivelRisco(probabilidade, impacto)]} (${probabilidade} × ${impacto} = ${risco.pontuacaoRisco(probabilidade, impacto)})`,
+        visual: { tipo: "matriz", linhas: risco.mapaCalor([...OBRA.riscos]) },
+      },
+      {
+        id: "cronograma", titulo: "Cronograma físico-financeiro",
+        resumo: "Compara o plano mensal com os valores líquidos das medições aprovadas.",
+        exemplo: `${moeda(acumulado.valorRealizadoAcumulado)} realizados de ${moeda(acumulado.valorPrevistoAcumulado)} previstos até maio`,
+        detalhe: `Avanço físico estimado de ${percentual(acumulado.fisicoRealizadoAcumulado)}, ante ${percentual(acumulado.fisicoPrevistoAcumulado)} previstos.`,
+        visual: { tipo: "curva", pontos, competenciaAtual },
+      },
+      {
+        id: "checklist-encerramento", titulo: "Checklist de encerramento",
+        resumo: "Reúne o que precisa ser conferido antes de encerrar o contrato.",
+        exemplo: `${pendencias.length} de ${checklist.length} itens pendentes`,
+        detalhe: `A conferir: ${pendencias.map((item) => item.rotulo.toLocaleLowerCase("pt-BR")).join(", ")}.`,
+      },
+      {
+        id: "desempenho-fornecedor", titulo: "Desempenho por fornecedor",
+        resumo: "Consolida o histórico do fornecedor, com contratos, IMR, glosas e ocorrências.",
+        exemplo: `${plural(desempenho.contratos, "contrato", "contratos")}, ${percentual(desempenho.fatorImr * 100)} de IMR e ${moeda(desempenho.glosasCentavos / 100)} em glosas registradas`,
+        detalhe: `${fornecedores.AVISO_DESEMPENHO}.`,
+      },
+      {
+        id: "diario-obra", titulo: "Diário de obra",
+        resumo: "Registra clima, efetivo, serviços, ocorrências e equipamentos e resume o mês.",
+        exemplo: `Maio: ${plural(mes.diasRegistrados, "dia registrado", "dias registrados")}, ${plural(mes.diasImpraticaveis, "dia impraticável", "dias impraticáveis")}`,
+        detalhe: `Efetivo médio de ${numero(mes.efetivoMedio)} pessoas por dia registrado, entre equipe própria e terceiros.`,
+      },
+    ],
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -1072,6 +1226,7 @@ export function montarDemonstracao(): Demonstracao {
       etapaPlanejamento, etapaPreparatoria, etapaContratacao, etapaFiscalizacao, etapaControle,
       etapaAditivos, etapaProrrogacao, etapaSancao, etapaAgenda, etapaFornecedores, etapaMinutas,
     ],
+    gestaoContrato: montarGestaoContrato(),
     trilha: {
       eventos: cadeia.map((e, i) => ({
         sequencia: Number(e.sequencia), etapa: registros[i]!.etapa, tipo: e.tipo, entidade: e.entidade, descricao: registros[i]!.descricao,
