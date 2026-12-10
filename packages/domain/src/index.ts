@@ -25,3 +25,4 @@ export * as tarefas from "./tarefas";
 export { hojeISO, FUSO_PADRAO } from "./hoje";
 export { inferirNaturezaPncp, normalizarNomePncp } from "./pncp/inferir-natureza";
 export * as cronograma from "./cronograma";
+export * as diario from "./diario-obra";

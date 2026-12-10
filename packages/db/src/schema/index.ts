@@ -8,3 +8,5 @@ export * from "./contrato-risco";
 export * from "./contrato-indicador";
 
 export * from "./contrato-cronograma";
+
+export * from "./diario-obra";

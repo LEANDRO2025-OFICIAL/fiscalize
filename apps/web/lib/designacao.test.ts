@@ -49,6 +49,8 @@ describe.skipIf(!url)("fiscalPodeOperar no Postgres local", () => {
       expect(await pode(membro, comFiscal)).toBe(false);
       // sem nenhuma designação: regra de transição permite
       expect(await pode(estranho, semDesignacao)).toBe(true);
+      expect(await fiscalPodeOperar(tx, orgA, estranho, semDesignacao, true)).toBe(false);
+      expect(await fiscalPodeOperar(tx, orgA, membro, comEquipe, true)).toBe(true);
       // outra organização: contrato alheio e usuário alheio nunca passam
       expect(await pode(titular, deB)).toBe(false);
       expect(await pode(estranho, deB)).toBe(false);

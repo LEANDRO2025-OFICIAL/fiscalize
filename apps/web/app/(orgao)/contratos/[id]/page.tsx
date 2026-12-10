@@ -19,6 +19,7 @@ import { FUNCOES_EQUIPE } from "@contratacao/db/schema";
 import { GarantiaContratual } from "@/components/garantia-contratual";
 import { RiscosExecucao } from "@/components/riscos-execucao";
 import { PODE_GERIR_RISCO, PODE_VER_RISCO, listarRiscos } from "@/lib/riscos";
+import { PODE_USAR_DIARIO } from "@/lib/diario-obra";
 import { fiscalPodeOperar } from "@/lib/designacao";
 import { PODE_GERIR_GARANTIA, listarGarantias } from "@/lib/garantia";
 import { MODALIDADES_GARANTIA } from "@contratacao/db/schema";
@@ -86,6 +87,8 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
   const podeEditar = ["administrador", "controlador", "fiscal"].includes(sessao.papel);
   const ehObra = c.categoria === "engenharia";
+  const verDiario = ehObra && PODE_USAR_DIARIO.includes(sessao.papel)
+    && (sessao.papel !== "fiscal" || await fiscalPodeOperar(db, org, sessao.usuarioId, id, true));
   // Contínuo vale pelo cadastro quando informado; só sem a informação cai na presunção pela natureza ("servico"). A data de assinatura é a referência de início.
   const natureza = dominioProrrogacao.resolverContinuo(c.continuo, c.categoria);
   const hoje = hojeISO();
@@ -150,6 +153,10 @@ export default async function PaginaContrato({ params, searchParams }: { params:
       <CicloContratacao elos={elos} />
 
       <p className="mb-4 text-sm"><Link href={`/contratos/${c.id}/linha-do-tempo`} className="font-medium text-primario hover:underline">Linha do tempo</Link></p>
+
+      {verDiario && (
+        <p className="mb-4 text-sm"><Link href={`/contratos/${c.id}/diario`} className="font-medium text-primario hover:underline">Diário de obra</Link></p>
+      )}
 
       {sessao.papel !== "fornecedor" && (
         <BaixarRelatorioFiscalizacao contratoId={c.id} competenciaInicial={medicoes.at(-1)?.competencia} />

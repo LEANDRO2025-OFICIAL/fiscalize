@@ -1,13 +1,17 @@
 import { and, asc, desc, eq, gte, lt, lte } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import {
-  contrato, designacao, evidencia, itemContratado, medicao, obrigacao, ocorrencia, recebimento, usuario,
+  contrato, designacao, diarioObra, evidencia, itemContratado, medicao, obrigacao, ocorrencia, recebimento, usuario,
 } from "@contratacao/db/schema";
-import { fiscalizacao, hojeISO } from "@contratacao/domain";
+import { diario, fiscalizacao, hojeISO } from "@contratacao/domain";
 import { carregarChecklistEncerramento } from "@/lib/encerramento-contrato";
+import { filtroMesDiario, PODE_USAR_DIARIO } from "@/lib/diario-obra";
+import { fiscalPodeOperar } from "@/lib/designacao";
+import type { Sessao } from "@/lib/sessao";
 import { lerMemoria } from "@/lib/medicao";
 
-export async function carregarRelatorioFiscalizacao(id: string, org: string, competencia: string) {
+export async function carregarRelatorioFiscalizacao(id: string, sessao: Sessao, competencia: string) {
+  const org = sessao.organizacaoId;
   const inicio = `${competencia}-01`;
   const fim = new Date(`${inicio}T00:00:00Z`);
   fim.setUTCMonth(fim.getUTCMonth() + 1, 0);
@@ -58,8 +62,17 @@ export async function carregarRelatorioFiscalizacao(id: string, org: string, com
       ? await carregarChecklistEncerramento(db, org, c, { obrigacoesPendentes: obrigacoes.length })
       : undefined;
 
+    const podeVerDiario = c.categoria === "engenharia" && PODE_USAR_DIARIO.includes(sessao.papel)
+      && (sessao.papel !== "fiscal" || await fiscalPodeOperar(db, org, sessao.usuarioId, id, true));
+    const registros = podeVerDiario ? await db.select({
+      data: diarioObra.data, clima: diarioObra.clima, efetivoProprio: diarioObra.efetivoProprio,
+      efetivoTerceiros: diarioObra.efetivoTerceiros,
+    }).from(diarioObra).where(filtroMesDiario(org, id, competencia)) : [];
+    const resumoDiario = diario.resumirMes(registros, competencia);
+
     return {
       competencia,
+      ...(resumoDiario ? { resumoDiario } : {}),
       ...(checklist ? { checklist } : {}),
       dataReferencia: hojeISO(),
       contrato: { numero: c.numero, objeto: c.objeto, fornecedorNome: c.fornecedorNome, valorGlobal: Number(c.valorGlobal) },
