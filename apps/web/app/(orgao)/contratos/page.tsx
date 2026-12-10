@@ -15,7 +15,7 @@ export default async function PaginaContratos() {
 
   return (
     <>
-      <Cabecalho titulo="Contratos" descricao={`${lista.length} contrato(s) sob a responsabilidade do órgão.`} acao={["administrador", "controlador", "fiscal"].includes(sessao.papel) ? <Link href="/contratos/novo" className="rounded-lg bg-primario px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primario-escuro">+ Novo contrato</Link> : undefined} />
+      <Cabecalho titulo="Contratos" descricao={`${lista.length} contrato(s) sob a responsabilidade do órgão.`} acao={<div className="flex gap-2"><a href="/api/exportar/contratos" download className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-primario ring-1 ring-inset ring-slate-200 hover:bg-slate-50">Exportar CSV</a>{["administrador", "controlador", "fiscal"].includes(sessao.papel) && <Link href="/contratos/novo" className="rounded-lg bg-primario px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primario-escuro">+ Novo contrato</Link>}</div>} />
       <Cartao>
         {lista.length === 0 ? (
           <Vazio titulo="Nenhum contrato" texto="Cadastre o primeiro contrato para iniciar a fiscalização." />
