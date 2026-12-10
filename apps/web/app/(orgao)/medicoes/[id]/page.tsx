@@ -2,12 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
-import { contrato, medicao, recebimento, usuario } from "@contratacao/db/schema";
+import { contrato, itemContratado, medicao, recebimento, usuario } from "@contratacao/db/schema";
+import { classeAbcPorDescricao, curvaAbc, participacaoPorClasse } from "@contratacao/domain/src/orcamento-obra";
 import { getSessao } from "@/lib/sessao";
 import { lerMemoria } from "@/lib/medicao";
 import { formatarData, formatarMoeda } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela } from "@/components/ui";
-import { AcoesMedicao } from "@/components/medicao";
+import { AcoesMedicao, ItemMedicao } from "@/components/medicao";
 
 const sel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
 const selRec = { pendente: ["alerta", "Recebimento pendente"], conforme: ["sucesso", "Recebida conforme"], divergente: ["erro", "Recebida com divergência"] } as const;
@@ -23,6 +24,15 @@ export default async function PaginaMedicao({ params }: { params: Promise<{ id: 
   const [rec] = await db.select().from(recebimento).where(and(eq(recebimento.medicaoId, id), eq(recebimento.organizacaoId, org)));
   const nomes = new Map((await db.select({ id: usuario.id, nome: usuario.nome }).from(usuario).where(eq(usuario.organizacaoId, org))).map((u) => [u.id, u.nome]));
   const mem = lerMemoria(m.memoriaCalculo);
+  const linhas = Array.isArray(mem?.linhas) ? mem.linhas : [];
+  const glosas = Array.isArray(mem?.glosas) ? mem.glosas : [];
+  const itens = await db.select({
+    descricao: itemContratado.descricao,
+    quantidade: itemContratado.quantidadeTotal,
+    valorUnitario: itemContratado.valorUnitario,
+  }).from(itemContratado).where(and(eq(itemContratado.contratoId, m.contratoId), eq(itemContratado.organizacaoId, org))).orderBy(itemContratado.ordem);
+  const curva = curvaAbc(itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), valorUnitario: Number(i.valorUnitario) })));
+  const participacao = participacaoPorClasse(linhas, curva);
   const [tom, rot] = sel[m.situacao];
 
   return (
@@ -38,12 +48,25 @@ export default async function PaginaMedicao({ params }: { params: Promise<{ id: 
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
         <Cartao titulo="Memória de cálculo" className="lg:col-span-3">
-          {mem && (
+          {participacao && (
+            <p className="border-b border-borda px-5 py-3 text-sm font-medium">
+              Nesta medição, {participacao.A.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% do valor medido está em itens da classe A
+            </p>
+          )}
+          {(linhas.length > 0 || glosas.length > 0) && (
             <Tabela colunas={[{ rotulo: "Item" }, { rotulo: "Quantidade", alinhar: "direita" }, { rotulo: "Unitário", alinhar: "direita" }, { rotulo: "Subtotal", alinhar: "direita" }]}>
-              {mem.linhas.map((l) => (
-                <tr key={l.descricao}><td className="px-5 py-3">{l.descricao}</td><td className="tabular px-5 py-3 text-right">{l.quantidade.toLocaleString("pt-BR")} {l.unidade}</td><td className="tabular px-5 py-3 text-right">{formatarMoeda(l.unitario)}</td><td className="tabular px-5 py-3 text-right font-medium">{formatarMoeda(l.subtotal)}</td></tr>
-              ))}
-              {mem.glosas.map((g, i) => (
+              {linhas.map((l, i) => {
+                const classe = classeAbcPorDescricao(curva, l.descricao);
+                return (
+                  <tr key={i} className={classe === "A" ? "bg-alerta-suave!" : undefined}>
+                    <td className="px-5 py-3"><ItemMedicao descricao={l.descricao} classe={classe} /></td>
+                    <td className="tabular px-5 py-3 text-right">{l.quantidade.toLocaleString("pt-BR")} {l.unidade}</td>
+                    <td className="tabular px-5 py-3 text-right">{formatarMoeda(l.unitario)}</td>
+                    <td className="tabular px-5 py-3 text-right font-medium">{formatarMoeda(l.subtotal)}</td>
+                  </tr>
+                );
+              })}
+              {glosas.map((g, i) => (
                 <tr key={i} className="bg-erro-suave/40"><td className="px-5 py-3" colSpan={3}>Glosa: {g.motivo}</td><td className="tabular px-5 py-3 text-right text-erro">- {formatarMoeda(g.valor)}</td></tr>
               ))}
             </Tabela>
