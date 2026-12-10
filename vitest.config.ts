@@ -5,7 +5,11 @@ export default defineConfig({
   // Mesmo atalho "@/..." do tsconfig de apps/web, para os testes que importam as rotas.
   resolve: { alias: { "@": fileURLToPath(new URL("./apps/web", import.meta.url)) } },
   test: {
-    include: ["packages/**/*.{test,spec}.?(c|m)[jt]s?(x)", "apps/web/lib/**/*.{test,spec}.?(c|m)[jt]s?(x)"],
+    include: [
+      "packages/**/*.{test,spec}.?(c|m)[jt]s?(x)",
+      "apps/web/lib/**/*.{test,spec}.?(c|m)[jt]s?(x)",
+      "apps/web/app/api/**/route.test.ts",
+    ],
     exclude: ["**/node_modules/**", "e2e"],
     setupFiles: ["./vitest.setup.ts"],
   },
