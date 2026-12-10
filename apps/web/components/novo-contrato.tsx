@@ -7,7 +7,7 @@ import type { ContinuoEntrada } from "@/lib/natureza-contrato";
 import type { RascunhoContrato } from "@/lib/contrato-da-licitacao";
 import { fimDaVigencia, prazoDoTexto } from "@/lib/prazo-vigencia";
 
-interface Achado { pncp: string; numero: string; objeto: string; orgao: string; fornecedorNome: string; fornecedorCnpj: string; valor: number; assinatura: string; fim: string; categoria: string }
+interface Achado { pncp: string; numero: string; objeto: string; fornecedorNome: string; valor: number; assinatura: string; fim: string; categoria: string }
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const data = (d: string) => (d ? d.split("-").reverse().join("/") : "—");
 const campo = "mt-1.5 w-full rounded-lg border border-borda-forte bg-white px-3 py-2.5 text-sm focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/25";
@@ -50,7 +50,7 @@ export function NovoContrato({ cnpjOrgao, jaImportados, rascunho }: { cnpjOrgao:
 
   async function importar(a: Achado) {
     setMsg(null); setOcupado(true);
-    const r = await salvar({ ...a, categoria: naturezas[a.pncp] ?? a.categoria, valorGlobal: a.valor, dataAssinatura: a.assinatura, dataFim: a.fim });
+    const r = await salvar({ importarPncp: true, pncp: a.pncp, categoria: naturezas[a.pncp] });
     setOcupado(false);
     if (r.ok && r.id) return router.push(`/contratos/${r.id}`);
     if (r.id) setImportados((s) => new Set(s).add(a.pncp));

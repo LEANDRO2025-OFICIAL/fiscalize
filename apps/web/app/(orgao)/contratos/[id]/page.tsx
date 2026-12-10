@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq, count } from "drizzle-orm";
+import { and, eq, count, desc, or, sql } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
-import { contrato, itemContratado, medicao, evidencia, designacao, usuario, aditivo, penalidade } from "@contratacao/db/schema";
+import { contrato, itemContratado, medicao, evidencia, designacao, usuario, aditivo, penalidade, eventoAuditoria } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 import { formatarMoeda, formatarData, formatarCnpj, formatarDataHora } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
@@ -10,7 +10,7 @@ import { MapaObra } from "@/components/mapa-obra";
 import { EnviarEvidencia } from "@/components/enviar-evidencia";
 import { EditorItens, DesignarFiscal } from "@/components/gestao-contrato";
 import { NaturezaContrato } from "@/components/natureza-contrato";
-import { continuoParaEntrada } from "@/lib/natureza-contrato";
+import { continuoParaEntrada, origemNaturezaPncp } from "@/lib/natureza-contrato";
 import { EquipeFiscalizacao } from "@/components/equipe-fiscalizacao";
 import { PODE_GERIR_EQUIPE, ROTULO_FUNCAO, listarEquipe } from "@/lib/equipe";
 import { FUNCOES_EQUIPE } from "@contratacao/db/schema";
@@ -37,6 +37,20 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const org = sessao.organizacaoId;
   const [c] = await db.select().from(contrato).where(and(eq(contrato.id, id), eq(contrato.organizacaoId, org)));
   if (!c) notFound();
+
+  const [eventoNatureza] = c.pncpNumeroControle && (c.continuo !== null || c.reformaEdificioEquipamento)
+    ? await db.select({ tipo: eventoAuditoria.tipo, payload: eventoAuditoria.payload }).from(eventoAuditoria)
+      .where(and(
+        eq(eventoAuditoria.organizacaoId, org),
+        eq(eventoAuditoria.entidade, "contrato"),
+        eq(eventoAuditoria.entidadeId, id),
+        or(eq(eventoAuditoria.tipo, "criacao"), and(
+          eq(eventoAuditoria.tipo, "alteracao"),
+          sql`${eventoAuditoria.payload}::jsonb ->> 'campo' = 'natureza'`,
+        )),
+      )).orderBy(desc(eventoAuditoria.sequencia)).limit(1)
+    : [];
+  const inferida = origemNaturezaPncp(eventoNatureza, c);
 
   const itens = await db.select().from(itemContratado).where(and(eq(itemContratado.contratoId, id), eq(itemContratado.organizacaoId, org))).orderBy(itemContratado.ordem);
   const medicoes = await db.select().from(medicao).where(and(eq(medicao.contratoId, id), eq(medicao.organizacaoId, org))).orderBy(medicao.numero);
@@ -134,6 +148,13 @@ export default async function PaginaContrato({ params, searchParams }: { params:
       <div className="mt-4" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Execução financeira">
         <div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-primario" style={{ width: `${pct}%` }} /></div>
       </div>
+
+      {(inferida.continuo || inferida.reforma) && (
+        <ul className="mt-4 space-y-1 text-sm text-texto-suave">
+          {inferida.continuo && <li>Serviço ou fornecimento contínuo: {c.continuo ? "sim" : "não"}. <Selo tom="neutro">Inferido do PNCP</Selo></li>}
+          {inferida.reforma && <li>Reforma de edifício ou de equipamento. <Selo tom="neutro">Inferido do PNCP</Selo></li>}
+        </ul>
+      )}
 
       {podeEditar && <NaturezaContrato contratoId={c.id} continuoInicial={continuoParaEntrada(c.continuo)} reformaInicial={c.reformaEdificioEquipamento} />}
 
