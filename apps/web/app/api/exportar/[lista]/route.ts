@@ -1,0 +1,121 @@
+import { NextResponse } from "next/server";
+import { asc, desc, eq } from "drizzle-orm";
+import { comOrganizacao } from "@contratacao/db/client";
+import { registrarEvento } from "@contratacao/db/auditoria";
+import { contrato, exercicios, itensPlano, medicao, planosContratacao, recomendacoesControle } from "@contratacao/db/schema";
+import { agenda, exportacao } from "@contratacao/domain";
+import { buscarPrazosAgenda } from "@/lib/agenda";
+import { getSessao } from "@/lib/sessao";
+
+const LIMITE = 5000;
+const listas = ["contratos", "medicoes", "agenda", "determinacoes", "pca"] as const;
+type Lista = (typeof listas)[number];
+
+const { formatarDataCsv: dt } = exportacao;
+const num = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? null : Number(v));
+
+const rotuloContrato = { vigente: "Vigente", suspenso: "Suspenso", encerrado: "Encerrado" } as const;
+const rotuloMedicao = { rascunho: "Rascunho", submetida: "Submetida", aprovada: "Aprovada", rejeitada: "Rejeitada" } as const;
+const rotuloOrigemPrazo: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade" };
+const rotuloSituacaoPrazo: Record<string, string> = { vencido: "Vencido", hoje: "Vence hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias" };
+const rotuloOrigemControle: Record<string, string> = { TCU: "TCU", TCE: "TCE", CGU: "CGU", auditoria_interna: "Auditoria interna" };
+const rotuloSituacaoControle: Record<string, string> = { aberta: "Aberta", em_tratativa: "Em tratativa", atendida: "Atendida", vencida: "Vencida" };
+const rotuloRisco: Record<string, string> = { alto: "Alto", medio: "Médio", baixo: "Baixo" };
+
+async function montar(lista: Lista, org: string): Promise<string> {
+  const { gerarCsv } = exportacao;
+  const hoje = new Date().toISOString().slice(0, 10);
+  const hojeBr = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
+
+  if (lista === "agenda") {
+    const prazos = agenda.consolidarPrazos(await buscarPrazosAgenda(org), hoje).slice(0, LIMITE);
+    return gerarCsv([
+      { rotulo: "Data", valor: (p) => dt(p.data) },
+      { rotulo: "Origem", valor: (p) => rotuloOrigemPrazo[p.origem] ?? p.origem },
+      { rotulo: "Prazo", valor: (p) => p.titulo },
+      { rotulo: "Situação", valor: (p) => rotuloSituacaoPrazo[p.situacao] ?? p.situacao },
+      { rotulo: "Dias restantes", valor: (p) => p.diasRestantes },
+    ], prazos);
+  }
+
+  return comOrganizacao(org, async (db) => {
+    if (lista === "contratos") {
+      const l = await db.select().from(contrato).where(eq(contrato.organizacaoId, org)).orderBy(contrato.numero).limit(LIMITE);
+      return gerarCsv([
+        { rotulo: "Número", valor: (c) => c.numero },
+        { rotulo: "Objeto", valor: (c) => c.objeto },
+        { rotulo: "Fornecedor", valor: (c) => c.fornecedorNome },
+        { rotulo: "CNPJ do fornecedor", valor: (c) => c.fornecedorCnpj },
+        { rotulo: "Valor global (R$)", valor: (c) => num(c.valorGlobal) },
+        { rotulo: "Início", valor: (c) => dt(c.dataAssinatura) },
+        { rotulo: "Fim", valor: (c) => dt(c.dataFim) },
+        { rotulo: "Situação", valor: (c) => rotuloContrato[c.situacao] },
+      ], l);
+    }
+    if (lista === "medicoes") {
+      const l = await db.select({ m: medicao, numeroContrato: contrato.numero }).from(medicao)
+        .innerJoin(contrato, eq(contrato.id, medicao.contratoId))
+        .where(eq(medicao.organizacaoId, org)).orderBy(desc(medicao.competencia)).limit(LIMITE);
+      return gerarCsv([
+        { rotulo: "Contrato", valor: (x) => x.numeroContrato },
+        { rotulo: "Nº da medição", valor: (x) => x.m.numero },
+        { rotulo: "Competência", valor: (x) => dt(x.m.competencia) },
+        { rotulo: "Valor bruto (R$)", valor: (x) => num(x.m.valorBruto) },
+        { rotulo: "Glosa (R$)", valor: (x) => num(x.m.valorGlosa) },
+        { rotulo: "Valor líquido (R$)", valor: (x) => num(x.m.valorLiquido) },
+        { rotulo: "Situação", valor: (x) => rotuloMedicao[x.m.situacao] },
+      ], l);
+    }
+    if (lista === "determinacoes") {
+      const l = await db.select().from(recomendacoesControle).where(eq(recomendacoesControle.orgaoId, org))
+        .orderBy(asc(recomendacoesControle.prazo), asc(recomendacoesControle.numero)).limit(LIMITE);
+      return gerarCsv([
+        { rotulo: "Origem", valor: (r) => rotuloOrigemControle[r.origem] ?? r.origem },
+        { rotulo: "Número", valor: (r) => r.numero },
+        { rotulo: "Processo", valor: (r) => r.processo },
+        { rotulo: "Tema", valor: (r) => r.tema },
+        { rotulo: "Determinação", valor: (r) => r.determinacao },
+        { rotulo: "Prazo", valor: (r) => dt(r.prazo) },
+        { rotulo: "Situação", valor: (r) => rotuloSituacaoControle[r.situacao !== "atendida" && r.prazo < hojeBr ? "vencida" : r.situacao] },
+        { rotulo: "Reincidência", valor: (r) => (r.reincidencia ? "Sim" : "Não") },
+      ], l);
+    }
+    const l = await db.select({ i: itensPlano, ano: exercicios.ano, versao: planosContratacao.versao })
+      .from(itensPlano)
+      .innerJoin(planosContratacao, eq(planosContratacao.id, itensPlano.planoId))
+      .innerJoin(exercicios, eq(exercicios.id, planosContratacao.exercicioId))
+      .where(eq(itensPlano.orgaoId, org)).orderBy(desc(exercicios.ano), asc(itensPlano.objeto)).limit(LIMITE);
+    return gerarCsv([
+      { rotulo: "Exercício", valor: (x) => x.ano },
+      { rotulo: "Versão do plano", valor: (x) => x.versao },
+      { rotulo: "Objeto", valor: (x) => x.i.objeto },
+      { rotulo: "Categoria", valor: (x) => x.i.categoria },
+      { rotulo: "Quantidade", valor: (x) => num(x.i.quantidade) },
+      { rotulo: "Valor estimado (R$)", valor: (x) => num(x.i.valorEstimado) },
+      { rotulo: "Unidade responsável", valor: (x) => x.i.unidadeResponsavel },
+      { rotulo: "Prazo", valor: (x) => dt(x.i.prazo) },
+      { rotulo: "Dotação", valor: (x) => x.i.dotacao },
+      { rotulo: "Classe de risco", valor: (x) => (x.i.classeRisco ? rotuloRisco[x.i.classeRisco] : null) },
+    ], l);
+  });
+}
+
+export async function GET(_req: Request, { params }: { params: Promise<{ lista: string }> }) {
+  const { lista } = await params;
+  if (!(listas as readonly string[]).includes(lista)) return NextResponse.json({ erro: "Lista inexistente." }, { status: 404 });
+  const sessao = await getSessao();
+  if (sessao.papel === "fornecedor") return NextResponse.json({ erro: "Sem permissão." }, { status: 403 });
+
+  const csv = await montar(lista as Lista, sessao.organizacaoId);
+  const linhas = Math.max(0, csv.split("\r\n").length - 2);
+  await comOrganizacao(sessao.organizacaoId, (tx) =>
+    registrarEvento({ organizacaoId: sessao.organizacaoId, tipo: "criacao", entidade: "exportacao_csv", atorId: sessao.usuarioId, payload: { lista, linhas } }, tx));
+
+  return new NextResponse(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="ciclogov-${lista}-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+}

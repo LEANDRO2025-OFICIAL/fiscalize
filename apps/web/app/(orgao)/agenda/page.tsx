@@ -44,7 +44,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
       <Cabecalho
         titulo="Agenda de prazos"
         descricao="Todos os prazos do órgão em um só lugar: vigência de contratos, obrigações, determinações, plano de contratações, ocorrências e penalidades."
-        acao={<a href="/api/agenda/ics" download className="rounded-lg bg-primario px-4 py-2 text-sm font-medium text-white hover:bg-primario-escuro">Baixar calendário (.ics)</a>}
+        acao={<div className="flex gap-2"><a href="/api/exportar/agenda" download className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-primario ring-1 ring-inset ring-slate-200 hover:bg-slate-50">Exportar CSV</a><a href="/api/agenda/ics" download className="rounded-lg bg-primario px-4 py-2 text-sm font-medium text-white hover:bg-primario-escuro">Baixar calendário (.ics)</a></div>}
       />
 
       <div className="mb-3 flex flex-wrap items-center gap-2" aria-label="Filtrar por situação">

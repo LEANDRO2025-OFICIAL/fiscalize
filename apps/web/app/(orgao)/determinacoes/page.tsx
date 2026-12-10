@@ -26,7 +26,7 @@ export default async function PaginaDeterminacoes() {
 
   return (
     <>
-      <Cabecalho titulo="Determinações e recomendações" descricao="Acompanhe os prazos e reúna as evidências de atendimento." />
+      <Cabecalho titulo="Determinações e recomendações" descricao="Acompanhe os prazos e reúna as evidências de atendimento." acao={<a href="/api/exportar/determinacoes" download className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-primario ring-1 ring-inset ring-slate-200 hover:bg-slate-50">Exportar CSV</a>} />
       <div className="space-y-5">
         <Cartao titulo="Recomendações">
           {lista.length ? (
