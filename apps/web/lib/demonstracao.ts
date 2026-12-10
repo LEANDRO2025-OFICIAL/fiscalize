@@ -4,7 +4,8 @@
 // de hash que a trilha de auditoria usa em produção.
 import {
   calcularMedicao, calcularVencimentos, validarDesignacao, validarExecucao,
-  conciliacaoPncp, monitorTce, planejamento,
+  aditivos, agenda, conciliacaoPncp, fiscalizacao, fornecedores, gestao, monitorTce, notificacao,
+  planejamento, prorrogacao, recebimentoTermo, sancoes,
 } from "@contratacao/domain";
 import { demo as demoPlanejamento } from "@contratacao/domain/src/planejamento/demo";
 import { jsonCanonico } from "@contratacao/audit";
@@ -24,6 +25,8 @@ export interface TabelaDemo {
 export interface EtapaDemo {
   id: string;
   ordem: number;
+  /** "ciclo": as cinco etapas do processo; "gestao": módulos de gestão do contrato e do órgão. */
+  bloco: "ciclo" | "gestao";
   titulo: string;
   resumo: string;
   /** O que o servidor faz nesta etapa. */
@@ -118,6 +121,42 @@ const CASO = {
   ],
 } as const;
 
+// Entradas fictícias dos módulos de gestão (aditivos, prorrogação, sanção, agenda, fornecedores, minutas).
+// A data-base é a mesma da fiscalização (CASO.hojeFiscalizacao). Nenhuma delas é resultado de cálculo.
+const MODULOS = {
+  aditivos: [
+    { id: "AD-1", tipo: "acrescimo", valor: 52920, data: "2027-04-05", descricao: "Acréscimo de 1º aditivo (fictício)" },
+    { id: "AD-2", tipo: "acrescimo", valor: 18522, data: "2027-05-10", descricao: "Acréscimo de 2º aditivo (fictício)" },
+  ],
+  // Contrato contínuo fictício, de outro fornecedor, para o limite decenal.
+  continuo: {
+    id: "CT-DEMO-2", numero: "004/2017", objeto: "Serviço de limpeza predial (fictício)", fornecedor: "Fornecedor Beta Ltda (fictícia)",
+    dataInicio: "2017-08-01", dataFimAtual: "2027-07-31", novaDataFimPedida: "2028-07-31",
+  },
+  sancao: {
+    intimacao: "2027-05-10",
+    feriadoFicticio: "2027-05-20",
+    multas: [
+      { rotulo: "Multa de R$ 100.000,00 por atraso na entrega", valor: 100000 },
+      { rotulo: "Multa de R$ 500,00 por atraso na entrega", valor: 500 },
+      { rotulo: "Multa de R$ 5.000,00 por atraso na entrega", valor: 5000 },
+    ],
+    impedimentoMeses: 48,
+    inidoneidadeMeses: 24,
+  },
+  agenda: {
+    ocorrencia: { id: "OC-1", titulo: "Regularizar o atraso na entrega da segunda parcela", data: "2027-05-17" },
+    agora: "2027-05-10T12:00:00.000Z",
+  },
+  fornecedores: [
+    { id: "CT-DEMO-5", nome: "Fornecedor Exemplo Ltda (fictícia)", cnpj: "00000000000000", valor: 180000 },
+    { id: "CT-DEMO-2", nome: "Fornecedor Beta Ltda (fictícia)", cnpj: "00000000000002", valor: 520000 },
+    { id: "CT-DEMO-6", nome: "Fornecedor Gama Ltda (fictícia)", cnpj: "00000000000003", valor: 210000 },
+    { id: "CT-DEMO-7", nome: "Fornecedor Delta Ltda (fictícia)", cnpj: "00000000000004", valor: 95400 },
+  ],
+  licitacao: { numero: "Pregão 004/2027 (fictício)", dataAbertura: "2027-02-10" },
+} as const;
+
 const INSUMOS_ETP = {
   requisitos: "Equipamentos novos, com garantia do fabricante de 36 meses e assistência técnica no município.",
   levantamentoMercado: "Comparadas a compra, a locação e a contratação como serviço; a compra apresentou o menor custo total no período.",
@@ -195,6 +234,32 @@ const numero = (v: number, casas = 2) => v.toLocaleString("pt-BR", { maximumFrac
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 // As fontes do demo trazem um identificador de fornecedor zerado entre parênteses; a tela não precisa dele.
 const semIdentificador = (fonte: string) => fonte.replace(/\s*\([\d./-]+\)\s*$/, "");
+const ROTULO_LIMITE: Record<aditivos.SituacaoLimite, { texto: string; tom: Tom }> = {
+  ok: { texto: "Dentro do limite", tom: "sucesso" },
+  atencao: { texto: "Atenção: próximo do limite", tom: "alerta" },
+  excedido: { texto: "Limite excedido", tom: "erro" },
+};
+const ROTULO_JANELA: Record<prorrogacao.JanelaProrrogacao, { texto: string; tom: Tom }> = {
+  antecipada: { texto: "Antecipada", tom: "sucesso" },
+  planejar: { texto: "Planejar", tom: "alerta" },
+  urgente: { texto: "Urgente", tom: "erro" },
+  vencido: { texto: "Vencido", tom: "erro" },
+};
+const ROTULO_SITUACAO_PRAZO: Record<agenda.SituacaoPrazo, { texto: string; tom: Tom }> = {
+  vencido: { texto: "Vencido", tom: "erro" },
+  hoje: { texto: "Vence hoje", tom: "erro" },
+  "7dias": { texto: "Em até 7 dias", tom: "alerta" },
+  "30dias": { texto: "Em até 30 dias", tom: "primario" },
+  futuro: { texto: "Mais de 30 dias", tom: "neutro" },
+};
+const ROTULO_ORIGEM: Record<agenda.OrigemPrazo, string> = {
+  contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "Plano anual", ocorrencia: "Ocorrência", penalidade: "Penalidade",
+};
+const ROTULO_HHI: Record<fornecedores.FaixaHHI, { texto: string; tom: Tom }> = {
+  baixa: { texto: "baixa", tom: "sucesso" },
+  moderada: { texto: "moderada", tom: "alerta" },
+  alta: { texto: "alta", tom: "erro" },
+};
 const c = (texto: string, tom?: Tom): Celula => (tom ? { texto, tom } : { texto });
 
 /** Executa um motor que falha fechado e devolve a mensagem em vez de propagar o erro. */
@@ -237,6 +302,7 @@ export function montarDemonstracao(): Demonstracao {
   const etapaPlanejamento: EtapaDemo = {
     id: "planejamento",
     ordem: 1,
+    bloco: "ciclo",
     titulo: "Planejamento",
     resumo: "O plano de contratações anual vira uma fila priorizada: o que está atrasado, o que precisa começar agora e o que pode esperar.",
     servidor: [
@@ -296,6 +362,7 @@ export function montarDemonstracao(): Demonstracao {
   const etapaPreparatoria: EtapaDemo = {
     id: "fase-preparatoria",
     ordem: 2,
+    bloco: "ciclo",
     titulo: "Fase preparatória",
     resumo: "A demanda entra, a pesquisa de preços é apurada com critério explícito e as minutas do estudo técnico e do termo de referência saem com as pendências apontadas.",
     servidor: [
@@ -381,6 +448,7 @@ export function montarDemonstracao(): Demonstracao {
   const etapaContratacao: EtapaDemo = {
     id: "contratacao",
     ordem: 3,
+    bloco: "ciclo",
     titulo: "Contratação",
     resumo: "O contrato nasce com os itens e preços da disputa. O sistema confere a designação do fiscal e impede empenho acima do valor contratado.",
     servidor: [
@@ -447,6 +515,7 @@ export function montarDemonstracao(): Demonstracao {
   const etapaFiscalizacao: EtapaDemo = {
     id: "fiscalizacao",
     ordem: 4,
+    bloco: "ciclo",
     titulo: "Fiscalização",
     resumo: "O fiscal atesta o que foi entregue. O que passa do previsto é glosado, a liquidação fica limitada ao valor aceito e os prazos do contrato viram alerta antes de vencer.",
     servidor: [
@@ -528,6 +597,7 @@ export function montarDemonstracao(): Demonstracao {
   const etapaControle: EtapaDemo = {
     id: "transparencia-e-controle",
     ordem: 5,
+    bloco: "ciclo",
     titulo: "Transparência e controle",
     resumo: "O que foi publicado é conferido com o que o órgão tem registrado, e as determinações do controle externo ganham prazo, responsável e plano de ação.",
     servidor: [
@@ -564,6 +634,414 @@ export function montarDemonstracao(): Demonstracao {
     ],
   };
 
+
+  // ----- 6. Controle de aditivos -------------------------------------------------------------------
+  const [ad1, ad2] = MODULOS.aditivos;
+  const entradaAditivos = (lista: readonly { tipo: string; valor: number }[], reforma = false) =>
+    aditivos.calcularLimiteAlteracoes({ valorInicial: valorContrato, aditivos: lista.map((a) => ({ tipo: a.tipo, valor: a.valor })), reforma });
+  const limiteApos1 = entradaAditivos([ad1]);
+  const limiteApos2 = entradaAditivos([ad1, ad2]);
+  const limiteReforma = entradaAditivos([ad1, ad2], true);
+  const alertaAditivo = aditivos.textoAlertaExcedido(limiteApos2);
+  registrar("Controle de aditivos", "alteracao", "contrato", ct.id, "Segundo aditivo registrado; limite de acréscimos excedido", MODULOS.aditivos[1].data, {
+    acrescimos: limiteApos2.acrescimos, percAcrescimo: limiteApos2.percAcrescimo, situacao: limiteApos2.situacaoAcrescimo,
+  });
+  const linhaLimite = (rotulo: string, r: aditivos.ResultadoLimite): Celula[] => [
+    c(rotulo), c(moeda(r.acrescimos)), c(percentual(r.percAcrescimo)), c(`${r.limiteAcrescimo}%`), c(moeda(r.saldoAcrescimo)),
+    c(ROTULO_LIMITE[r.situacaoAcrescimo].texto, ROTULO_LIMITE[r.situacaoAcrescimo].tom),
+  ];
+
+  const etapaAditivos: EtapaDemo = {
+    id: "aditivos",
+    ordem: 6,
+    bloco: "gestao",
+    titulo: "Controle de aditivos",
+    resumo: "Cada aditivo de acréscimo é somado ao anterior e comparado com o valor inicial do contrato. Ao passar do limite, o sistema registra e avisa o gestor.",
+    servidor: [
+      "Cadastra o aditivo com o tipo (acréscimo, redução, prazo) e o valor.",
+      "Informa se o objeto é reforma de edifício ou de equipamento, o que muda o limite de acréscimo.",
+      "Decide o que fazer com o alerta: a decisão é do gestor, o sistema não bloqueia.",
+    ],
+    destaques: [
+      { rotulo: "Valor inicial do contrato", valor: moeda(valorContrato), detalhe: `Contrato ${ct.numero}`, tom: "neutro" },
+      { rotulo: "Acréscimos acumulados", valor: moeda(limiteApos2.acrescimos), detalhe: plural(MODULOS.aditivos.length, "aditivo de acréscimo", "aditivos de acréscimo"), tom: "primario" },
+      { rotulo: "Percentual sobre o valor inicial", valor: percentual(limiteApos2.percAcrescimo), detalhe: `Limite de ${limiteApos2.limiteAcrescimo}%`, tom: ROTULO_LIMITE[limiteApos2.situacaoAcrescimo].tom },
+      { rotulo: "Situação", valor: ROTULO_LIMITE[limiteApos2.situacaoAcrescimo].texto, detalhe: `Saldo: ${moeda(limiteApos2.saldoAcrescimo)}`, tom: ROTULO_LIMITE[limiteApos2.situacaoAcrescimo].tom },
+    ],
+    tabelas: [
+      {
+        titulo: "Aditivos do contrato",
+        colunas: [{ rotulo: "Aditivo" }, { rotulo: "Data" }, { rotulo: "Tipo" }, { rotulo: "Valor", alinhar: "direita" }],
+        linhas: MODULOS.aditivos.map((a) => [c(a.id), c(formatarData(a.data)), c("Acréscimo"), c(moeda(a.valor))]),
+        nota: "Prazo e acerto de texto não entram na conta: só acréscimos e reduções de valor contam para o limite.",
+      },
+      {
+        titulo: "Limite de acréscimos sobre o valor inicial",
+        colunas: [{ rotulo: "Cenário" }, { rotulo: "Acréscimos", alinhar: "direita" }, { rotulo: "Percentual", alinhar: "direita" }, { rotulo: "Limite", alinhar: "direita" }, { rotulo: "Saldo", alinhar: "direita" }, { rotulo: "Situação" }],
+        linhas: [
+          linhaLimite(`Só o ${ad1.id}`, limiteApos1),
+          linhaLimite(`${ad1.id} e ${ad2.id}`, limiteApos2),
+          linhaLimite(`${ad1.id} e ${ad2.id}, se fosse reforma de edifício ou de equipamento`, limiteReforma),
+        ],
+      },
+    ],
+    alertas: alertaAditivo ? [alertaAditivo] : [],
+    motores: ["aditivos.calcularLimiteAlteracoes", "aditivos.textoAlertaExcedido"],
+    fundamento: [
+      "Lei 14.133/2021, art. 125: nas alterações unilaterais, o contratado é obrigado a aceitar acréscimos ou supressões de até 25% do valor inicial atualizado do contrato e, no caso de reforma de edifício ou de equipamento, de até 50% para os acréscimos.",
+    ],
+  };
+
+  // ----- 7. Prorrogação de contrato contínuo -------------------------------------------------------
+  const cont = MODULOS.continuo;
+  const prorrogacaoPedida = prorrogacao.avaliarProrrogacao({ dataInicio: cont.dataInicio, dataFimAtual: cont.dataFimAtual, novaDataFim: cont.novaDataFimPedida, continuo: true, hoje: CASO.hojeFiscalizacao });
+  const prorrogacaoMaxima = prorrogacao.avaliarProrrogacao({ dataInicio: cont.dataInicio, dataFimAtual: cont.dataFimAtual, novaDataFim: prorrogacaoPedida.novaDataFimMaxima, continuo: true, hoje: CASO.hojeFiscalizacao });
+  const prorrogacaoFornecimento = prorrogacao.avaliarProrrogacao({ dataInicio: ct.dataAssinatura, dataFimAtual: CASO.obrigacoes[2].dataLimite, novaDataFim: "2029-03-14", continuo: false, hoje: CASO.hojeFiscalizacao });
+  registrar("Prorrogação de contrato contínuo", "alteracao", "contrato", cont.id, "Pedido de prorrogação avaliado contra o limite decenal", CASO.hojeFiscalizacao, {
+    vigenciaTotalAnos: prorrogacaoPedida.vigenciaTotalAnos, limiteDecenal: prorrogacaoPedida.limiteDecenal, excedeDecenal: prorrogacaoPedida.excedeDecenal, janela: prorrogacaoPedida.janela,
+  });
+  const linhaProrrogacao = (rotulo: string, r: prorrogacao.ResultadoProrrogacao, nova: string): Celula[] => [
+    c(rotulo), c(formatarData(nova)), c(`${numero(r.vigenciaTotalAnos)} anos`),
+    r.excedeDecenal ? c("Passa de 10 anos", "erro") : c("Dentro de 10 anos", "sucesso"),
+    c(r.aviso ?? "Sem aviso", r.aviso ? "alerta" : "sucesso"),
+  ];
+
+  const etapaProrrogacao: EtapaDemo = {
+    id: "prorrogacao",
+    ordem: 7,
+    bloco: "gestao",
+    titulo: "Prorrogação de contrato contínuo",
+    resumo: "Para serviço contínuo, o sistema calcula o último dia que cabe na vigência máxima de dez anos, avalia o pedido de prorrogação e lista o que o gestor precisa confirmar fora dele.",
+    servidor: [
+      "Informa o início da vigência, o fim atual e a nova data de fim pretendida.",
+      "Marca se o contrato é de serviço ou fornecimento contínuo.",
+      "Confirma cada requisito da lista; o sistema não atesta nada por conta própria.",
+    ],
+    destaques: [
+      { rotulo: "Contrato contínuo", valor: cont.numero, detalhe: `${cont.objeto}; início em ${formatarData(cont.dataInicio)}`, tom: "neutro" },
+      { rotulo: "Último dia da vigência decenal", valor: formatarData(prorrogacaoPedida.novaDataFimMaxima), detalhe: `Marco dos 10 anos: ${formatarData(prorrogacaoPedida.limiteDecenal)}`, tom: "primario" },
+      { rotulo: "Pedido de prorrogação por 12 meses", valor: prorrogacaoPedida.excedeDecenal ? "Excede o limite" : "Cabe no limite", detalhe: `Vigência total de ${numero(prorrogacaoPedida.vigenciaTotalAnos)} anos até ${formatarData(cont.novaDataFimPedida)}`, tom: prorrogacaoPedida.excedeDecenal ? "erro" : "sucesso" },
+      { rotulo: "Janela para decidir", valor: ROTULO_JANELA[prorrogacaoPedida.janela].texto, detalhe: `${plural(prorrogacaoPedida.diasParaFim, "dia", "dias")} para o fim da vigência atual`, tom: ROTULO_JANELA[prorrogacaoPedida.janela].tom },
+    ],
+    tabelas: [
+      {
+        titulo: "Avaliação de pedidos de prorrogação",
+        colunas: [{ rotulo: "Pedido" }, { rotulo: "Nova data de fim" }, { rotulo: "Vigência total", alinhar: "direita" }, { rotulo: "Limite decenal" }, { rotulo: "Aviso do sistema" }],
+        linhas: [
+          linhaProrrogacao(`Contrato ${cont.numero}: mais 12 meses`, prorrogacaoPedida, cont.novaDataFimPedida),
+          linhaProrrogacao(`Contrato ${cont.numero}: até o último dia permitido`, prorrogacaoMaxima, prorrogacaoPedida.novaDataFimMaxima),
+          linhaProrrogacao(`Contrato ${ct.numero} (fornecimento com entrega definida): mais 12 meses`, prorrogacaoFornecimento, "2029-03-14"),
+        ],
+      },
+      {
+        titulo: "Requisitos a confirmar pelo gestor",
+        colunas: [{ rotulo: "Requisito" }, { rotulo: "Origem" }],
+        linhas: prorrogacaoPedida.requisitos.map((r) => [c(r.texto), c(r.fonte === "boa prática" ? "Boa prática" : "Art. 107 da Lei 14.133/2021", r.fonte === "boa prática" ? "neutro" : "primario")]),
+        nota: "Apoio à decisão: o sistema lista os requisitos, mas quem os atesta é a autoridade competente.",
+      },
+    ],
+    alertas: [
+      ...(prorrogacaoPedida.excedeDecenal ? [`Contrato ${cont.numero}: a nova data de fim (${formatarData(cont.novaDataFimPedida)}) passa de ${formatarData(prorrogacaoPedida.novaDataFimMaxima)}, último dia da vigência máxima decenal.`] : []),
+      ...(prorrogacaoFornecimento.aviso ? [`Contrato ${ct.numero}: ${prorrogacaoFornecimento.aviso}`] : []),
+    ],
+    motores: ["prorrogacao.avaliarProrrogacao", "prorrogacao.somarAnos", "prorrogacao.janelaPorDias"],
+    fundamento: [
+      "Lei 14.133/2021, art. 107: os contratos de serviços e fornecimentos contínuos podem ser prorrogados sucessivamente, respeitada a vigência máxima decenal, desde que haja previsão em edital e que a autoridade competente ateste que as condições e os preços permanecem vantajosos para a Administração.",
+    ],
+  };
+
+  // ----- 8. Sanção ---------------------------------------------------------------------------------
+  const sc = MODULOS.sancao;
+  const resultadosMulta = sc.multas.map((m) => ({ ...m, resultado: sancoes.validarSancao({ tipo: "multa", valorMulta: m.valor, valorContrato }) }));
+  const impedimento = sancoes.validarSancao({ tipo: "impedimento", valorContrato, prazoMeses: sc.impedimentoMeses });
+  const inidoneidade = sancoes.validarSancao({ tipo: "inidoneidade", valorContrato, prazoMeses: sc.inidoneidadeMeses });
+  const defesaSemFeriado = sancoes.prazoDefesaMulta(sc.intimacao);
+  const defesaComFeriado = sancoes.prazoDefesaMulta(sc.intimacao, [sc.feriadoFicticio]);
+  const multaForaDaFaixa = resultadosMulta[0]!;
+  registrar("Sanção e prazo de defesa", "criacao", "penalidade", ct.id, "Multa conferida contra a faixa legal e prazo de defesa calculado", sc.intimacao, {
+    valorMulta: multaForaDaFaixa.valor, ok: multaForaDaFaixa.resultado.ok, avisos: multaForaDaFaixa.resultado.avisos.length, prazoDefesa: defesaComFeriado.dataFinal,
+  });
+
+  const etapaSancao: EtapaDemo = {
+    id: "sancoes",
+    ordem: 8,
+    bloco: "gestao",
+    titulo: "Sanção e prazo de defesa",
+    resumo: "Antes de aplicar uma penalidade, o sistema confere o valor ou o prazo contra os limites legais e calcula o último dia da defesa, em dias úteis e com os feriados do órgão.",
+    servidor: [
+      "Registra a penalidade em análise, com o valor da multa ou o prazo da sanção.",
+      "Cadastra os feriados locais do órgão, que o calendário nacional não conhece.",
+      "Intima o contratado e acompanha o prazo de defesa.",
+    ],
+    destaques: [
+      { rotulo: "Multa proposta", valor: moeda(multaForaDaFaixa.valor), detalhe: `Contrato de ${moeda(valorContrato)}`, tom: "neutro" },
+      { rotulo: "Conferência da faixa", valor: multaForaDaFaixa.resultado.ok ? "Dentro da faixa" : "Fora da faixa", detalhe: `${plural(multaForaDaFaixa.resultado.avisos.length, "aviso emitido", "avisos emitidos")}`, tom: multaForaDaFaixa.resultado.ok ? "sucesso" : "erro" },
+      { rotulo: "Fim do prazo de defesa", valor: formatarData(defesaComFeriado.dataFinal), detalhe: `Intimação em ${formatarData(sc.intimacao)}; 15 dias úteis, com 1 feriado fictício`, tom: "primario" },
+      { rotulo: "Sem o feriado cadastrado", valor: formatarData(defesaSemFeriado.dataFinal), detalhe: "O feriado empurra o prazo para o dia útil seguinte", tom: "alerta" },
+    ],
+    tabelas: [
+      {
+        titulo: "Conferência das sanções propostas",
+        colunas: [{ rotulo: "Sanção" }, { rotulo: "Resposta do sistema" }],
+        linhas: [
+          ...resultadosMulta.map((m) => [c(m.rotulo), m.resultado.ok ? c("Dentro da faixa", "sucesso") : c(m.resultado.avisos.join(" "), "erro")]),
+          [c(`Impedimento de licitar e contratar por ${sc.impedimentoMeses} meses`), impedimento.ok ? c("Dentro do prazo", "sucesso") : c(impedimento.avisos.join(" "), "erro")],
+          [c(`Declaração de inidoneidade por ${sc.inidoneidadeMeses} meses`), inidoneidade.ok ? c("Dentro do prazo", "sucesso") : c(inidoneidade.avisos.join(" "), "erro")],
+        ],
+      },
+      {
+        titulo: "Prazo de defesa da multa",
+        colunas: [{ rotulo: "Contagem" }, { rotulo: "Intimação" }, { rotulo: "Último dia da defesa" }, { rotulo: "Nota do sistema" }],
+        linhas: [
+          [c("Sem feriado cadastrado"), c(formatarData(sc.intimacao)), c(formatarData(defesaSemFeriado.dataFinal)), c(defesaSemFeriado.nota)],
+          [c(`Com feriado fictício em ${formatarData(sc.feriadoFicticio)}`), c(formatarData(sc.intimacao)), c(formatarData(defesaComFeriado.dataFinal), "primario"), c(defesaComFeriado.nota)],
+        ],
+        nota: "Sábados, domingos e os feriados informados não contam; o primeiro dia contado é o dia útil seguinte à intimação.",
+      },
+    ],
+    alertas: [...multaForaDaFaixa.resultado.avisos, ...impedimento.avisos, ...inidoneidade.avisos.slice(0, 1)],
+    motores: ["sancoes.validarSancao", "sancoes.prazoDefesaMulta"],
+    fundamento: [
+      "Lei 14.133/2021, art. 156, §§3º a 6º: a multa fica entre 0,5% e 30% do valor do contrato; o impedimento de licitar e contratar tem prazo máximo de 3 anos; a declaração de inidoneidade tem prazo de 3 a 6 anos e é precedida de análise jurídica.",
+      "Lei 14.133/2021, art. 157: na aplicação da multa é facultada a defesa do interessado no prazo de 15 dias úteis, contado da data da intimação.",
+    ],
+  };
+
+  // ----- 9. Agenda e alertas -----------------------------------------------------------------------
+  const ocorrenciaAgenda = MODULOS.agenda.ocorrencia;
+  const href = (etapa: string) => `/demonstracao#${etapa}`;
+  const det1 = CASO.determinacoes[0];
+  const det2 = CASO.determinacoes[1];
+  const itemPca004 = matriz.find((m) => m.item.id === "PCA-004");
+  if (!itemPca004) throw new Error("item PCA-004 ausente no PCA de demonstração");
+  const prazosAgenda: agenda.PrazoAgenda[] = [
+    ...prazos.map((p) => ({ origem: "obrigacao" as const, id: p.obrigacaoId, titulo: p.tipo, data: p.dataLimite!, href: href("fiscalizacao"), contratoId: ct.id })),
+    { origem: "contrato", id: ct.id, titulo: `Fim da vigência do contrato ${ct.numero}`, data: CASO.obrigacoes[2].dataLimite, href: href("contratacao"), contratoId: ct.id },
+    { origem: "contrato", id: cont.id, titulo: `Fim da vigência atual do contrato ${cont.numero}`, data: cont.dataFimAtual, href: href("prorrogacao"), contratoId: cont.id },
+    { origem: "determinacao", id: det1.id, titulo: det1.texto, data: monitorTce.somarDias(det1.dataCiencia, det1.prazoDias), href: href("transparencia-e-controle") },
+    { origem: "determinacao", id: det2.id, titulo: det2.texto, data: monitorTce.somarDiasUteis(det2.dataCiencia, det2.prazoDias), href: href("transparencia-e-controle") },
+    { origem: "pca", id: itemPca004.item.id, titulo: itemPca004.item.descricao, data: itemPca004.item.dataPrevista, href: href("planejamento") },
+    { origem: "ocorrencia", id: ocorrenciaAgenda.id, titulo: ocorrenciaAgenda.titulo, data: ocorrenciaAgenda.data, href: href("fiscalizacao"), contratoId: ct.id },
+    { origem: "penalidade", id: "PEN-1", titulo: "Fim do prazo de defesa da multa", data: defesaComFeriado.dataFinal, href: href("sancoes"), contratoId: ct.id },
+  ];
+  const consolidados = agenda.consolidarPrazos(prazosAgenda, CASO.hojeFiscalizacao);
+  const ics = agenda.gerarIcs(prazosAgenda, new Date(MODULOS.agenda.agora));
+  const eventosIcs = ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT").length;
+  const contagem = (s: agenda.SituacaoPrazo) => consolidados.filter((p) => p.situacao === s).length;
+  registrar("Agenda e alertas", "criacao", "agenda", ct.id, "Prazos de todas as origens consolidados em uma agenda", CASO.hojeFiscalizacao, {
+    prazos: consolidados.length, vencidos: contagem("vencido"), em7dias: contagem("7dias"), em30dias: contagem("30dias"), futuros: contagem("futuro"), eventosIcs,
+  });
+
+  const etapaAgenda: EtapaDemo = {
+    id: "agenda-e-alertas",
+    ordem: 9,
+    bloco: "gestao",
+    titulo: "Agenda e alertas",
+    resumo: "Obrigações, vigências, determinações, plano anual, ocorrências e penalidades caem numa só lista, ordenada por data e classificada pela distância até hoje.",
+    servidor: [
+      "Não digita prazos novos: a agenda junta os que já foram cadastrados nos outros módulos.",
+      "Abre o prazo vencido ou próximo direto no módulo de origem.",
+      "Exporta a agenda para o calendário pessoal em arquivo .ics.",
+    ],
+    destaques: [
+      { rotulo: "Prazos consolidados", valor: String(consolidados.length), detalhe: `${plural(new Set(consolidados.map((p) => p.origem)).size, "origem", "origens")}; data-base ${formatarData(CASO.hojeFiscalizacao)}`, tom: "primario" },
+      { rotulo: "Vencidos", valor: String(contagem("vencido")), detalhe: "Exigem providência imediata", tom: contagem("vencido") > 0 ? "erro" : "sucesso" },
+      { rotulo: "Em até 7 dias", valor: String(contagem("7dias") + contagem("hoje")), detalhe: `${plural(contagem("30dias"), "prazo", "prazos")} entre 8 e 30 dias`, tom: "alerta" },
+      { rotulo: "Arquivo de calendário", valor: plural(eventosIcs, "evento", "eventos"), detalhe: "Formato .ics, um evento por prazo", tom: "neutro" },
+    ],
+    tabelas: [{
+      titulo: `Agenda de prazos em ${formatarData(CASO.hojeFiscalizacao)}`,
+      colunas: [{ rotulo: "Prazo" }, { rotulo: "Origem" }, { rotulo: "Data" }, { rotulo: "Dias", alinhar: "direita" }, { rotulo: "Situação" }],
+      linhas: consolidados.map((p) => [c(p.titulo), c(ROTULO_ORIGEM[p.origem]), c(formatarData(p.data)), c(String(p.diasRestantes)), c(ROTULO_SITUACAO_PRAZO[p.situacao].texto, ROTULO_SITUACAO_PRAZO[p.situacao].tom)]),
+      nota: "Dias negativos indicam prazo vencido. As faixas são: vencido, hoje, até 7 dias, até 30 dias e mais de 30 dias.",
+    }],
+    alertas: consolidados.filter((p) => p.situacao === "vencido").map((p) => `Prazo vencido há ${plural(-p.diasRestantes, "dia", "dias")}: ${p.titulo} (${formatarData(p.data)}).`),
+    motores: ["agenda.consolidarPrazos", "agenda.situacaoPorDias", "agenda.gerarIcs"],
+    fundamento: [
+      "A agenda não cria prazo: reúne os que cada módulo calculou (obrigações, determinações, vigência, defesa de penalidade) e classifica pela distância até a data-base.",
+      "Os prazos legais já citados nas etapas anteriores continuam valendo; a agenda só os torna visíveis num lugar.",
+    ],
+  };
+
+  // ----- 10. Concentração por fornecedor -----------------------------------------------------------
+  const contratosForn = [
+    { id: ct.id, fornecedorNome: ct.fornecedor, fornecedorCnpj: ct.identificadorFornecedor, valorGlobal: valorContrato },
+    ...MODULOS.fornecedores.map((f) => ({ id: f.id, fornecedorNome: f.nome, fornecedorCnpj: f.cnpj, valorGlobal: f.valor })),
+  ];
+  const concentracao = fornecedores.consolidarPorFornecedor(
+    contratosForn,
+    MODULOS.aditivos.map((a) => ({ contratoId: ct.id, tipo: a.tipo, valor: a.valor })),
+    [{ contratoId: ct.id, situacao: "aplicada" }],
+    [{ contratoId: ct.id, status: "aberta" }],
+  );
+  const maior = concentracao.fornecedores[0]!;
+  const acimaDoLimite = concentracao.fornecedores.filter((f) => f.alertaConcentracao);
+  registrar("Concentração por fornecedor", "criacao", "fornecedores", CASO.organizacaoId, "Concentração de contratos por fornecedor apurada", CASO.hojeFiscalizacao, {
+    fornecedores: concentracao.fornecedores.length, valorTotalCentavos: concentracao.valorTotalCentavos, indiceHHI: concentracao.indiceHHI, faixa: concentracao.faixa,
+  });
+
+  const etapaFornecedores: EtapaDemo = {
+    id: "concentracao-fornecedores",
+    ordem: 10,
+    bloco: "gestao",
+    titulo: "Concentração por fornecedor",
+    resumo: "Os contratos do órgão são somados por fornecedor. O índice de Herfindahl-Hirschman (HHI) resume em um número o quanto o gasto está concentrado em poucas empresas.",
+    servidor: [
+      "Não digita nada: o painel parte dos contratos, aditivos, penalidades e ocorrências já cadastrados.",
+      "Lê a participação de cada fornecedor e os sinais de execução ao lado.",
+      "Usa o indicador no planejamento das próximas contratações.",
+    ],
+    destaques: [
+      { rotulo: "Contratos analisados", valor: String(contratosForn.length), detalhe: `${plural(concentracao.fornecedores.length, "fornecedor", "fornecedores")}; ${moeda(concentracao.valorTotalCentavos / 100)} no total`, tom: "neutro" },
+      { rotulo: "Índice HHI", valor: numero(concentracao.indiceHHI), detalhe: `Concentração ${ROTULO_HHI[concentracao.faixa].texto}`, tom: ROTULO_HHI[concentracao.faixa].tom },
+      { rotulo: "Maior participação", valor: percentual(maior.participacaoPercentual), detalhe: semIdentificador(maior.nome), tom: maior.alertaConcentracao ? "alerta" : "neutro" },
+      { rotulo: `Acima de ${fornecedores.LIMITE_ALERTA_PERCENTUAL}% do valor`, valor: plural(acimaDoLimite.length, "fornecedor", "fornecedores"), detalhe: "Sinal de atenção, não de irregularidade", tom: acimaDoLimite.length > 0 ? "alerta" : "sucesso" },
+    ],
+    tabelas: [{
+      titulo: "Contratos por fornecedor",
+      colunas: [{ rotulo: "Fornecedor" }, { rotulo: "Contratos", alinhar: "direita" }, { rotulo: "Valor", alinhar: "direita" }, { rotulo: "Participação", alinhar: "direita" }, { rotulo: "Aditivos", alinhar: "direita" }, { rotulo: "Penalidades", alinhar: "direita" }, { rotulo: "Ocorrências abertas", alinhar: "direita" }, { rotulo: "Alerta" }],
+      linhas: concentracao.fornecedores.map((f) => [
+        c(f.nome), c(String(f.contratos)), c(moeda(f.valorTotalCentavos / 100)), c(percentual(f.participacaoPercentual)),
+        c(String(f.aditivos)), c(String(f.penalidades)), c(String(f.ocorrenciasAbertas)),
+        f.alertaConcentracao ? c("Concentração", "alerta") : c("Sem alerta", "sucesso"),
+      ]),
+      nota: `Faixas do HHI no motor: abaixo de 1.500, baixa; de 1.500 a 2.500, moderada; acima de 2.500, alta.`,
+    }],
+    alertas: [fornecedores.AVISO_INDICADOR],
+    motores: ["fornecedores.consolidarPorFornecedor", "fornecedores.faixaHHI"],
+    fundamento: [
+      "Indicador gerencial, sem base legal própria: apoia o planejamento e a pesquisa de mercado. Concentração não indica irregularidade por si só.",
+    ],
+  };
+
+  // ----- 11. Minutas disponíveis -------------------------------------------------------------------
+  const licitacaoMinuta = { numero: MODULOS.licitacao.numero, modalidade: "pregao" as const, criterio: "menor_preco" as const, objeto: INSUMOS_TR.objeto, dataAbertura: MODULOS.licitacao.dataAbertura, dataEncerramento: MODULOS.licitacao.dataAbertura, valorEstimado: estimativaItem };
+  const itensContrato = ct.itens.map((i) => ({ descricao: i.itemId, unidadeMedida: "unidade", quantidadeTotal: String(i.quantidade), valorUnitario: i.valorUnitario.toFixed(2) }));
+  const obrigacoesMinuta = CASO.obrigacoes.map((o) => ({ id: o.id, descricao: o.tipo, tipo: "Obrigação contratual", criadoEm: o.criadoEm, dataLimite: o.dataLimite, prazoDias: o.prazoDias }));
+  const competenciaMedicao = CASO.medicao.data.slice(0, 7);
+  const contratoNaMinuta = { numero: ct.numero, objeto: INSUMOS_TR.objeto };
+  const fornecedorNaMinuta = { nome: ct.fornecedor };
+  const faltaDeEntrega = "Atraso na entrega da segunda parcela do lote (fictício).";
+  const minutas: Array<{ nome: string; documento: ReturnType<typeof planejamento.gerarEtp>; quem: string }> = [
+    { nome: "Estudo técnico preliminar", documento: etp, quem: "Planejamento" },
+    { nome: "Termo de referência", documento: tr, quem: "Planejamento" },
+    { nome: "Edital", documento: planejamento.gerarMinutaEdital(tr, licitacaoMinuta), quem: "Licitação" },
+    {
+      nome: "Contrato",
+      quem: "Contratação",
+      documento: planejamento.gerarMinutaContrato({
+        orgaoNome: CASO.orgao, numero: ct.numero, licitacaoNumero: MODULOS.licitacao.numero, fornecedorNome: ct.fornecedor, fornecedorCnpj: ct.identificadorFornecedor,
+        objeto: INSUMOS_TR.objeto, dataAssinatura: ct.dataAssinatura, dataFim: CASO.obrigacoes[2].dataLimite, valorGlobal: valorContrato.toFixed(2), itens: itensContrato,
+        obrigacoes: CASO.obrigacoes.map((o) => ({ descricao: o.tipo, prazoDias: o.prazoDias, dataLimite: o.dataLimite })), tr,
+      }),
+    },
+    {
+      nome: "Notificação ao contratado",
+      quem: "Fiscalização",
+      documento: notificacao.gerarMinutaNotificacao({
+        contrato: contratoNaMinuta, fornecedor: fornecedorNaMinuta, prazoResposta: ocorrenciaAgenda.data,
+        ocorrencia: { tipo: "Atraso na entrega", gravidade: "média", descricao: faltaDeEntrega, criadoEm: CASO.hojeFiscalizacao },
+      }),
+    },
+    {
+      nome: "Termo de recebimento provisório",
+      quem: "Fiscalização",
+      documento: recebimentoTermo.gerarMinutaTermoRecebimento({
+        tipo: "provisorio", contrato: contratoNaMinuta, fornecedor: fornecedorNaMinuta,
+        recebimento: { data: CASO.medicao.data, situacao: "divergente", itens: CASO.medicao.itens.map((i) => `${i.itemId}: ${i.quantidadeExecutada} unidades`), divergencias: ["Dois monitores acima do previsto na parcela."] },
+        medicao: { numero: 1, competencia: `${competenciaMedicao}-01` },
+      }),
+    },
+    {
+      nome: "Termo de recebimento definitivo",
+      quem: "Fiscalização",
+      documento: recebimentoTermo.gerarMinutaTermoRecebimento({
+        tipo: "definitivo", contrato: contratoNaMinuta, fornecedor: fornecedorNaMinuta,
+        recebimento: { data: CASO.hojeFiscalizacao, situacao: "conforme", itens: CASO.medicao.itens.map((i) => `${i.itemId}: ${i.quantidadePrevista} unidades`) },
+        medicao: { numero: 1, competencia: `${competenciaMedicao}-01` },
+      }),
+    },
+    {
+      nome: "Relatório de fiscalização",
+      quem: "Fiscalização",
+      documento: fiscalizacao.gerarRelatorioFiscalizacao({
+        competencia: competenciaMedicao, dataReferencia: CASO.hojeFiscalizacao,
+        contrato: { ...contratoNaMinuta, fornecedorNome: ct.fornecedor, valorGlobal: valorContrato },
+        medicoes: [{
+          numero: 1, competencia: `${competenciaMedicao}-01`, situacao: "aprovada", valorBruto: medicao.valorBruto, valorGlosa: medicao.valorGlosa, valorLiquido: medicao.valorLiquido,
+          linhas: itensMedidos.map((i) => ({ descricao: i.itemId, subtotal: i.quantidadeExecutada * i.valorUnitario })),
+          glosas: [{ valor: medicao.valorGlosa, motivo: "Quantidade acima da prevista" }],
+        }],
+        itens: itensMedidos.map((i) => ({ descricao: i.itemId, quantidade: i.quantidadeExecutada, valorUnitario: i.valorUnitario })),
+        recebimentos: [{ data: CASO.medicao.data, situacao: "divergente", parecer: null }],
+        ocorrencias: [{ criadoEm: CASO.medicao.data, tipo: "Entrega acima do previsto", gravidade: "baixa", descricao: "Dois monitores faturados além do previsto.", status: "aberta" }],
+        evidencias: [], obrigacoes: obrigacoesMinuta,
+      }),
+    },
+    {
+      nome: "Relatório gerencial mensal",
+      quem: "Gestão",
+      documento: gestao.gerarRelatorioGerencial({
+        orgao: CASO.orgao, competencia: competenciaMedicao, dataReferencia: CASO.hojeFiscalizacao, ciclo: null,
+        financeiro: { contratado: valorContrato, medidoNoMes: medicao.valorLiquido, acumulado: medicao.valorLiquido, glosas: medicao.valorGlosa },
+        fornecedores: {
+          hhi: concentracao.indiceHHI, faixa: concentracao.faixa,
+          maiores: concentracao.fornecedores.slice(0, 3).map((f) => ({ nome: f.nome, contratos: f.contratos, valor: f.valorTotalCentavos / 100, participacaoPercentual: f.participacaoPercentual })),
+        },
+        alertas: consolidados.filter((p) => p.situacao === "vencido").map((p) => ({ nivel: "critico" as const, titulo: p.titulo })),
+        prazosProximos30: consolidados.filter((p) => p.situacao === "7dias" || p.situacao === "30dias").map((p) => ({ data: p.data, titulo: p.titulo })),
+      }),
+    },
+  ];
+  const linhasEmBranco = (d: ReturnType<typeof planejamento.gerarEtp>) => {
+    const dosBlocos = d.secoes.filter((s) => /^Assinatura/i.test(s.titulo)).flatMap((s) => s.texto.split("\n"));
+    return [...dosBlocos, ...(d.assinaturas ?? [])].filter((l) => l.includes("____")).length;
+  };
+  const assinaturaCelula = (d: ReturnType<typeof planejamento.gerarEtp>): Celula => {
+    const n = linhasEmBranco(d);
+    return n > 0 ? c(`${plural(n, "linha", "linhas")} em branco`, "neutro") : c("Sem bloco de assinatura; o órgão assina fora do sistema", "neutro");
+  };
+  const totalEmBranco = minutas.reduce((s, m) => s + linhasEmBranco(m.documento), 0);
+  const totalPendente = minutas.reduce((s, m) => s + m.documento.secoes.filter((x) => x.pendente).length, 0);
+  registrar("Minutas disponíveis", "criacao", "minutas", ct.id, "Minutas geradas para revisão humana, sem assinatura", CASO.hojeFiscalizacao, {
+    minutas: minutas.length, titulos: minutas.map((m) => m.documento.titulo), linhasAssinaturaEmBranco: totalEmBranco,
+  });
+
+  const etapaMinutas: EtapaDemo = {
+    id: "minutas",
+    ordem: 11,
+    bloco: "gestao",
+    titulo: "Minutas disponíveis",
+    resumo: "O sistema redige o primeiro texto de cada documento do ciclo a partir do que já está cadastrado. Todas saem como minuta, com os campos de julgamento a preencher e a assinatura em branco: o software não assina.",
+    servidor: [
+      "Pede a minuta no módulo correspondente, a partir dos dados já registrados.",
+      "Completa os campos a preencher, confere o texto e as referências legais.",
+      "Imprime ou exporta a minuta e colhe a assinatura de quem tem competência, fora do sistema.",
+    ],
+    destaques: [
+      { rotulo: "Tipos de minuta", valor: String(minutas.length), detalhe: "Do estudo técnico ao relatório gerencial", tom: "primario" },
+      { rotulo: "Todas como minuta", valor: minutas.every((m) => m.documento.titulo.startsWith("Minuta")) ? "Sim" : "Não", detalhe: "O título de cada documento começa por Minuta", tom: "sucesso" },
+      { rotulo: "Campos a preencher", valor: String(totalPendente), detalhe: "Seções que o sistema deixa para o servidor", tom: "alerta" },
+      { rotulo: "Linhas de assinatura em branco", valor: String(totalEmBranco), detalhe: "O software não assina nem atesta", tom: "neutro" },
+    ],
+    tabelas: [{
+      titulo: "Minutas que o sistema gera",
+      colunas: [{ rotulo: "Minuta" }, { rotulo: "Módulo" }, { rotulo: "Seções", alinhar: "direita" }, { rotulo: "A preencher", alinhar: "direita" }, { rotulo: "Assinatura" }],
+      linhas: minutas.map((m) => [
+        c(m.documento.titulo), c(m.quem), c(String(m.documento.secoes.length)), c(String(m.documento.secoes.filter((x) => x.pendente).length)), assinaturaCelula(m.documento),
+      ]),
+      nota: "Os textos de cada minuta partem de modelos e dos dados cadastrados; as referências legais ficam para o órgão conferir.",
+    }],
+    alertas: [planejamento.AVISO_REVISAO],
+    motores: [
+      "planejamento.gerarEtp", "planejamento.gerarTr", "planejamento.gerarMinutaEdital", "planejamento.gerarMinutaContrato", "notificacao.gerarMinutaNotificacao",
+      "recebimentoTermo.gerarMinutaTermoRecebimento", "fiscalizacao.gerarRelatorioFiscalizacao", "gestao.gerarRelatorioGerencial",
+    ],
+    fundamento: [
+      "Minuta é texto de apoio: não substitui parecer jurídico nem a conferência do regulamento do órgão, e só produz efeito depois de revisada e assinada por quem tem competência.",
+    ],
+  };
+
   // ----- Trilha de auditoria -----------------------------------------------------------------------
   // Mesmo cálculo de produção (hash v2 de @contratacao/db/hash-cadeia), com a cadeia mantida em memória.
   const cadeia: EventoVerificavel[] = [];
@@ -590,7 +1068,10 @@ export function montarDemonstracao(): Demonstracao {
       { rotulo: "Valor contratado", valor: moeda(valorContrato), detalhe: `Contrato ${ct.numero}`, tom: "primario" },
       { rotulo: "Glosado na primeira medição", valor: moeda(medicao.valorGlosa), detalhe: "quantidade acima do previsto", tom: "alerta" },
     ],
-    etapas: [etapaPlanejamento, etapaPreparatoria, etapaContratacao, etapaFiscalizacao, etapaControle],
+    etapas: [
+      etapaPlanejamento, etapaPreparatoria, etapaContratacao, etapaFiscalizacao, etapaControle,
+      etapaAditivos, etapaProrrogacao, etapaSancao, etapaAgenda, etapaFornecedores, etapaMinutas,
+    ],
     trilha: {
       eventos: cadeia.map((e, i) => ({
         sequencia: Number(e.sequencia), etapa: registros[i]!.etapa, tipo: e.tipo, entidade: e.entidade, descricao: registros[i]!.descricao,

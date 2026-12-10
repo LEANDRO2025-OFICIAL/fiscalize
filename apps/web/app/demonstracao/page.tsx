@@ -63,14 +63,16 @@ function Tabela({ tabela }: { tabela: TabelaDemo }) {
   );
 }
 
-function Etapa({ etapa }: { etapa: EtapaDemo }) {
+function Etapa({ etapa, totalCiclo, totalGestao }: { etapa: EtapaDemo; totalCiclo: number; totalGestao: number }) {
   const idTitulo = `${etapa.id}-titulo`;
   return (
     <section id={etapa.id} aria-labelledby={idTitulo} className="scroll-mt-16 border-t border-borda-forte pt-8">
       <header className="flex gap-4">
         <span className="tabular grid size-10 shrink-0 place-items-center rounded-full bg-marinho font-serif text-lg font-semibold text-white" aria-hidden>{etapa.ordem}</span>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-texto-suave">Etapa {etapa.ordem} de 5</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-texto-suave">
+            {etapa.bloco === "ciclo" ? `Etapa ${etapa.ordem} de ${totalCiclo}` : `Módulo de gestão ${etapa.ordem - totalCiclo} de ${totalGestao}`}
+          </p>
           <h2 id={idTitulo} className="font-serif text-2xl font-semibold tracking-[-0.01em] text-texto">{etapa.titulo}</h2>
           <p className="mt-1.5 max-w-3xl text-[0.9375rem] text-texto-suave">{etapa.resumo}</p>
         </div>
@@ -124,6 +126,8 @@ const curto = (hash: string | null) => (hash ? `${hash.slice(0, 12)}…` : "iní
 export default function PaginaDemonstracao() {
   const demo = montarDemonstracao();
   const { trilha } = demo;
+  const totalCiclo = demo.etapas.filter((e) => e.bloco === "ciclo").length;
+  const totalGestao = demo.etapas.length - totalCiclo;
 
   return (
     <div className="min-h-screen bg-fundo">
@@ -141,7 +145,7 @@ export default function PaginaDemonstracao() {
           </div>
           <h1 className="mt-10 max-w-3xl font-serif text-[2rem] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[2.5rem]">Uma compra pública, do plano anual ao pagamento.</h1>
           <p className="mt-4 max-w-2xl text-base text-slate-300">
-            A {demo.orgao} precisa trocar computadores. Acompanhe o mesmo processo em cinco etapas: em cada uma, o que o servidor informa, o que o sistema calcula e em que a regra se apoia.
+            A {demo.orgao} precisa trocar computadores. Acompanhe o mesmo processo em cinco etapas e, depois, os módulos de gestão do contrato: em cada um, o que o servidor informa, o que o sistema calcula e em que a regra se apoia.
           </p>
           <p className="mt-3 max-w-2xl text-sm text-slate-400">Os números abaixo não foram digitados nesta página: saem dos mesmos motores de cálculo que rodam no sistema, aplicados aos dados fictícios do caso.</p>
         </div>
@@ -172,7 +176,7 @@ export default function PaginaDemonstracao() {
           </dl>
         </section>
 
-        {demo.etapas.map((e) => <Etapa key={e.id} etapa={e} />)}
+        {demo.etapas.map((e) => <Etapa key={e.id} etapa={e} totalCiclo={totalCiclo} totalGestao={totalGestao} />)}
 
         <section id="trilha" aria-labelledby="trilha-titulo" className="scroll-mt-16 border-t border-borda-forte pt-8">
           <h2 id="trilha-titulo" className="font-serif text-2xl font-semibold tracking-[-0.01em] text-texto">O que fica registrado</h2>
