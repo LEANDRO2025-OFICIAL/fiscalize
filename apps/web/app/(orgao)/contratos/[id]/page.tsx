@@ -90,6 +90,8 @@ export default async function PaginaContrato({ params, searchParams }: { params:
 
       <CicloContratacao elos={elos} />
 
+      <p className="mb-4 text-sm"><Link href={`/contratos/${c.id}/linha-do-tempo`} className="font-medium text-primario hover:underline">Linha do tempo</Link></p>
+
       {sessao.papel !== "fornecedor" && (
         <BaixarRelatorioFiscalizacao contratoId={c.id} competenciaInicial={medicoes.at(-1)?.competencia} />
       )}
