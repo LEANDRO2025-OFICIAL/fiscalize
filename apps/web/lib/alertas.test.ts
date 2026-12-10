@@ -77,4 +77,14 @@ describe("montarAlertas", () => {
     const g = { origem: "garantia" as const, id: "g1", titulo: "Vencimento da garantia contratual (contrato 01/2026)", data: "2026-06-10", href: "/contratos/c1#garantia" };
     expect(montarAlertas({ ...vazio, prazos: [g] }, HOJE)).toMatchObject([{ nivel: "critico", origem: "garantia" }]);
   });
+
+  it("riscos abertos: crítico vira crítico, alto vira atenção, médio, mitigado e contrato encerrado ficam fora", () => {
+    const r = (probabilidade: number, impacto: number, situacao = "aberto", descricao = "R") => ({ contratoId: "c1", descricao, probabilidade, impacto, situacao });
+    const com = (riscos: NonNullable<DadosAlertas["riscos"]>, c = contrato()) => montarAlertas({ ...vazio, contratos: [c], riscos }, HOJE);
+    expect(com([r(5, 5)])).toMatchObject([{ nivel: "critico", origem: "risco_contrato", href: "/contratos/c1#riscos", titulo: "Contrato 01/2026: risco crítico em aberto (R)" }]);
+    expect(com([r(2, 5)])).toMatchObject([{ nivel: "atencao", origem: "risco_contrato", titulo: "Contrato 01/2026: risco alto em aberto (R)" }]);
+    expect(com([r(3, 3), r(5, 5, "mitigado"), r(5, 5, "encerrado")])).toEqual([]);
+    expect(com([r(5, 5)], contrato({ situacao: "encerrado" }))).toEqual([]);
+    expect(com([r(5, 5, "aberto", "x".repeat(100))])[0]!.titulo).toContain("...");
+  });
 });
