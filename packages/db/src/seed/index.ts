@@ -6,10 +6,11 @@ import { db, pool } from "../client";
 import { registrarEvento } from "../auditoria";
 import { hashSenha } from "../senha";
 import { validarSeed } from "../config-segura";
+import { semearCiclo } from "./ciclo";
 import { organizacao, unidade, usuario, contrato, itemContratado, designacao, obrigacao, medicao, recebimento, evidencia } from "../schema";
 
-// Dados de demonstração (fictícios). Coordenadas são pontos aproximados em Antônio João/MS:
-// o fiscal ajusta o ponto exato no mapa 3D do contrato.
+// Dados de demonstração (fictícios), num "Município Exemplo" que não existe. As coordenadas só servem
+// para o mapa 3D ter pontos próximos entre si; o fiscal ajusta o ponto exato no mapa do contrato.
 
 // ---------- geradores de arquivos de exemplo ----------
 function crc32(buf: Buffer) {
@@ -121,18 +122,18 @@ interface Def {
 
 const CATALOGO: Def[] = [
   {
-    numero: "CT-2025-001", objeto: "Pavimentação asfáltica da Av. Marechal Rondon", categoria: "engenharia",
+    numero: "CT-2025-001", objeto: "Pavimentação asfáltica da Avenida Central", categoria: "engenharia",
     fornecedor: "Construtora Pantanal Obras Ltda", cnpj: "12.345.678/0001-95", valor: 500000, assinatura: "2025-01-15", fim: "2027-03-31", situacao: "vigente",
-    endereco: "Av. Marechal Rondon, Centro, Antônio João - MS", lat: -22.1915, lon: -55.9521,
+    endereco: "Avenida Central, Centro, Município Exemplo", lat: -22.1915, lon: -55.9521,
     itens: [["Fresagem e regularização da base", "m²", 4000, 12.5], ["CBUQ - capa asfáltica e=5cm", "m²", 10000, 31], ["Sinalização horizontal", "m", 3200, 4.7], ["Drenagem superficial (meio-fio e sarjeta)", "m", 1800, 36]],
     obrigacoes: [["relatorio", "Relatório fotográfico mensal de execução", 30], ["entrega", "Laudo de controle tecnológico do CBUQ", 45], ["servico", "Garantia da obra por 5 anos (art. 618 CC)", 1825]],
     medicoes: [{ competencia: "2026-07-01", situacao: "aprovada", fracao: 0.22 }, { competencia: "2026-08-01", situacao: "aprovada", fracao: 0.26, glosa: [3180.4, "Espessura da capa abaixo de 5 cm no trecho 3"] }, { competencia: "2026-09-01", situacao: "submetida", fracao: 0.24 }],
     portaria: "Portaria nº 101/2025",
   },
   {
-    numero: "CT-2025-002", objeto: "Reforma e ampliação da Escola Municipal Nossa Senhora Aparecida", categoria: "engenharia",
+    numero: "CT-2025-002", objeto: "Reforma e ampliação da Escola Municipal Ipê Amarelo (fictícia)", categoria: "engenharia",
     fornecedor: "Alvorada Engenharia e Construções S/A", cnpj: "23.456.789/0001-06", valor: 1250000, assinatura: "2025-03-10", fim: "2026-12-20", situacao: "vigente",
-    endereco: "Rua Antônio João, 450, Centro, Antônio João - MS", lat: -22.1948, lon: -55.9468,
+    endereco: "Rua dos Ipês, 450, Centro, Município Exemplo", lat: -22.1948, lon: -55.9468,
     itens: [["Demolição e remoção de entulho", "m³", 180, 95], ["Alvenaria e estrutura da ampliação (4 salas)", "m²", 260, 1650], ["Cobertura em telha termoacústica", "m²", 420, 230], ["Instalações elétricas e lógica", "vb", 1, 148000], ["Acessibilidade (rampas e sanitários PCD)", "vb", 1, 92000]],
     obrigacoes: [["relatorio", "Diário de obra assinado pelo responsável técnico", 7], ["entrega", "ART/RRT de execução", 15], ["entrega", "As built e habite-se ao final", 30]],
     medicoes: [{ competencia: "2026-06-01", situacao: "aprovada", fracao: 0.2 }, { competencia: "2026-07-01", situacao: "aprovada", fracao: 0.25 }, { competencia: "2026-08-01", situacao: "aprovada", fracao: 0.22, glosa: [11250, "Serviço de cobertura sem ART complementar"] }, { competencia: "2026-09-01", situacao: "rascunho", fracao: 0.18 }],
@@ -141,7 +142,7 @@ const CATALOGO: Def[] = [
   {
     numero: "CT-2026-003", objeto: "Construção da Unidade Básica de Saúde do Bairro Vila Nova", categoria: "engenharia",
     fornecedor: "Horizonte Construtora Ltda", cnpj: "34.567.890/0001-17", valor: 2480000, assinatura: "2026-02-02", fim: "2027-08-02", situacao: "vigente",
-    endereco: "Rua das Palmeiras, 120, Vila Nova, Antônio João - MS", lat: -22.1887, lon: -55.9433,
+    endereco: "Rua das Palmeiras, 120, Vila Nova, Município Exemplo", lat: -22.1887, lon: -55.9433,
     itens: [["Terraplenagem e fundações", "m²", 540, 410], ["Estrutura e vedação", "m²", 540, 2150], ["Instalações hidrossanitárias e gases medicinais", "vb", 1, 310000], ["Acabamentos e pintura", "m²", 540, 780], ["Paisagismo e calçadas", "vb", 1, 96000]],
     obrigacoes: [["relatorio", "Relatório mensal de avanço físico-financeiro", 30], ["entrega", "Projeto executivo aprovado pela Vigilância Sanitária", 60]],
     medicoes: [{ competencia: "2026-08-01", situacao: "aprovada", fracao: 0.12 }, { competencia: "2026-09-01", situacao: "submetida", fracao: 0.14 }],
@@ -284,6 +285,9 @@ async function main() {
     }
     console.log("populado:", d.numero);
   }
+
+  // ---------- ciclo da contratação (PCA, fase preparatória, licitação, determinações) ----------
+  await semearCiclo(org, ids);
 
   console.log("seed concluido");
   await pool.end();
