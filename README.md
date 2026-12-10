@@ -1,22 +1,80 @@
 <p align="center"><img src="docs/imagens/banner.png" alt="CicloGov: ciclo das contratações públicas, com o módulo Fiscalize para contratos e medições" width="100%"></p>
 
-# CicloGov — Open-source suite for the Brazilian public procurement cycle
+# CicloGov: open-source suite for the Brazilian public procurement cycle
 
 [![CI](https://github.com/LEANDRO2025-OFICIAL/fiscalize/actions/workflows/ci.yml/badge.svg)](https://github.com/LEANDRO2025-OFICIAL/fiscalize/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Node.js 20+](https://img.shields.io/badge/node-20+-green.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
 
-> **EN** — CicloGov is an open-source suite for Brazilian public bodies to run the whole procurement cycle under **Law 14.133/2021**: planning (annual procurement plan with risk matrix), contracts and measurements (the **Fiscalize** module: fiscal designation, per-item balance, glosa, approval with segregation of duties, receipt, SHA-256 evidence, geolocated occurrences, 3D works map and a PDF dossier for the Court of Accounts), audit-body determinations (TCU/TCE/CGU follow-up with deadlines and evidence) and PNCP integration. Multi-tenant with PostgreSQL Row-Level Security and a hash-chained, tamper-evident audit trail. Maintained by [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL).
+> **EN:** CicloGov is an open-source suite for Brazilian public bodies to run the procurement cycle under **Law 14.133/2021**, from the annual procurement plan to contract oversight. It also covers audit-body determinations (TCU/TCE/CGU follow-up) and PNCP integration. Data is isolated per body with PostgreSQL Row-Level Security, and every change goes into a hash-chained, tamper-evident audit trail. Maintained by [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL).
 
 O CicloGov é uma suíte de código aberto para órgãos públicos gerenciarem o ciclo das contratações públicas sob a Lei nº 14.133/2021. O Fiscalize é o módulo de contratos e medições da suíte.
 
-- **Planejamento** — plano de contratações anual por exercício, itens com classe de risco calculada (criticidade, dependência, histórico e folga) e relatório de risco versionado; cadastro de licitações e sinais de risco no RadarCompras.
-- **Contratos (Fiscalize)** — cadastro de contratos e itens, designação de fiscais, medições com saldo por item, glosas, recebimentos, registro de ocorrências com foto e geolocalização e mapa de obras. O módulo reúne evidências com SHA-256 e gera o dossiê em PDF para o Tribunal de Contas. O modo Empresa permite ao fornecedor consultar os próprios contratos.
-- **Determinações** — recomendações do TCU, do TCE, da CGU e da auditoria interna com responsável, prazo, situação, reincidência e evidências versionadas com SHA-256. O pacote de domínio inclui o MonitorTCE, com extração de itens de deliberações, cálculo de prazos e planos de ação.
-- **PNCP** — consulta e importação de contratos públicos do órgão a partir do Portal Nacional de Contratações Públicas.
+## Princípios
 
-A suíte usa segregação de funções na aprovação de medições e isolamento de dados por órgão com Row-Level Security (RLS) no PostgreSQL.
+- **Tudo é minuta.** O software redige documentos em Word (ABNT) e Markdown para revisão humana. Ele não assina nem protocola nada.
+- **Citação legal conferida na fonte.** Os artigos citados nas minutas e nas regras de conferência foram verificados na fonte oficial.
+- **Isolamento por órgão.** Cada órgão só acessa os próprios dados, por Row-Level Security (RLS) no PostgreSQL.
+- **Trilha de auditoria com hash encadeado.** Cada evento guarda o hash do anterior, e a verificação aponta onde a corrente foi alterada.
+
+## Funcionalidades
+
+Os módulos seguem o ciclo da contratação.
+
+### Planejamento
+
+- Plano de contratações anual por exercício, com importação do PCA a partir do PNCP.
+- Itens com classe de risco calculada (criticidade, dependência, histórico e folga) e relatório de risco versionado.
+
+### Fase preparatória
+
+- Minutas de Estudo Técnico Preliminar (ETP), Termo de Referência (TR) e edital, em Word ABNT e Markdown.
+
+### Licitação
+
+- Cadastro de licitação pela tela, com validação que recusa dados inválidos em vez de truncá-los.
+- Contrato gerado a partir da licitação, ligando a contratação à fiscalização.
+- Conciliação com o PNCP e sinais de risco no RadarCompras.
+
+### Contrato e fiscalização (Fiscalize)
+
+- Cadastro de contratos e itens, designação de fiscais e minuta de contrato em Word.
+- Planilha orçamentária em CSV, com curva ABC e destaque dos itens da classe A nas medições.
+- Medições com saldo por item, glosas, recebimentos e minutas de termo de recebimento provisório e definitivo.
+- Ocorrências com foto e geolocalização, evidências com SHA-256 e mapa de obras.
+- Minutas de relatório de fiscalização mensal e de notificação ao contratado, a partir de ocorrência ou penalidade.
+- Linha do tempo do contrato.
+- Controle do limite de acréscimos e supressões por aditivo (art. 125 da Lei 14.133/2021).
+- Apoio à prorrogação de contratos contínuos (arts. 106 e 107), com alerta de vigência.
+- Conferência de dosimetria e prazo de defesa das sanções (arts. 156 e 157).
+- Dossiê em PDF para o Tribunal de Contas e modo Empresa, em que o fornecedor consulta os próprios contratos.
+
+### Controle e gestão
+
+- Painel do ciclo da contratação na tela inicial, com números do órgão.
+- Central de alertas e agenda de prazos unificada, com exportação em calendário .ics e cadastro de feriados do órgão.
+- Busca global com resultados agrupados.
+- Painel de concentração de contratos por fornecedor, com índice HHI.
+- Relatório gerencial mensal do órgão em Word ABNT.
+- Exportação CSV das listas principais, com proteção contra injeção de fórmula.
+- Determinações do TCU, do TCE, da CGU e da auditoria interna, com responsável, prazo, reincidência e evidências versionadas. O pacote de domínio inclui o MonitorTCE.
+
+A aprovação de medições usa segregação de funções.
+
+## English summary
+
+Everything is a draft: the software does not sign or file anything, and legal citations are checked against the official source. Features follow the procurement cycle.
+
+**Planning.** Annual procurement plan by fiscal year, with PCA import from PNCP, calculated item risk class and a versioned risk report.
+
+**Preparatory phase.** Draft preliminary technical study (ETP), terms of reference (TR) and tender notice, exported to Word (ABNT format) and Markdown.
+
+**Tender.** Tender registration through the UI with strict validation, contract generated from the tender, PNCP reconciliation and risk signals in RadarCompras.
+
+**Contract and oversight (Fiscalize).** Contracts and items, fiscal designation, draft contract, budget spreadsheet (CSV) with ABC curve, measurements with per-item balance and deductions, provisional and definitive receipt drafts, geolocated occurrences, SHA-256 evidence and a works map. It also drafts the monthly oversight report and the notice to the contractor. Controls include the cap on additions and reductions per amendment (art. 125), support for extending continuous contracts (arts. 106 and 107), and a check of sanction proportionality and defense deadlines (arts. 156 and 157). A contract timeline and a PDF dossier for the Court of Accounts are included.
+
+**Control and management.** Procurement cycle dashboard, alerts center, unified deadline calendar with .ics export and per-body holidays, global search, supplier concentration (HHI), monthly management report in Word, CSV export protected against formula injection, and follow-up of audit-body determinations.
 
 [Demonstração online com dados fictícios](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/demo/fiscalize/) · [Página do produto na LS AGI Brasil](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/produtos/fiscalize.html)
 
@@ -58,12 +116,12 @@ pnpm test:e2e      # testes de ponta a ponta com Playwright
 ## Arquitetura
 
 O monorepo usa pnpm workspaces.
-- `apps/web` — aplicação web em Next.js 16 (App Router)
-- `packages/db` — schema do Drizzle ORM, migrações e RLS
-- `packages/domain` — regras de negócio
-- `packages/audit` — SHA-256, JSON canônico e eventos de auditoria encadeados por hash
-- `e2e` — testes de ponta a ponta com Playwright
-- `docs` — documentação e vitrine do GitHub Pages
+- `apps/web`: aplicação web em Next.js 16 (App Router)
+- `packages/db`: schema do Drizzle ORM, migrações e RLS
+- `packages/domain`: regras de negócio
+- `packages/audit`: SHA-256, JSON canônico e eventos de auditoria encadeados por hash
+- `e2e`: testes de ponta a ponta com Playwright
+- `docs`: documentação e vitrine do GitHub Pages
 
 ## Como contribuir
 
@@ -79,6 +137,6 @@ O projeto usa a [licença MIT](./LICENSE).
 
 ## Mantenedor
 
-Leandro Santos — [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL) — lslicitacoes22@gmail.com
+Leandro Santos, [LEANDRO2025-OFICIAL](https://github.com/LEANDRO2025-OFICIAL), lslicitacoes22@gmail.com
 
 O CicloGov faz parte da iniciativa **LS AGI Brasil** de ferramentas abertas para contratações públicas.
