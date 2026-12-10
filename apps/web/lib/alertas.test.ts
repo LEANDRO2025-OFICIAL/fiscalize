@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { montarAlertas, type DadosAlertas } from "./alertas";
+
+const HOJE = "2026-06-15";
+const vazio: DadosAlertas = { prazos: [], medicoesSubmetidas: [], contratos: [], aditivos: [] };
+const prazo = (id: string, data: string) => ({ origem: "obrigacao" as const, id, titulo: `Prazo ${id}`, data, href: `/x/${id}` });
+const contrato = (o: Partial<DadosAlertas["contratos"][number]> = {}) => ({ id: "c1", numero: "01/2026", valorGlobal: 1000, dataAssinatura: "2026-01-01", dataFim: "2028-01-01", categoria: "bens", situacao: "vigente", ...o });
+
+describe("montarAlertas", () => {
+  it("sem dados, sem alertas", () => expect(montarAlertas(vazio, HOJE)).toEqual([]));
+
+  it("classifica prazos: vencido e hoje críticos, 7 dias atenção, 8+ dias fora", () => {
+    const r = montarAlertas({ ...vazio, prazos: [prazo("a", "2026-06-10"), prazo("b", HOJE), prazo("c", "2026-06-22"), prazo("d", "2026-06-23")] }, HOJE);
+    expect(r.map((x) => [x.nivel, x.titulo])).toEqual([
+      ["critico", "Prazo a. Vencido há 5 dias"],
+      ["critico", "Prazo b. Vence hoje"],
+      ["atencao", "Prazo c. Vence em 7 dias"],
+    ]);
+  });
+
+  it("medição submetida é atenção", () => {
+    const r = montarAlertas({ ...vazio, medicoesSubmetidas: [{ id: "m", contratoNumero: "01/2026", numero: 3, competencia: "2026-05-01" }] }, HOJE);
+    expect(r).toMatchObject([{ nivel: "atencao", origem: "medicao", href: "/medicoes" }]);
+  });
+
+  it("aditivos: excedido crítico, >=80% atenção, abaixo disso nada", () => {
+    const base = { ...vazio, contratos: [contrato()] };
+    const com = (valor: number) => montarAlertas({ ...base, aditivos: [{ contratoId: "c1", tipo: "acrescimo", valor }] }, HOJE);
+    expect(com(300)[0]).toMatchObject({ nivel: "critico", origem: "aditivo" });
+    expect(com(200)[0]).toMatchObject({ nivel: "atencao", origem: "aditivo" });
+    expect(com(100)).toEqual([]);
+  });
+
+  it("contrato encerrado não gera alerta de aditivo nem de prorrogação", () => {
+    const r = montarAlertas({ ...vazio, contratos: [contrato({ situacao: "encerrado", categoria: "servico", dataFim: "2026-07-01" })], aditivos: [{ contratoId: "c1", tipo: "acrescimo", valor: 900 }] }, HOJE);
+    expect(r).toEqual([]);
+  });
+
+  it("prorrogação urgente só para contínuo vigente entre 8 e 60 dias", () => {
+    const de = (dataFim: string, categoria = "servico") => montarAlertas({ ...vazio, contratos: [contrato({ dataFim, categoria })] }, HOJE);
+    expect(de("2026-08-14")).toMatchObject([{ nivel: "atencao", origem: "prorrogacao" }]); // 60 dias
+    expect(de("2026-08-15")).toEqual([]); // 61 dias
+    expect(de("2026-06-20")).toEqual([]); // até 7 dias é da agenda
+    expect(de("2026-08-01", "bens")).toEqual([]);
+  });
+
+  it("ordena crítico primeiro, depois por data, e limita a 50", () => {
+    const r = montarAlertas({ ...vazio, prazos: [prazo("p7", "2026-06-16"), prazo("v2", "2026-06-12"), prazo("v1", "2026-06-01")] }, HOJE);
+    expect(r.map((x) => x.href)).toEqual(["/x/v1", "/x/v2", "/x/p7"]);
+    const muitos = Array.from({ length: 80 }, (_, i) => prazo(`n${i}`, "2026-06-01"));
+    expect(montarAlertas({ ...vazio, prazos: muitos }, HOJE)).toHaveLength(50);
+  });
+});

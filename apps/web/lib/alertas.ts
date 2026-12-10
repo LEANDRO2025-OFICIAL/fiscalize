@@ -1,0 +1,111 @@
+import { cache } from "react";
+import { and, eq, inArray } from "drizzle-orm";
+import { comOrganizacao } from "@contratacao/db/client";
+import { aditivo, contrato, medicao } from "@contratacao/db/schema";
+import { aditivos as dominioAditivos, agenda, prorrogacao as dominioProrrogacao } from "@contratacao/domain";
+import { buscarPrazosAgenda } from "@/lib/agenda";
+
+export type NivelAlerta = "critico" | "atencao";
+export type OrigemAlerta = agenda.OrigemPrazo | "medicao" | "aditivo" | "prorrogacao";
+
+export interface Alerta {
+  nivel: NivelAlerta;
+  titulo: string;
+  href: string;
+  origem: OrigemAlerta;
+  /** AAAA-MM-DD usada na ordenação (prazo, competência ou fim da vigência). */
+  data: string;
+}
+
+export interface DadosAlertas {
+  prazos: agenda.PrazoAgenda[];
+  medicoesSubmetidas: { id: string; contratoNumero: string; numero: number; competencia: string }[];
+  contratos: { id: string; numero: string; valorGlobal: string | number; dataAssinatura: string; dataFim: string; categoria: string; situacao: string }[];
+  aditivos: { contratoId: string; tipo: string; valor: string | number }[];
+}
+
+export const LIMITE_ALERTAS = 50;
+const URGENCIA_PRORROGACAO_DIAS = 60;
+
+function plural(n: number, s: string, p: string) {
+  return `${n} ${n === 1 ? s : p}`;
+}
+
+// Função pura: sem relógio nem banco. "hoje" é AAAA-MM-DD.
+export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
+  const alertas: Alerta[] = [];
+
+  for (const p of agenda.consolidarPrazos(dados.prazos, hoje)) {
+    if (p.situacao === "vencido") {
+      alertas.push({ nivel: "critico", origem: p.origem, href: p.href, data: p.data, titulo: `${p.titulo}. Vencido há ${plural(-p.diasRestantes, "dia", "dias")}` });
+    } else if (p.situacao === "hoje") {
+      alertas.push({ nivel: "critico", origem: p.origem, href: p.href, data: p.data, titulo: `${p.titulo}. Vence hoje` });
+    } else if (p.situacao === "7dias") {
+      alertas.push({ nivel: "atencao", origem: p.origem, href: p.href, data: p.data, titulo: `${p.titulo}. Vence em ${plural(p.diasRestantes, "dia", "dias")}` });
+    }
+  }
+
+  for (const m of dados.medicoesSubmetidas) {
+    alertas.push({ nivel: "atencao", origem: "medicao", href: "/medicoes", data: m.competencia.slice(0, 10), titulo: `Medição ${m.numero} do contrato ${m.contratoNumero} aguardando decisão` });
+  }
+
+  const porContrato = new Map<string, DadosAlertas["aditivos"]>();
+  for (const a of dados.aditivos) porContrato.set(a.contratoId, [...(porContrato.get(a.contratoId) ?? []), a]);
+
+  for (const c of dados.contratos) {
+    if (c.situacao === "encerrado") continue;
+    const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: c.valorGlobal, aditivos: porContrato.get(c.id) ?? [], reforma: false });
+    const href = `/contratos/${c.id}/aditivos`;
+    const itens: [string, dominioAditivos.SituacaoLimite, number, number][] = [
+      ["acréscimos", lim.situacaoAcrescimo, lim.percAcrescimo, lim.limiteAcrescimo],
+      ["supressões", lim.situacaoSupressao, lim.percSupressao, lim.limiteSupressao],
+    ];
+    for (const [rot, sit, perc, teto] of itens) {
+      if (sit === "ok") continue;
+      const pc = perc.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      alertas.push({
+        nivel: sit === "excedido" ? "critico" : "atencao", origem: "aditivo", href, data: c.dataFim,
+        titulo: sit === "excedido" ? `Contrato ${c.numero}: limite de ${rot} excedido (${pc}% de ${teto}%)` : `Contrato ${c.numero}: ${rot} em ${pc}% do limite de ${teto}%`,
+      });
+    }
+
+    // Até 7 dias a agenda já avisa o fim da vigência; aqui entra só a faixa seguinte, até 60 dias.
+    if (c.situacao === "vigente" && dominioProrrogacao.presumirContinuo(c.categoria)) {
+      const p = dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: true, hoje });
+      if (p.diasParaFim > 7 && p.diasParaFim <= URGENCIA_PRORROGACAO_DIAS) {
+        alertas.push({ nivel: "atencao", origem: "prorrogacao", href: `/contratos/${c.id}#prorrogacao`, data: c.dataFim, titulo: `Contrato ${c.numero} (contínuo): prorrogação urgente, vigência termina em ${plural(p.diasParaFim, "dia", "dias")}` });
+      }
+    }
+  }
+
+  return alertas
+    .sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === "critico" ? -1 : 1) || a.data.localeCompare(b.data) || a.titulo.localeCompare(b.titulo))
+    .slice(0, LIMITE_ALERTAS);
+}
+
+// Carrega o que falta além da agenda (que já tem sua consulta) e monta a lista. Cache por requisição:
+// layout e página compartilham o mesmo resultado.
+export const buscarAlertas = cache(async (organizacaoId: string): Promise<Alerta[]> => {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const [prazos, extra] = await Promise.all([
+    buscarPrazosAgenda(organizacaoId),
+    comOrganizacao(organizacaoId, async (db) => {
+      const [contratos, submetidas, aditivos] = await Promise.all([
+        db.select({ id: contrato.id, numero: contrato.numero, valorGlobal: contrato.valorGlobal, dataAssinatura: contrato.dataAssinatura, dataFim: contrato.dataFim, categoria: contrato.categoria, situacao: contrato.situacao })
+          .from(contrato).where(eq(contrato.organizacaoId, organizacaoId)),
+        db.select({ id: medicao.id, contratoId: medicao.contratoId, numero: medicao.numero, competencia: medicao.competencia })
+          .from(medicao).where(and(eq(medicao.organizacaoId, organizacaoId), eq(medicao.situacao, "submetida"))),
+        db.select({ contratoId: aditivo.contratoId, tipo: aditivo.tipo, valor: aditivo.valor })
+          .from(aditivo).where(and(eq(aditivo.organizacaoId, organizacaoId), inArray(aditivo.tipo, ["acrescimo", "reducao"]))),
+      ]);
+      return { contratos, submetidas, aditivos };
+    }),
+  ]);
+  const numero = new Map(extra.contratos.map((c) => [c.id, c.numero]));
+  return montarAlertas({
+    prazos,
+    contratos: extra.contratos,
+    aditivos: extra.aditivos,
+    medicoesSubmetidas: extra.submetidas.map((m) => ({ id: m.id, numero: m.numero, competencia: m.competencia, contratoNumero: numero.get(m.contratoId) ?? "" })),
+  }, hoje);
+});
