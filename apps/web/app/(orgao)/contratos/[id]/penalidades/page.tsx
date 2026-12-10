@@ -23,12 +23,14 @@ const situacaoTom: Record<string, "alerta" | "sucesso" | "erro" | "primario"> = 
   cancelada: "erro"
 };
 
+const PODE_EMITIR = ["administrador", "controlador", "fiscal", "leitor"];
 const PODE_GERIR = ["administrador", "controlador", "fiscal"];
 
 export default async function PaginaPenalidades({ params }: { params: Promise<{ id: string }> }) {
   const { id: contratoId } = await params;
   const sessao = await getSessao();
   const podeGerir = PODE_GERIR.includes(sessao.papel);
+  const podeEmitir = PODE_EMITIR.includes(sessao.papel);
 
   const { penalidades, contratoBasico } = await comOrganizacao(sessao.organizacaoId, async (db) => {
     const [contratoData] = await db.select({
@@ -75,6 +77,7 @@ export default async function PaginaPenalidades({ params }: { params: Promise<{ 
               { rotulo: "Prazo Resposta" },
               { rotulo: "Situação" },
               ...(podeGerir ? [{ rotulo: "Decisão" }] : []),
+              ...(podeEmitir ? [{ rotulo: "Notificação" }] : []),
               { rotulo: "Criado em" }
             ]}>
               {penalidades.map((p) => (
@@ -96,6 +99,11 @@ export default async function PaginaPenalidades({ params }: { params: Promise<{ 
                       ) : (
                         <span className="text-xs text-texto-suave">—</span>
                       )}
+                    </td>
+                  )}
+                  {podeEmitir && (
+                    <td className="px-5 py-3.5">
+                      <a href={`/api/contratos/${contratoId}/notificacao?penalidade=${p.id}&formato=docx`} className="text-xs font-medium text-primario hover:underline">Minuta de notificação (Word)</a>
                     </td>
                   )}
                   <td className="px-5 py-3.5 tabular-nums">{formatarData(p.criadoEm)}</td>

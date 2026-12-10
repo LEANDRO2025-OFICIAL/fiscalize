@@ -15,6 +15,7 @@ export default async function PaginaOcorrencias() {
   return comOrganizacao(sessao.organizacaoId, async (db) => {
   const org = sessao.organizacaoId;
   const podeRegistrar = ["administrador", "controlador", "fiscal"].includes(sessao.papel);
+  const podeEmitir = ["administrador", "controlador", "fiscal", "leitor"].includes(sessao.papel);
   const contratos = await db.select({ id: contrato.id, numero: contrato.numero }).from(contrato).where(eq(contrato.organizacaoId, org)).orderBy(contrato.numero);
   const lista = await db.select({ o: ocorrencia, numero: contrato.numero, contratoId: contrato.id }).from(ocorrencia).innerJoin(contrato, eq(contrato.id, ocorrencia.contratoId)).where(eq(ocorrencia.organizacaoId, org)).orderBy(desc(ocorrencia.criadoEm)).limit(100);
   const abertas = lista.filter((x) => x.o.status === "aberta").length;
@@ -34,7 +35,7 @@ export default async function PaginaOcorrencias() {
                   <td className="px-5 py-3"><p className="font-medium">{tipos[o.tipo] ?? o.tipo}</p><p className="max-w-md text-texto-suave">{o.descricao}</p><p className="tabular text-xs text-texto-suave">{formatarDataHora(o.criadoEm)}{o.prazo && ` · prazo ${formatarData(o.prazo)}`}{o.latitude && ` · 📍 ${o.latitude}, ${o.longitude}`}</p>{o.resolucao && <p className="mt-1 text-xs text-sucesso">Resolução: {o.resolucao}</p>}</td>
                   <td className="px-5 py-3"><Selo tom={tom}>{rot}</Selo></td>
                   <td className="px-5 py-3"><Selo tom={o.status === "aberta" ? "alerta" : "sucesso"}>{o.status === "aberta" ? "Aberta" : "Resolvida"}</Selo></td>
-                  <td className="px-5 py-3">{o.status === "aberta" && podeRegistrar && <ResolverOcorrencia id={o.id} />}</td>
+                  <td className="px-5 py-3">{o.status === "aberta" && podeRegistrar && <ResolverOcorrencia id={o.id} />}{o.status === "aberta" && podeEmitir && <a href={`/api/contratos/${contratoId}/notificacao?ocorrencia=${o.id}&formato=docx`} className="mt-2 block text-xs font-medium text-primario hover:underline">Minuta de notificação (Word)</a>}</td>
                 </tr>
               );
             })}
