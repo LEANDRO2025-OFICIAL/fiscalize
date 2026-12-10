@@ -9,6 +9,8 @@ import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/
 import { MapaObra } from "@/components/mapa-obra";
 import { EnviarEvidencia } from "@/components/enviar-evidencia";
 import { EditorItens, DesignarFiscal } from "@/components/gestao-contrato";
+import { NaturezaContrato } from "@/components/natureza-contrato";
+import { continuoParaEntrada } from "@/lib/natureza-contrato";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fiscalizacao";
 import { carregarCiclo } from "@/lib/ciclo-carga";
@@ -19,7 +21,7 @@ const medSel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submet
 
 export default async function PaginaContrato({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ reforma?: string }> }) {
   const { id } = await params;
-  const reforma = (await searchParams).reforma === "1";
+  const simulaReforma = (await searchParams).reforma === "1";
   const sessao = await getSessao();
   return comOrganizacao(sessao.organizacaoId, async (db) => {
   const org = sessao.organizacaoId;
@@ -37,6 +39,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
     db.select({ n: count() }).from(penalidade).where(and(eq(penalidade.contratoId, id), eq(penalidade.organizacaoId, org))),
   ]);
   const adits = await db.select({ tipo: aditivo.tipo, valor: aditivo.valor }).from(aditivo).where(and(eq(aditivo.contratoId, id), eq(aditivo.organizacaoId, org)));
+  const reforma = dominioAditivos.reformaEfetiva(c.reformaEdificioEquipamento, simulaReforma);
   const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: c.valorGlobal, aditivos: adits, reforma });
   const piorLimite = lim.situacaoAcrescimo === "excedido" || lim.situacaoSupressao === "excedido" ? "excedido" : lim.situacaoAcrescimo === "atencao" || lim.situacaoSupressao === "atencao" ? "atencao" : "ok";
   const elos = await carregarCiclo(db, org, sessao.papel, { contratoId: c.id });
@@ -44,10 +47,10 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
   const podeEditar = ["administrador", "controlador", "fiscal"].includes(sessao.papel);
   const ehObra = c.categoria === "engenharia";
-  // Não há campo "contínuo" no cadastro: a natureza "servico" é presumida contínua, e a data de assinatura é a referência de início.
-  const continuoPresumido = dominioProrrogacao.presumirContinuo(c.categoria);
+  // Contínuo vale pelo cadastro quando informado; só sem a informação cai na presunção pela natureza ("servico"). A data de assinatura é a referência de início.
+  const natureza = dominioProrrogacao.resolverContinuo(c.continuo, c.categoria);
   const prorr = c.situacao === "vigente"
-    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: continuoPresumido, hoje: new Date().toISOString().slice(0, 10) })
+    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: natureza.continuo, hoje: new Date().toISOString().slice(0, 10) })
     : null;
   const janelaSel = { antecipada: ["neutro", "Janela antecipada"], planejar: ["alerta", "Hora de planejar"], urgente: ["erro", "Urgente"], vencido: ["erro", "Prazo vencido"] } as const;
   const medido = medicoes.filter((m) => m.situacao === "aprovada").reduce((s, m) => s + Number(m.valorLiquido), 0);
@@ -62,8 +65,9 @@ export default async function PaginaContrato({ params, searchParams }: { params:
         acao={
           <div className="flex items-center gap-3">
             <Selo tom={c.situacao === "vigente" ? "sucesso" : c.situacao === "suspenso" ? "alerta" : "neutro"}>{c.situacao}</Selo>
+            {c.reformaEdificioEquipamento && <Selo tom="primario">Reforma de edifício ou de equipamento</Selo>}
             {piorLimite !== "ok" && (
-              <Link href={`/contratos/${c.id}/aditivos${reforma ? "?reforma=1" : ""}`} title="Limite de alterações do art. 125 da Lei 14.133/2021">
+              <Link href={`/contratos/${c.id}/aditivos${simulaReforma ? "?reforma=1" : ""}`} title="Limite de alterações do art. 125 da Lei 14.133/2021">
                 <Selo tom={piorLimite === "excedido" ? "erro" : "alerta"}>{piorLimite === "excedido" ? "Limite de aditivos excedido" : "Aditivos perto do limite"}</Selo>
               </Link>
             )}
@@ -106,11 +110,13 @@ export default async function PaginaContrato({ params, searchParams }: { params:
         <div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-primario" style={{ width: `${pct}%` }} /></div>
       </div>
 
+      {podeEditar && <NaturezaContrato contratoId={c.id} continuoInicial={continuoParaEntrada(c.continuo)} reformaInicial={c.reformaEdificioEquipamento} />}
+
       {prorr && sessao.papel !== "fornecedor" && (
         <Cartao titulo="Prorrogação (art. 107)" id="prorrogacao" className="mt-6" acao={<Selo tom={janelaSel[prorr.janela][0]}>{janelaSel[prorr.janela][1]}</Selo>}>
           <div className="px-5 py-4 text-sm">
             {prorr.aviso && <p role="status" className="mb-3 rounded-lg bg-alerta-suave px-3 py-2 text-alerta">{prorr.aviso}</p>}
-            <p className="mb-3 text-xs text-texto-suave">Contínuo: presumido pela natureza ({c.categoria}); confira. Início da contagem: data de assinatura.</p>
+            <p className="mb-3 text-xs text-texto-suave">{natureza.presumido ? `Contínuo: presumido pela natureza (${c.categoria}); confira. ` : `Contínuo: ${natureza.continuo ? "sim" : "não"}, conforme o cadastro. `}Início da contagem: data de assinatura.</p>
             <dl className="grid gap-4 sm:grid-cols-3">
               <div><dt className="text-xs text-texto-suave">Dias para o fim da vigência</dt><dd className="tabular font-medium">{prorr.diasParaFim < 0 ? `Vencido há ${-prorr.diasParaFim} dias` : `${prorr.diasParaFim} dias`}</dd></div>
               <div><dt className="text-xs text-texto-suave">Limite decenal</dt><dd className="tabular font-medium">{formatarData(prorr.limiteDecenal)}</dd></div>

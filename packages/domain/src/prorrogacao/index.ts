@@ -90,3 +90,12 @@ export function avaliarProrrogacao(e: EntradaProrrogacao): ResultadoProrrogacao 
 export function presumirContinuo(categoria: string): boolean {
   return categoria === "servico";
 }
+
+/**
+ * Resolve o caráter contínuo do contrato: o campo do cadastro vale quando informado (true ou false);
+ * só quando é nulo ou indefinido cai na presunção por categoria, marcada como presumida.
+ */
+export function resolverContinuo(continuo: boolean | null | undefined, categoria: string): { continuo: boolean; presumido: boolean } {
+  if (continuo === true || continuo === false) return { continuo, presumido: false };
+  return { continuo: presumirContinuo(categoria), presumido: true };
+}

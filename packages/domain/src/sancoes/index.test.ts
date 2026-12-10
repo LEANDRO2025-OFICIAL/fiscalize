@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classificarTipo, prazoDefesaMulta, validarSancao } from "./index";
+import { NOTA_FERIADOS, NOTA_FERIADOS_ORGAO, classificarTipo, prazoDefesaMulta, validarSancao } from "./index";
 
 const multa = (valorMulta: number) => validarSancao({ tipo: "multa", valorMulta, valorContrato: 100000 });
 
@@ -38,10 +38,14 @@ describe("prazoDefesaMulta (art. 157)", () => {
   it("começa no dia útil seguinte quando a intimação é na sexta", () => {
     expect(prazoDefesaMulta("2026-12-04").dataFinal).toBe("2026-12-25");
   });
-  it("exclui feriado informado e traz a nota", () => {
+  it("exclui feriado informado e troca a nota pela dos feriados do órgão", () => {
     const r = prazoDefesaMulta("2026-12-07", ["2026-12-25"]);
     expect(r.dataFinal).toBe("2026-12-29");
-    expect(r.nota).toMatch(/feriados locais não cadastrados/);
+    expect(r.nota).toBe(NOTA_FERIADOS_ORGAO);
+  });
+  it("lista vazia mantém a nota de feriados não cadastrados", () => {
+    expect(prazoDefesaMulta("2026-12-07", []).nota).toBe(NOTA_FERIADOS);
+    expect(prazoDefesaMulta("2026-12-07").nota).toMatch(/feriados locais não cadastrados/);
   });
 });
 

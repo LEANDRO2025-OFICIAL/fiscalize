@@ -17,6 +17,7 @@ export interface ResultadoSancao {
 }
 
 export const NOTA_FERIADOS = "feriados locais não cadastrados: confira o calendário do órgão";
+export const NOTA_FERIADOS_ORGAO = "considerados os feriados cadastrados pelo órgão; confira se o calendário está completo";
 
 const centavos = (v: number) => Math.round(v * 100);
 
@@ -75,5 +76,5 @@ export function prazoDefesaMulta(dataIntimacao: string, feriados: string[] = [])
     if (dow === 0 || dow === 6 || f.has(isoUtc(ms))) continue;
     contados++;
   }
-  return { dataFinal: isoUtc(ms), nota: NOTA_FERIADOS };
+  return { dataFinal: isoUtc(ms), nota: feriados.length === 0 ? NOTA_FERIADOS : NOTA_FERIADOS_ORGAO };
 }

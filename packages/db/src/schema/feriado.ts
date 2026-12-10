@@ -1,0 +1,3 @@
+import { date, index, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core"; import { organizacao } from "./organizacao";
+// Feriados do órgão (migração 0021): entram no prazo de defesa da multa.
+export const feriado = pgTable("feriado", { id: uuid("id").primaryKey().defaultRandom(), organizacaoId: uuid("organizacao_id").notNull().references(() => organizacao.id), data: date("data").notNull(), descricao: text("descricao").notNull(), criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow() }, (t) => [unique("feriado_organizacao_id_data_unique").on(t.organizacaoId, t.data), index("feriado_org_idx").on(t.organizacaoId)]);

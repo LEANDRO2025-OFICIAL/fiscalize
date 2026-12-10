@@ -7,7 +7,7 @@ import { sancoes } from "@contratacao/domain";
 const campo = "mt-1.5 w-full rounded-lg border border-borda-forte bg-white px-3 py-2.5 text-sm focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/25";
 const SUGESTOES_TIPO = ["Advertência", "Multa", "Impedimento de licitar e contratar", "Declaração de inidoneidade", "Retenção de pagamento", "Outra medida"];
 
-export function NovaPenalidade({ contratoId, valorContrato }: { contratoId: string; valorContrato: number }) {
+export function NovaPenalidade({ contratoId, valorContrato, feriados = [] }: { contratoId: string; valorContrato: number; feriados?: string[] }) {
   const router = useRouter();
   const [f, setF] = useState({ tipo: "", valor: "0", justificativa: "", baseLegal: "", prazoResposta: "", prazoMeses: "" });
   const [prazoManual, setPrazoManual] = useState(false);
@@ -17,7 +17,7 @@ export function NovaPenalidade({ contratoId, valorContrato }: { contratoId: stri
   const tipoSancao = sancoes.classificarTipo(f.tipo);
   const mesesNum = f.prazoMeses === "" ? undefined : Number(f.prazoMeses);
   const { avisos } = sancoes.validarSancao({ tipo: tipoSancao, valorMulta: valorNum, valorContrato, prazoMeses: mesesNum });
-  const sugestao = tipoSancao === "multa" ? sancoes.prazoDefesaMulta(new Date().toISOString().slice(0, 10)) : null;
+  const sugestao = tipoSancao === "multa" ? sancoes.prazoDefesaMulta(new Date().toISOString().slice(0, 10), feriados) : null;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const valor = e.target.value;
     if (k === "prazoResposta") setPrazoManual(valor !== "");
@@ -25,7 +25,7 @@ export function NovaPenalidade({ contratoId, valorContrato }: { contratoId: stri
       const novo = { ...v, [k]: valor };
       // Multa: sugere o prazo de defesa do art. 157 enquanto o campo não foi editado à mão.
       if (k === "tipo" && sancoes.classificarTipo(valor) === "multa" && !v.prazoResposta) {
-        novo.prazoResposta = sancoes.prazoDefesaMulta(new Date().toISOString().slice(0, 10)).dataFinal;
+        novo.prazoResposta = sancoes.prazoDefesaMulta(new Date().toISOString().slice(0, 10), feriados).dataFinal;
       }
       return novo;
     });

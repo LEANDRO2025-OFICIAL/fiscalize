@@ -43,7 +43,7 @@ const PODE_GERIR = ["administrador", "controlador", "fiscal"];
 
 export default async function PaginaAditivos({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ reforma?: string }> }) {
   const { id: contratoId } = await params;
-  const reforma = (await searchParams).reforma === "1";
+  const simulaReforma = (await searchParams).reforma === "1";
   const sessao = await getSessao();
   const podeGerir = PODE_GERIR.includes(sessao.papel);
 
@@ -53,6 +53,7 @@ export default async function PaginaAditivos({ params, searchParams }: { params:
       objeto: contrato.objeto,
       valorGlobal: contrato.valorGlobal,
       dataAssinatura: contrato.dataAssinatura,
+      reforma: contrato.reformaEdificioEquipamento,
     }).from(contrato).where(and(
       eq(contrato.id, contratoId),
       eq(contrato.organizacaoId, sessao.organizacaoId)
@@ -70,6 +71,8 @@ export default async function PaginaAditivos({ params, searchParams }: { params:
   });
 
   if (!contratoBasico) notFound();
+  const reformaCadastro = contratoBasico.reforma;
+  const reforma = dominioAditivos.reformaEfetiva(reformaCadastro, simulaReforma);
   const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: contratoBasico.valorGlobal, aditivos: aditivos.map((a) => ({ tipo: a.tipo, valor: a.valor })), reforma });
   const fimMaximo = dominioProrrogacao.avaliarProrrogacao({ dataInicio: contratoBasico.dataAssinatura, dataFimAtual: contratoBasico.dataAssinatura, continuo: true, hoje: contratoBasico.dataAssinatura }).novaDataFimMaxima;
   const proximoNumero = aditivos.reduce((m, a) => Math.max(m, a.numero), 0) + 1;
@@ -86,9 +89,13 @@ export default async function PaginaAditivos({ params, searchParams }: { params:
 
       <section className="mt-8">
         <Cartao titulo="Limite de alterações (art. 125 da Lei 14.133/2021)" acao={
-          <Link href={reforma ? `/contratos/${contratoId}/aditivos` : `/contratos/${contratoId}/aditivos?reforma=1`} className="text-sm font-medium text-primario hover:underline" aria-pressed={reforma}>
-            {reforma ? "Reforma de edifício ou de equipamento: sim (desativar)" : "Reforma de edifício ou de equipamento: não (ativar)"}
-          </Link>
+          reformaCadastro
+            ? <span className="text-sm font-medium text-texto-suave">Reforma de edifício ou de equipamento: sim (cadastro do contrato)</span>
+            : (
+              <Link href={simulaReforma ? `/contratos/${contratoId}/aditivos` : `/contratos/${contratoId}/aditivos?reforma=1`} className="text-sm font-medium text-primario hover:underline" aria-pressed={simulaReforma}>
+                {simulaReforma ? "Simulação de reforma de edifício ou de equipamento: ligada (desativar)" : "Reforma de edifício ou de equipamento: não (simular)"}
+              </Link>
+            )
         }>
           <div className="grid gap-6 px-5 py-4 sm:grid-cols-2">
             <BarraLimite rotulo="Acréscimos" valor={lim.acrescimos} perc={lim.percAcrescimo} limite={lim.limiteAcrescimo} situacao={lim.situacaoAcrescimo} saldo={lim.saldoAcrescimo} />
