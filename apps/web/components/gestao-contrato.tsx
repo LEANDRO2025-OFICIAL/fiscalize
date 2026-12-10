@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CSV_MODELO, lerNumero, lerPlanilhaCsv, type ErroLinha } from "@contratacao/domain/src/orcamento-obra";
+import { hojeISO } from "@contratacao/domain/src/hoje";
 
 const campo = "mt-1.5 w-full rounded-lg border border-borda-forte bg-white px-3 py-2 text-sm focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/25";
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -87,7 +88,7 @@ export function DesignarFiscal({ contratoId, fiscais, atualId }: { contratoId: s
   const router = useRouter();
   const [fiscalId, setFiscalId] = useState(atualId ?? fiscais[0]?.id ?? "");
   const [portaria, setPortaria] = useState("");
-  const [dataInicio, setDataInicio] = useState(new Date().toISOString().slice(0, 10));
+  const [dataInicio, setDataInicio] = useState(hojeISO());
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
 

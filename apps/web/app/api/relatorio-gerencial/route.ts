@@ -1,4 +1,4 @@
-import { gestao, planejamento } from "@contratacao/domain";
+import { gestao, hojeISO, planejamento } from "@contratacao/domain";
 import { documentoParaDocx } from "@contratacao/domain/src/planejamento/docx";
 import { carregarRelatorioGerencial } from "@/lib/relatorio-gerencial";
 import { getSessao } from "@/lib/sessao";
@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   if (!PODE_EMITIR.includes(sessao.papel)) return Response.json({ erro: "Sem permissão para emitir o relatório." }, { status: 403 });
 
   const consulta = new URL(request.url).searchParams;
-  const competencia = consulta.get("competencia") ?? new Date().toISOString().slice(0, 7);
+  const competencia = consulta.get("competencia") ?? hojeISO().slice(0, 7);
   const formato = consulta.get("formato") ?? "docx";
   if (!gestao.competenciaValida(competencia)) return Response.json({ erro: "Informe uma competência válida (AAAA-MM)." }, { status: 422 });
   if (formato !== "md" && formato !== "docx") return Response.json({ erro: "Informe o formato md ou docx." }, { status: 422 });

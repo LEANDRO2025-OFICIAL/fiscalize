@@ -3,7 +3,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, exercicios, itensPlano, medicao, planosContratacao, recomendacoesControle } from "@contratacao/db/schema";
-import { agenda, exportacao } from "@contratacao/domain";
+import { agenda, exportacao, hojeISO } from "@contratacao/domain";
 import { buscarPrazosAgenda } from "@/lib/agenda";
 import { getSessao } from "@/lib/sessao";
 
@@ -24,7 +24,7 @@ const rotuloRisco: Record<string, string> = { alto: "Alto", medio: "Médio", bai
 
 async function montar(lista: Lista, org: string): Promise<string> {
   const { gerarCsv } = exportacao;
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeISO();
   const hojeBr = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
 
   if (lista === "agenda") {
@@ -114,7 +114,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lista: 
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="ciclogov-${lista}-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "Content-Disposition": `attachment; filename="ciclogov-${lista}-${hojeISO()}.csv"`,
       "Cache-Control": "private, no-store",
     },
   });

@@ -1,4 +1,5 @@
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+import { hojeISO } from "@contratacao/domain/src/hoje";
 const data = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
 const dataHora = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
@@ -23,6 +24,6 @@ export function formatarCnpj(c: string) {
 
 export function diasAte(d: string) {
   const alvo = new Date(`${d.slice(0, 10)}T00:00:00Z`).getTime();
-  const hoje = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z").getTime();
+  const hoje = new Date(hojeISO() + "T00:00:00Z").getTime();
   return Math.round((alvo - hoje) / 86_400_000);
 }

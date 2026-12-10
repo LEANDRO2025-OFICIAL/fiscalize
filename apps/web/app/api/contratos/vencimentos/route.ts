@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
-import { calcularVencimentos } from "@contratacao/domain";
+import { calcularVencimentos, hojeISO } from "@contratacao/domain";
 import { contrato, obrigacao, designacao } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 
@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const diasJanela = Math.min(365, Math.max(1, Number(searchParams.get("dias") ?? 90) || 90));
   const sessao = await getSessao();
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeISO();
 
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     const [contratos, obrigacoes, designacoes] = await Promise.all([

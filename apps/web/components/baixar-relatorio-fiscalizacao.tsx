@@ -1,7 +1,8 @@
 import { Cartao } from "@/components/ui";
+import { hojeISO } from "@contratacao/domain/src/hoje";
 
 export function BaixarRelatorioFiscalizacao({ contratoId, competenciaInicial }: { contratoId: string; competenciaInicial: string | undefined }) {
-  const competencia = competenciaInicial?.slice(0, 7) ?? new Date().toISOString().slice(0, 7);
+  const competencia = competenciaInicial?.slice(0, 7) ?? hojeISO().slice(0, 7);
 
   return (
     <Cartao titulo="Relatório mensal de fiscalização" className="mt-6">

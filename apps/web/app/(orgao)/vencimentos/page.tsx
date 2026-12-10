@@ -3,7 +3,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, obrigacao, designacao } from "@contratacao/db/schema";
 import { eq, and } from "drizzle-orm";
 import { getSessao } from "@/lib/sessao";
-import { calcularVencimentos } from "@contratacao/domain";
+import { calcularVencimentos, hojeISO } from "@contratacao/domain";
 import { prorrogacao as dominioProrrogacao } from "@contratacao/domain/src";
 import { formatarData } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
@@ -17,7 +17,7 @@ const tipoRotulo: Record<string, string> = {
 
 export default async function PaginaVencimentos() {
   const sessao = await getSessao();
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeISO();
   const diasJanela = 90;
 
   const resultado = await comOrganizacao(sessao.organizacaoId, async (db) => {

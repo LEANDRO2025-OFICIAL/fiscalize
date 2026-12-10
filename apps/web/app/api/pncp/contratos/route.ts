@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { hojeISO } from "@contratacao/domain";
 
 const PODE_IMPORTAR = ["administrador", "controlador"];
 
@@ -38,8 +39,8 @@ export async function POST(request: Request) {
       fornecedorNome: "",
       fornecedorCnpj: "",
       valorGlobal: "0",
-      dataAssinatura: new Date().toISOString().slice(0, 10),
-      dataFim: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+      dataAssinatura: hojeISO(),
+      dataFim: hojeISO(new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)),
       situacao: "vigente",
       pncpNumeroControle,
       categoria: "servico",
