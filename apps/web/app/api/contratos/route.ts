@@ -6,6 +6,7 @@ import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, itemContratado, obrigacao } from "@contratacao/db/schema";
 import { LICITACAO_JA_TEM_CONTRATO, PODE_GERAR_CONTRATO, divergenciasDoVencedor } from "@/lib/contrato-da-licitacao";
 import { VIOLACAO_UNICIDADE, erroDoBanco } from "@/lib/erro-banco";
+import { validarNatureza } from "@/lib/natureza-contrato";
 import { carregarOrigemDoContrato } from "@/lib/origem-contrato";
 import { uuidValido } from "@/lib/planejamento-controle";
 import { getSessao } from "@/lib/sessao";
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
   if (licitacaoId && !uuidValido(licitacaoId)) return NextResponse.json({ erro: "Licitação inválida." }, { status: 422 });
   if (licitacaoId && pncp) return NextResponse.json({ erro: "O contrato importado do PNCP não é gerado a partir da licitação." }, { status: 422 });
 
+  const natureza = validarNatureza(b);
+  if (!natureza.ok) return NextResponse.json({ erro: natureza.erro }, { status: 422 });
+
   if (!numero || !objeto || !fornecedorNome) return NextResponse.json({ erro: "Preencha número, objeto e fornecedor." }, { status: 422 });
   if (cnpj.length !== 14 && cnpj.length !== 11) return NextResponse.json({ erro: "CNPJ/CPF do fornecedor inválido." }, { status: 422 });
   if (!["engenharia", "servico", "bens"].includes(categoria)) return NextResponse.json({ erro: "Natureza inválida." }, { status: 422 });
@@ -59,6 +63,7 @@ export async function POST(request: Request) {
   const [c] = await db.insert(contrato).values({
     organizacaoId: org, numero, objeto, categoria, fornecedorNome, fornecedorCnpj: cnpj, valorGlobal: valor.toFixed(2),
     dataAssinatura: assinatura, dataFim: fim, pncpNumeroControle: pncp, enderecoObra: categoria === "engenharia" ? endereco : null,
+    continuo: natureza.continuo, reformaEdificioEquipamento: natureza.reforma,
     fiscalId: sessao.papel === "fiscal" ? sessao.usuarioId : null,
     licitacaoId: origem?.licitacao.id ?? null, processoPreparatorioId: origem?.processo?.id ?? null,
   }).returning({ id: contrato.id });
@@ -66,7 +71,7 @@ export async function POST(request: Request) {
   // Item único inicial; os itens detalhados da planilha são cadastrados depois.
   await db.insert(itemContratado).values({ organizacaoId: org, contratoId: c!.id, descricao: objeto.slice(0, 200), unidadeMedida: "vb", quantidadeTotal: "1", valorUnitario: valor.toFixed(2), ordem: 1 });
   if (!origem) {
-    await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId, payload: { numero, valor, origem: pncp ? "pncp" : "manual", pncp } }, db);
+    await registrarEvento({ organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId, payload: { numero, valor, origem: pncp ? "pncp" : "manual", pncp, continuo: natureza.continuo, reformaEdificioEquipamento: natureza.reforma } }, db);
     return NextResponse.json({ id: c!.id }, { status: 201 });
   }
 
@@ -78,7 +83,7 @@ export async function POST(request: Request) {
   await registrarEvento({
     organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId,
     payload: {
-      numero, valor, origem: "licitacao", licitacaoId: origem.licitacao.id, licitacaoNumero: origem.licitacao.numero,
+      numero, valor, continuo: natureza.continuo, reformaEdificioEquipamento: natureza.reforma, origem: "licitacao", licitacaoId: origem.licitacao.id, licitacaoNumero: origem.licitacao.numero,
       processoPreparatorioId: origem.processo?.id ?? null, lanceVencedorId: origem.vencedor?.id ?? null,
       // O que o usuário alterou em relação ao lance vencedor registrado fica na trilha.
       divergeDoVencedor: divergenciasDoVencedor(origem.vencedor, { fornecedorCnpj: cnpj, valorGlobal: valor }),

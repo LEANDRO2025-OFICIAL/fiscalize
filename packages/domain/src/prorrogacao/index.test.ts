@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avaliarProrrogacao, janelaPorDias, presumirContinuo, somarAnos, AVISO_NAO_CONTINUO } from "./index";
+import { avaliarProrrogacao, janelaPorDias, presumirContinuo, resolverContinuo, somarAnos, AVISO_NAO_CONTINUO } from "./index";
 
 const base = { dataInicio: "2020-01-01", dataFimAtual: "2025-12-31", continuo: true, hoje: "2025-06-01" };
 
@@ -59,5 +59,20 @@ describe("natureza e requisitos", () => {
     expect(presumirContinuo("servico")).toBe(true);
     expect(presumirContinuo("bens")).toBe(false);
     expect(presumirContinuo("engenharia")).toBe(false);
+  });
+});
+
+describe("resolverContinuo", () => {
+  it("campo informado vale e não é presumido, mesmo contra a categoria", () => {
+    expect(resolverContinuo(true, "bens")).toEqual({ continuo: true, presumido: false });
+    expect(resolverContinuo(false, "servico")).toEqual({ continuo: false, presumido: false });
+  });
+  it("nulo ou indefinido cai na presunção por categoria, marcada como presumida", () => {
+    expect(resolverContinuo(null, "servico")).toEqual({ continuo: true, presumido: true });
+    expect(resolverContinuo(undefined, "bens")).toEqual({ continuo: false, presumido: true });
+  });
+  it("contrato de serviço marcado como não contínuo recebe o aviso do art. 107", () => {
+    const { continuo } = resolverContinuo(false, "servico");
+    expect(avaliarProrrogacao({ ...base, continuo }).aviso).toBe(AVISO_NAO_CONTINUO);
   });
 });

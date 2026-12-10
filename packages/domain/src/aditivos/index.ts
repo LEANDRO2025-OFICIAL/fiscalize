@@ -83,3 +83,8 @@ export function textoAlertaExcedido(r: ResultadoLimite): string | null {
   if (partes.length === 0) return null;
   return `Atenção: com este aditivo, o contrato soma ${partes.join(" e ")}, acima do limite do art. 125 da Lei 14.133/2021. O aditivo foi registrado; a decisão é do gestor. Confira a base de cálculo (valor inicial atualizado) e a natureza da alteração.`;
 }
+
+/** Reforma de edifício ou de equipamento: vale o cadastro do contrato; a simulação da tela só liga, nunca desliga. */
+export function reformaEfetiva(cadastro: boolean | null | undefined, simulacao = false): boolean {
+  return cadastro === true || simulacao === true;
+}

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { and, desc, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, penalidade } from "@contratacao/db/schema";
+import { listarFeriados } from "@/lib/feriados";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { getSessao } from "@/lib/sessao";
 import { sancoes } from "@contratacao/domain";
@@ -64,7 +65,9 @@ export async function POST(request: Request, { params }: Params) {
     });
     // Art. 157: sugere os 15 dias úteis de defesa da multa, contados de hoje, quando o prazo veio vazio.
     if (tipoSancao === "multa" && !prazoResposta) {
-      prazoResposta = sancoes.prazoDefesaMulta(new Date().toISOString().slice(0, 10)).dataFinal;
+      // Feriados cadastrados pelo órgão entram na contagem; lista vazia mantém a nota de conferência.
+      const feriados = (await listarFeriados(db, org)).map((f) => f.data);
+      prazoResposta = sancoes.prazoDefesaMulta(new Date().toISOString().slice(0, 10), feriados).dataFinal;
     }
 
     const [novo] = await db.insert(penalidade).values({

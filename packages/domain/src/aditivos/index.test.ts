@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularLimiteAlteracoes as calc, textoAlertaExcedido } from "./index";
+import { calcularLimiteAlteracoes as calc, reformaEfetiva, textoAlertaExcedido } from "./index";
 
 const base = 1_000_000;
 describe("calcularLimiteAlteracoes", () => {
@@ -55,5 +55,19 @@ describe("textoAlertaExcedido", () => {
   it("só devolve texto quando excedido", () => {
     expect(textoAlertaExcedido(calc({ valorInicial: base, aditivos: [], reforma: false }))).toBeNull();
     expect(textoAlertaExcedido(calc({ valorInicial: base, aditivos: [{ tipo: "acrescimo", valor: 300_000 }], reforma: false }))).toContain("art. 125");
+  });
+});
+
+describe("reformaEfetiva", () => {
+  it("vale o cadastro do contrato; a simulação só liga", () => {
+    expect(reformaEfetiva(true, false)).toBe(true);
+    expect(reformaEfetiva(false, true)).toBe(true);
+    expect(reformaEfetiva(false, false)).toBe(false);
+    expect(reformaEfetiva(null)).toBe(false);
+  });
+  it("contrato de reforma tem teto de 50% de acréscimo", () => {
+    const aditivos = [{ tipo: "acrescimo", valor: 400_000 }];
+    expect(calc({ valorInicial: base, aditivos, reforma: false }).situacaoAcrescimo).toBe("excedido");
+    expect(calc({ valorInicial: base, aditivos, reforma: reformaEfetiva(true) }).situacaoAcrescimo).not.toBe("excedido");
   });
 });

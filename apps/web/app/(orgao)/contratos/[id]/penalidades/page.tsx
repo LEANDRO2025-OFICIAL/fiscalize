@@ -8,6 +8,7 @@ import { formatarData, formatarMoeda } from "@/lib/formatar";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
 import { NovaPenalidade } from "@/components/nova-penalidade";
 import { sancoes } from "@contratacao/domain";
+import { listarFeriados } from "@/lib/feriados";
 import { GerirPenalidade } from "@/components/gerir-penalidade";
 
 const situacaoRotulo: Record<string, string> = {
@@ -33,7 +34,7 @@ export default async function PaginaPenalidades({ params }: { params: Promise<{ 
   const podeGerir = PODE_GERIR.includes(sessao.papel);
   const podeEmitir = PODE_EMITIR.includes(sessao.papel);
 
-  const { penalidades, contratoBasico } = await comOrganizacao(sessao.organizacaoId, async (db) => {
+  const { penalidades, contratoBasico, feriados } = await comOrganizacao(sessao.organizacaoId, async (db) => {
     const [contratoData] = await db.select({
       numero: contrato.numero,
       objeto: contrato.objeto,
@@ -51,7 +52,7 @@ export default async function PaginaPenalidades({ params }: { params: Promise<{ 
       ))
       .orderBy(desc(penalidade.criadoEm));
 
-    return { penalidades, contratoBasico: contratoData };
+    return { penalidades, contratoBasico: contratoData, feriados: (await listarFeriados(db, sessao.organizacaoId)).map((f) => f.data) };
   });
 
   if (!contratoBasico) notFound();
@@ -124,7 +125,7 @@ export default async function PaginaPenalidades({ params }: { params: Promise<{ 
       {podeGerir && (
         <section className="mt-6">
           <Cartao titulo="Registrar nova penalidade">
-            <NovaPenalidade contratoId={contratoId} valorContrato={Number(contratoBasico.valorGlobal)} />
+            <NovaPenalidade contratoId={contratoId} valorContrato={Number(contratoBasico.valorGlobal)} feriados={feriados} />
           </Cartao>
         </section>
       )}

@@ -44,6 +44,20 @@ describe("montarAlertas", () => {
     expect(de("2026-08-01", "bens")).toEqual([]);
   });
 
+  it("contínuo informado vale sobre a categoria; a marca \"presumido; confira\" só aparece sem a informação", () => {
+    const um = (o: Partial<DadosAlertas["contratos"][number]>) => montarAlertas({ ...vazio, contratos: [contrato({ dataFim: "2026-08-01", ...o })] }, HOJE);
+    expect(um({ categoria: "bens", continuo: true })[0]?.titulo).toMatch(/\(contínuo\): prorrogação urgente/);
+    expect(um({ categoria: "servico", continuo: false })).toEqual([]);
+    expect(um({ categoria: "servico", continuo: null })[0]?.titulo).toMatch(/contínuo, presumido; confira/);
+    expect(um({ categoria: "bens", continuo: null })).toEqual([]);
+  });
+
+  it("reforma do cadastro eleva o teto de acréscimos para 50%", () => {
+    const com = (reforma: boolean) => montarAlertas({ ...vazio, contratos: [contrato({ reforma })], aditivos: [{ contratoId: "c1", tipo: "acrescimo", valor: 300 }] }, HOJE);
+    expect(com(false)[0]).toMatchObject({ nivel: "critico", origem: "aditivo" });
+    expect(com(true)).toEqual([]);
+  });
+
   it("ordena crítico primeiro, depois por data, e limita a 50", () => {
     const r = montarAlertas({ ...vazio, prazos: [prazo("p7", "2026-06-16"), prazo("v2", "2026-06-12"), prazo("v1", "2026-06-01")] }, HOJE);
     expect(r.map((x) => x.href)).toEqual(["/x/v1", "/x/v2", "/x/p7"]);

@@ -24,7 +24,7 @@ export default async function PaginaVencimentos() {
     const [contratos, obrigacoes, designacoes] = await Promise.all([
       db.select({
         id: contrato.id, numero: contrato.numero, objeto: contrato.objeto,
-        situacao: contrato.situacao, dataAssinatura: contrato.dataAssinatura, dataFim: contrato.dataFim, categoria: contrato.categoria, fiscalId: contrato.fiscalId,
+        situacao: contrato.situacao, dataAssinatura: contrato.dataAssinatura, dataFim: contrato.dataFim, categoria: contrato.categoria, continuo: contrato.continuo, fiscalId: contrato.fiscalId,
       }).from(contrato).where(eq(contrato.organizacaoId, sessao.organizacaoId)),
       db.select({
         id: obrigacao.id, contratoId: obrigacao.contratoId,
@@ -38,8 +38,9 @@ export default async function PaginaVencimentos() {
     const numeroContrato = new Map(contratos.map((c) => [c.id, c.numero]));
 
     const prorrogaveis = contratos
-      .filter((c) => c.situacao === "vigente" && dominioProrrogacao.presumirContinuo(c.categoria))
-      .map((c) => ({ c, p: dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: true, hoje }) }))
+      .map((c) => ({ c, natureza: dominioProrrogacao.resolverContinuo(c.continuo, c.categoria) }))
+      .filter(({ c, natureza }) => c.situacao === "vigente" && natureza.continuo)
+      .map(({ c, natureza }) => ({ c, presumido: natureza.presumido, p: dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: true, hoje }) }))
       .sort((a, b) => a.p.diasParaFim - b.p.diasParaFim);
 
     return { prorrogaveis, ...calcularVencimentos({
@@ -118,14 +119,14 @@ export default async function PaginaVencimentos() {
       <section className="mt-8">
         <Cartao titulo="Contratos contínuos: prorrogação (art. 107)">
           {resultado.prorrogaveis.length === 0 ? (
-            <Vazio titulo="Nenhum contrato contínuo vigente" texto="Contratos de serviço vigentes aparecem aqui, com o limite decenal." />
+            <Vazio titulo="Nenhum contrato contínuo vigente" texto="Contratos vigentes marcados como contínuos (ou de serviço, quando o campo não foi informado) aparecem aqui, com o limite decenal." />
           ) : (
             <>
-              <p className="px-5 pt-4 text-xs text-texto-suave">Contínuo presumido pela natureza (serviço); confira. Início da contagem: data de assinatura.</p>
+              <p className="px-5 pt-4 text-xs text-texto-suave">Contratos sem a informação de contínuo no cadastro são presumidos contínuos pela natureza (serviço) e marcados como presumido; confira. Início da contagem: data de assinatura.</p>
               <Tabela colunas={[{ rotulo: "Contrato" }, { rotulo: "Fim da vigência" }, { rotulo: "Prazo" }, { rotulo: "Prorrogável até" }]}>
-                {resultado.prorrogaveis.map(({ c, p }) => (
+                {resultado.prorrogaveis.map(({ c, p, presumido }) => (
                   <tr key={c.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 font-medium"><Link href={`/contratos/${c.id}#prorrogacao`} className="text-primario hover:underline">{c.numero}</Link></td>
+                    <td className="px-5 py-3.5 font-medium"><Link href={`/contratos/${c.id}#prorrogacao`} className="text-primario hover:underline">{c.numero}</Link>{presumido && <span className="ml-2 text-xs font-normal text-texto-suave">presumido; confira</span>}</td>
                     <td className="tabular px-5 py-3.5 text-texto-suave">{formatarData(c.dataFim)}</td>
                     <td className="px-5 py-3.5"><Selo tom={p.janela === "urgente" || p.janela === "vencido" ? "erro" : p.janela === "planejar" ? "alerta" : "neutro"}>{p.diasParaFim < 0 ? `Vencido há ${-p.diasParaFim} dias` : `Em ${p.diasParaFim} dias`}</Selo></td>
                     <td className="px-5 py-3.5"><Selo tom="primario">Prorrogável até {formatarData(p.novaDataFimMaxima)}</Selo></td>

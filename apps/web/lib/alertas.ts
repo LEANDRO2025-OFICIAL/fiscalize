@@ -20,7 +20,7 @@ export interface Alerta {
 export interface DadosAlertas {
   prazos: agenda.PrazoAgenda[];
   medicoesSubmetidas: { id: string; contratoNumero: string; numero: number; competencia: string }[];
-  contratos: { id: string; numero: string; valorGlobal: string | number; dataAssinatura: string; dataFim: string; categoria: string; situacao: string }[];
+  contratos: { id: string; numero: string; valorGlobal: string | number; dataAssinatura: string; dataFim: string; categoria: string; situacao: string; continuo?: boolean | null; reforma?: boolean }[];
   aditivos: { contratoId: string; tipo: string; valor: string | number }[];
 }
 
@@ -54,7 +54,7 @@ export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
 
   for (const c of dados.contratos) {
     if (c.situacao === "encerrado") continue;
-    const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: c.valorGlobal, aditivos: porContrato.get(c.id) ?? [], reforma: false });
+    const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: c.valorGlobal, aditivos: porContrato.get(c.id) ?? [], reforma: dominioAditivos.reformaEfetiva(c.reforma) });
     const href = `/contratos/${c.id}/aditivos`;
     const itens: [string, dominioAditivos.SituacaoLimite, number, number][] = [
       ["acréscimos", lim.situacaoAcrescimo, lim.percAcrescimo, lim.limiteAcrescimo],
@@ -70,10 +70,11 @@ export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
     }
 
     // Até 7 dias a agenda já avisa o fim da vigência; aqui entra só a faixa seguinte, até 60 dias.
-    if (c.situacao === "vigente" && dominioProrrogacao.presumirContinuo(c.categoria)) {
+    const natureza = dominioProrrogacao.resolverContinuo(c.continuo, c.categoria);
+    if (c.situacao === "vigente" && natureza.continuo) {
       const p = dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: true, hoje });
       if (p.diasParaFim > 7 && p.diasParaFim <= URGENCIA_PRORROGACAO_DIAS) {
-        alertas.push({ nivel: "atencao", origem: "prorrogacao", href: `/contratos/${c.id}#prorrogacao`, data: c.dataFim, titulo: `Contrato ${c.numero} (contínuo): prorrogação urgente, vigência termina em ${plural(p.diasParaFim, "dia", "dias")}` });
+        alertas.push({ nivel: "atencao", origem: "prorrogacao", href: `/contratos/${c.id}#prorrogacao`, data: c.dataFim, titulo: `Contrato ${c.numero} (contínuo${natureza.presumido ? ", presumido; confira" : ""}): prorrogação urgente, vigência termina em ${plural(p.diasParaFim, "dia", "dias")}` });
       }
     }
   }
@@ -91,7 +92,7 @@ export const buscarAlertas = cache(async (organizacaoId: string): Promise<Alerta
     buscarPrazosAgenda(organizacaoId),
     comOrganizacao(organizacaoId, async (db) => {
       const [contratos, submetidas, aditivos] = await Promise.all([
-        db.select({ id: contrato.id, numero: contrato.numero, valorGlobal: contrato.valorGlobal, dataAssinatura: contrato.dataAssinatura, dataFim: contrato.dataFim, categoria: contrato.categoria, situacao: contrato.situacao })
+        db.select({ id: contrato.id, numero: contrato.numero, valorGlobal: contrato.valorGlobal, dataAssinatura: contrato.dataAssinatura, dataFim: contrato.dataFim, categoria: contrato.categoria, situacao: contrato.situacao, continuo: contrato.continuo, reforma: contrato.reformaEdificioEquipamento })
           .from(contrato).where(eq(contrato.organizacaoId, organizacaoId)),
         db.select({ id: medicao.id, contratoId: medicao.contratoId, numero: medicao.numero, competencia: medicao.competencia })
           .from(medicao).where(and(eq(medicao.organizacaoId, organizacaoId), eq(medicao.situacao, "submetida"))),
