@@ -63,3 +63,16 @@ describe("montarPortariaDesignacao", () => {
     expect(xml).not.toMatch(/[–—]/);
   });
 });
+
+describe("montarPortariaDesignacao com matrícula", () => {
+  it("inclui a matrícula quando informada e mantém lacunas sem equipe", () => {
+    const md = documentoParaMarkdown(montarPortariaDesignacao({
+      ...base,
+      gestor: { nome: "Gestor de Exemplo", matricula: "1234" },
+      suplentes: [{ nome: "Suplente Um", matricula: "77" }, { nome: "Suplente Dois" }],
+    }));
+    expect(md).toContain("Gestor de Exemplo, matrícula 1234");
+    expect(md).toContain("Suplente Um, matrícula 77; Suplente Dois");
+    expect(md).toContain("[PREENCHER: nome e matrícula do fiscal técnico]");
+  });
+});

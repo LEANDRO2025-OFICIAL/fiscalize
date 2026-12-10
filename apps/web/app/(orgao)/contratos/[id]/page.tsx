@@ -11,6 +11,9 @@ import { EnviarEvidencia } from "@/components/enviar-evidencia";
 import { EditorItens, DesignarFiscal } from "@/components/gestao-contrato";
 import { NaturezaContrato } from "@/components/natureza-contrato";
 import { continuoParaEntrada } from "@/lib/natureza-contrato";
+import { EquipeFiscalizacao } from "@/components/equipe-fiscalizacao";
+import { PODE_GERIR_EQUIPE, ROTULO_FUNCAO, listarEquipe } from "@/lib/equipe";
+import { FUNCOES_EQUIPE } from "@contratacao/db/schema";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fiscalizacao";
 import { carregarCiclo } from "@/lib/ciclo-carga";
@@ -43,6 +46,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const reforma = dominioAditivos.reformaEfetiva(c.reformaEdificioEquipamento, simulaReforma);
   const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: c.valorGlobal, aditivos: adits, reforma });
   const piorLimite = lim.situacaoAcrescimo === "excedido" || lim.situacaoSupressao === "excedido" ? "excedido" : lim.situacaoAcrescimo === "atencao" || lim.situacaoSupressao === "atencao" ? "atencao" : "ok";
+  const equipe = sessao.papel === "fornecedor" ? [] : await listarEquipe(db, org, id);
   const elos = await carregarCiclo(db, org, sessao.papel, { contratoId: c.id });
   const fiscalAtual = fiscais.find((f) => f.id === c.fiscalId);
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
@@ -197,6 +201,17 @@ export default async function PaginaContrato({ params, searchParams }: { params:
           );
         })()}
       </div>
+
+      {sessao.papel !== "fornecedor" && (
+        <Cartao titulo="Equipe de fiscalização" id="equipe" className="mt-6">
+          <EquipeFiscalizacao
+            contratoId={c.id}
+            podeEditar={PODE_GERIR_EQUIPE.includes(sessao.papel)}
+            funcoes={FUNCOES_EQUIPE.map((v) => ({ valor: v, rotulo: ROTULO_FUNCAO[v] }))}
+            membros={equipe.map((m) => ({ id: m.id, funcao: m.funcao, rotulo: ROTULO_FUNCAO[m.funcao], nome: m.nome, matricula: m.matricula }))}
+          />
+        </Cartao>
+      )}
 
       <Cartao titulo="Local da obra" className="mt-6" acao={ehObra ? <Selo tom="primario">Engenharia · mapa 3D</Selo> : undefined}>
         {ehObra ? (

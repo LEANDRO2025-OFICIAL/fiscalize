@@ -5,15 +5,17 @@ export const RODAPE_PORTARIA = "Minuta para conferência e assinatura pela autor
 /** Único texto de fundamento legal permitido: a referência é conferida por quem assina. */
 export const REFERENCIA_LEGAL_PORTARIA = "[referência legal a conferir]";
 
+export interface PessoaPortaria { nome: string; matricula?: string | null }
+
 export interface DadosPortariaDesignacao {
   contrato: { numero: string; objeto: string; dataAssinatura: string; dataFim: string };
   contratada: { nome: string };
   /** O cadastro hoje guarda um único fiscal por contrato, sem distinguir a função. */
   fiscalCadastrado?: { nome: string } | null;
-  gestor?: { nome: string } | null;
-  fiscalTecnico?: { nome: string } | null;
-  fiscalAdministrativo?: { nome: string } | null;
-  suplentes?: { nome: string }[];
+  gestor?: PessoaPortaria | null;
+  fiscalTecnico?: PessoaPortaria | null;
+  fiscalAdministrativo?: PessoaPortaria | null;
+  suplentes?: PessoaPortaria[];
 }
 
 const formatarDia = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
@@ -25,10 +27,11 @@ export function montarPortariaDesignacao(dados: DadosPortariaDesignacao): Docume
   const adicionar = (titulo: string, conteudo: string, pendente = false) => {
     secoes.push({ id: String(secoes.length + 1), titulo, texto: conteudo, obrigatoria: true, pendente });
   };
-  const nome = (pessoa: { nome: string } | null | undefined, campo: string) => (pessoa?.nome ? texto(pessoa.nome) : PREENCHER(campo));
+  const rotulo = (pessoa: PessoaPortaria) => (pessoa.matricula?.trim() ? `${texto(pessoa.nome)}, matrícula ${texto(pessoa.matricula)}` : texto(pessoa.nome));
+  const nome = (pessoa: PessoaPortaria | null | undefined, campo: string) => (pessoa?.nome ? rotulo(pessoa) : PREENCHER(campo));
 
   const fiscalTecnico = dados.fiscalTecnico?.nome
-    ? texto(dados.fiscalTecnico.nome)
+    ? rotulo(dados.fiscalTecnico)
     : dados.fiscalCadastrado?.nome
       ? PREENCHER(`confirmar a função do fiscal cadastrado no contrato, ${texto(dados.fiscalCadastrado.nome)}, e informar a matrícula`)
       : PREENCHER("nome e matrícula do fiscal técnico");
@@ -49,7 +52,7 @@ export function montarPortariaDesignacao(dados: DadosPortariaDesignacao): Docume
     `Fica designado como fiscal técnico ${fiscalTecnico}.`,
     `Fica designado como fiscal administrativo ${nome(dados.fiscalAdministrativo, "nome e matrícula do fiscal administrativo")}.`,
     suplentes.length
-      ? `Ficam designados como suplentes, para substituir os titulares em seus impedimentos e afastamentos: ${suplentes.map((s) => texto(s.nome)).join("; ")}.`
+      ? `Ficam designados como suplentes, para substituir os titulares em seus impedimentos e afastamentos: ${suplentes.map(rotulo).join("; ")}.`
       : `Ficam designados como suplentes, para substituir os titulares em seus impedimentos e afastamentos: ${PREENCHER("nomes e matrículas dos suplentes")}.`,
   ].join("\n"));
   adicionar("Atribuições do gestor", [

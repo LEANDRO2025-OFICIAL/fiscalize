@@ -2,3 +2,4 @@ export * from "./enums"; export * from "./organizacao"; export * from "./unidade
 export * from "./planejamento-controle";
 export * from "./fase-preparatoria";
 export * from "./feriado";
+export * from "./contrato-equipe";
