@@ -24,6 +24,8 @@ export interface InsumosEtp {
 }
 
 const FUND = "Lei 14.133/2021, art. 18, §1º e §2º";
+// Identificador interno do sistema não vai para o texto da minuta.
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const INCISOS: { id: string; titulo: string }[] = [
   { id: "I", titulo: "Descrição da necessidade da contratação" },
@@ -64,7 +66,7 @@ export function gerarEtp(dfd: Dfd, insumos: Partial<InsumosEtp> = {}): Documento
     : undefined;
   const conteudo: Record<string, string | undefined> = {
     I: ok(dfd.descricaoNecessidade) ? `${dfd.descricaoNecessidade}\n\nJustificativa: ${ok(dfd.justificativa) ? dfd.justificativa : PREENCHER("justificativa")}\nUnidade requisitante: ${dfd.unidadeRequisitante}. Responsável: ${dfd.responsavel}.` : undefined,
-    II: dfd.vinculadoPca && ok(dfd.itemPcaId) ? `Contratação prevista no PCA, item ${dfd.itemPcaId}. Data prevista: ${dfd.dataPrevista}.` : undefined,
+    II: dfd.vinculadoPca && ok(dfd.itemPcaId) ? `Contratação prevista no plano de contratações anual${UUID.test(dfd.itemPcaId) ? "" : `, item ${dfd.itemPcaId}`}. Data prevista: ${dfd.dataPrevista}.` : undefined,
     III: insumos.requisitos,
     IV: insumos.estimativaQuantidades ?? quantidades,
     V: insumos.levantamentoMercado,
@@ -99,7 +101,7 @@ export function gerarEtp(dfd: Dfd, insumos: Partial<InsumosEtp> = {}): Documento
   });
   const precos = insumos.precosPorItem ?? insumos.precos;
   if (precos) precos.alertas.forEach((a) => pend.push({ campo: "ETP.VI", mensagem: a, bloqueante: false, fundamento: precos.fundamento ?? FUND }));
-  return { titulo: `Estudo Técnico Preliminar — DFD ${dfd.id}`, secoes, pendencias: pend, aviso: AVISO_REVISAO };
+  return { titulo: UUID.test(dfd.id) ? "Minuta de Estudo Técnico Preliminar" : `Minuta de Estudo Técnico Preliminar, DFD ${dfd.id}`, secoes, pendencias: pend, aviso: AVISO_REVISAO };
 }
 
 export interface InsumosTr {
@@ -161,13 +163,13 @@ export function gerarTr(etp: Documento, insumos: Partial<InsumosTr> = {}): Docum
     return { id, titulo, texto: pendente ? PREENCHER(titulo) : (c as string), obrigatoria: true, pendente };
   });
   etp.pendencias.filter((p) => p.bloqueante).forEach((p) => pend.push({ ...p, campo: `ETP→${p.campo}`, mensagem: `Pendência bloqueante herdada do ETP: ${p.mensagem}` }));
-  return { titulo: `Termo de Referência — baseado em ${etp.titulo}`, secoes, pendencias: pend, aviso: AVISO_REVISAO };
+  return { titulo: "Minuta de Termo de Referência", secoes, pendencias: pend, aviso: AVISO_REVISAO };
 }
 
 export function documentoParaMarkdown(doc: Documento): string {
   const out = [`# ${doc.titulo}`, "", `> ${doc.aviso}`, ""];
   for (const s of doc.secoes) {
-    out.push(`## ${s.id} — ${s.titulo}${s.obrigatoria ? " (obrigatória)" : ""}`, "", s.texto, "");
+    out.push(`## ${s.id}. ${s.titulo}${s.obrigatoria ? " (obrigatória)" : ""}`, "", s.texto, "");
   }
   if (doc.pendencias.length) {
     out.push("## Pendências", "");

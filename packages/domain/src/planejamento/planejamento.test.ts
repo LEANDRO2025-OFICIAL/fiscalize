@@ -238,9 +238,21 @@ describe("gerarTr e markdown", () => {
   });
   it("markdown inclui título, aviso, seções e pendências", () => {
     const md = documentoParaMarkdown(gerarTr(etp));
-    expect(md).toContain("# Termo de Referência");
+    expect(md).toContain("# Minuta de Termo de Referência");
     expect(md).toContain("Requer revisão humana");
-    expect(md).toContain("## a —");
+    expect(md).toContain("## a.");
     expect(md).toContain("**[BLOQUEANTE]**");
+  });
+});
+
+describe("minutas sem travessão e sem identificador interno", () => {
+  it("título diz minuta e o inciso II não expõe o UUID do item do PCA", () => {
+    const uuid = "64b12b1b-7927-4eb5-ac54-7a1b2c3d4e5f";
+    const etp = gerarEtp({ ...demo.dfd, id: uuid, itemPcaId: uuid });
+    expect(etp.titulo).toBe("Minuta de Estudo Técnico Preliminar");
+    const md = documentoParaMarkdown(etp);
+    expect(md).not.toContain(uuid);
+    expect(md).not.toMatch(/[—–]/);
+    expect(md).toContain("## I. Descrição da necessidade");
   });
 });

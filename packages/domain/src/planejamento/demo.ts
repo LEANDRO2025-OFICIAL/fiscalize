@@ -29,7 +29,7 @@ const dfd: Dfd = {
 
 const cotacoes: Cotacao[] = [
   { fonte: "Painel de Preços (consulta fictícia)", tipo: "painel_precos", valor: 3800, data: "2026-11-05" },
-  { fonte: "Contratação similar — município vizinho (fictício)", tipo: "contratacao_similar", valor: 3950, data: "2026-08-20" },
+  { fonte: "Contratação similar de outro ente (fictícia)", tipo: "contratacao_similar", valor: 3950, data: "2026-08-20" },
   { fonte: "Fornecedor A (00.000.000/0001-00)", tipo: "fornecedor", valor: 3700, data: "2026-11-12" },
   { fonte: "Fornecedor B (00.000.000/0002-00)", tipo: "fornecedor", valor: 7900, data: "2026-11-12" },
   { fonte: "Fornecedor C (00.000.000/0003-00)", tipo: "fornecedor", valor: 3600, data: "2025-06-10" },
