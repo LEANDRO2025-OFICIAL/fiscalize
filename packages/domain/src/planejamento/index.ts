@@ -4,6 +4,7 @@ export * from "./dfd";
 export * from "./precos";
 export * from "./documentos";
 export * from "./edital";
+export * from "./contrato-minuta";
 export * from "./fase-preparatoria";
 export * from "./risco";
 export * from "./pca-pncp";
