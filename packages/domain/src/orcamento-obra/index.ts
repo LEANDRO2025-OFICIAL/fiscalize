@@ -135,6 +135,27 @@ export function curvaAbc(itens: Array<{ descricao: string; quantidade: number; v
   return { linhas, total, contagem, valorPorClasse };
 }
 
+export function classeAbcPorDescricao(curva: CurvaAbc, descricao: string): ClasseAbc | undefined {
+  const correspondencias = curva.linhas.filter((linha) => linha.descricao === descricao);
+  return correspondencias.length === 1 ? correspondencias[0]?.classe : undefined;
+}
+
+/** Percentual dos subtotais medidos por classe, antes das glosas. Requer correspondência de todas as linhas. */
+export function participacaoPorClasse(
+  itensMedidos: ReadonlyArray<{ descricao: string; subtotal: number }>,
+  curva: CurvaAbc,
+): Record<ClasseAbc, number> | null {
+  const valores = { A: 0, B: 0, C: 0 };
+  for (const item of itensMedidos) {
+    const classe = classeAbcPorDescricao(curva, item.descricao);
+    if (!classe || !Number.isFinite(item.subtotal) || item.subtotal < 0) return null;
+    valores[classe] += item.subtotal;
+  }
+  const total = valores.A + valores.B + valores.C;
+  if (!Number.isFinite(total) || total <= 0) return null;
+  return { A: (valores.A / total) * 100, B: (valores.B / total) * 100, C: (valores.C / total) * 100 };
+}
+
 export const CSV_MODELO = [
   "código;descrição;unidade;quantidade;preço unitário",
   "EX-001;Escavação manual de vala (exemplo);m³;120;58,40",

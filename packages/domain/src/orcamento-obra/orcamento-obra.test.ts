@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CSV_MODELO, curvaAbc, lerNumero, lerPlanilhaCsv } from "./index";
+import { CSV_MODELO, classeAbcPorDescricao, curvaAbc, lerNumero, lerPlanilhaCsv, participacaoPorClasse } from "./index";
 
 describe("lerNumero", () => {
   it("aceita formato brasileiro e internacional", () => {
@@ -65,5 +65,52 @@ describe("curvaAbc", () => {
   it("lista vazia ou total zero não quebra", () => {
     expect(curvaAbc([]).total).toBe(0);
     expect(curvaAbc([{ descricao: "x", quantidade: 1, valorUnitario: 0 }]).linhas[0]?.classe).toBe("A");
+  });
+});
+
+describe("participacaoPorClasse", () => {
+  const curva = curvaAbc([
+    { descricao: "Escavação", quantidade: 5, valorUnitario: 2 },
+    { descricao: "Concreto", quantidade: 10, valorUnitario: 8.5 },
+    { descricao: "Pintura", quantidade: 1, valorUnitario: 5 },
+  ]);
+
+  it("usa as classes do contrato e os subtotais da medição, mesmo em outra ordem", () => {
+    const participacao = participacaoPorClasse([
+      { descricao: "Pintura", subtotal: 5 },
+      { descricao: "Escavação", subtotal: 6 },
+      { descricao: "Concreto", subtotal: 17 },
+    ], curva);
+    expect(participacao?.A).toBeCloseTo(60.7143);
+    expect(participacao?.B).toBeCloseTo(21.4286);
+    expect(participacao?.C).toBeCloseTo(17.8571);
+  });
+
+  it("retorna zero para a classe A quando só outras classes foram medidas", () => {
+    expect(participacaoPorClasse([{ descricao: "Pintura", subtotal: 5 }], curva)).toEqual({ A: 0, B: 0, C: 100 });
+  });
+
+  it("requer que todas as linhas tenham correspondência, inclusive as de subtotal zero", () => {
+    expect(participacaoPorClasse([
+      { descricao: "Concreto", subtotal: 17 },
+      { descricao: "Descrição sem correspondência", subtotal: 0 },
+    ], curva)).toBeNull();
+    expect(classeAbcPorDescricao(curva, "Concreto")).toBe("A");
+  });
+
+  it("não associa uma descrição que identifica mais de um item do contrato", () => {
+    const curvaAmbigua = curvaAbc([
+      { descricao: "Pintura", quantidade: 10, valorUnitario: 1 },
+      { descricao: "Pintura", quantidade: 1, valorUnitario: 1 },
+    ]);
+    expect(classeAbcPorDescricao(curvaAmbigua, "Pintura")).toBeUndefined();
+    expect(participacaoPorClasse([{ descricao: "Pintura", subtotal: 1 }], curvaAmbigua)).toBeNull();
+  });
+
+  it("omite percentuais quando não há valor medido ou o subtotal é inválido", () => {
+    expect(participacaoPorClasse([], curva)).toBeNull();
+    for (const subtotal of [0, -1, NaN, Infinity]) {
+      expect(participacaoPorClasse([{ descricao: "Concreto", subtotal }], curva)).toBeNull();
+    }
   });
 });

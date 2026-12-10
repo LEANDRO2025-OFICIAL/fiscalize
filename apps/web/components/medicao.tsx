@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import type { ClasseAbc } from "@contratacao/domain/src/orcamento-obra";
+import { Selo } from "@/components/ui";
 
 const campo = "mt-1 w-full rounded-lg border border-borda-forte bg-white px-3 py-2 text-sm focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/25";
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -13,7 +15,19 @@ async function chamar(url: string, corpo: unknown, metodo = "POST") {
   return { ok: r.ok, ...(await r.json().catch(() => ({}))) } as { ok: boolean; id?: string; erro?: string };
 }
 
-export interface ItemSaldo { id: string; descricao: string; unidade: string; total: number; unitario: number; usado: number; saldo: number }
+export interface ItemSaldo { id: string; descricao: string; unidade: string; total: number; unitario: number; usado: number; saldo: number; classe: ClasseAbc | undefined }
+
+export function ItemMedicao({ descricao, classe }: { descricao: string; classe: ClasseAbc | undefined }) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <span>{descricao}</span>
+        {classe && <Selo tom={classe === "A" ? "erro" : classe === "B" ? "alerta" : "neutro"}>Classe {classe}</Selo>}
+      </div>
+      {classe === "A" && <p className="mt-1 text-xs text-alerta">Item de maior peso no valor do contrato: confira memória de cálculo e evidência</p>}
+    </>
+  );
+}
 
 export function FormMedicao({ contratoId, itens }: { contratoId: string; itens: ItemSaldo[] }) {
   const router = useRouter();
@@ -47,8 +61,8 @@ export function FormMedicao({ contratoId, itens }: { contratoId: string; itens: 
           <thead><tr className="border-b border-borda text-left text-xs font-semibold text-texto-suave"><th className="py-2 pr-3">Item</th><th className="px-3 text-right">Saldo</th><th className="px-3 text-right">Unitário</th><th className="px-3">Medido no mês</th><th className="pl-3 text-right">Subtotal</th></tr></thead>
           <tbody className="divide-y divide-borda">
             {itens.map((i) => (
-              <tr key={i.id}>
-                <td className="py-2 pr-3">{i.descricao}</td>
+              <tr key={i.id} className={i.classe === "A" ? "bg-alerta-suave" : undefined}>
+                <td className="py-2 pl-2 pr-3"><ItemMedicao descricao={i.descricao} classe={i.classe} /></td>
                 <td className="tabular px-3 text-right text-texto-suave">{i.saldo.toLocaleString("pt-BR")} {i.unidade}</td>
                 <td className="tabular px-3 text-right">{moeda(i.unitario)}</td>
                 <td className="px-3"><input aria-label={`Quantidade de ${i.descricao}`} inputMode="decimal" value={qtd[i.id] ?? ""} onChange={(e) => setQtd((q) => ({ ...q, [i.id]: e.target.value }))} placeholder="0" className={`${campo} mt-0 w-28`} /></td>
