@@ -37,7 +37,9 @@ export async function buscarPrazosAgenda(organizacaoId: string): Promise<PrazoAg
       if (c.situacao === "encerrado") continue;
       prazos.push({ origem: "contrato", id: c.id, titulo: `Fim da vigência do contrato ${c.numero}: ${curto(c.objeto)}`, data: c.dataFim, href: `/contratos/${c.id}`, contratoId: c.id });
     }
+    const encerrados = new Set(contratos.filter((c) => c.situacao === "encerrado").map((c) => c.id));
     for (const o of obrigacoes) {
+      if (encerrados.has(o.contratoId)) continue;
       prazos.push({ origem: "obrigacao", id: o.id, titulo: `${curto(o.descricao)} (${rotuloContrato(o.contratoId)})`, data: o.dataLimite!, href: `/contratos/${o.contratoId}`, contratoId: o.contratoId });
     }
     for (const d of determinacoes) {
