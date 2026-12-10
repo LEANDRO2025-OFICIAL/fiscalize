@@ -56,6 +56,7 @@ export interface Documento {
   secoes: SecaoDocumento[];
   pendencias: Pendencia[];
   aviso: string;
+  assinaturas?: readonly string[];
 }
 
 export interface RedatorIA {

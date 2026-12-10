@@ -177,5 +177,8 @@ export function documentoParaMarkdown(doc: Documento): string {
       out.push(`- ${p.bloqueante ? "**[BLOQUEANTE]** " : ""}${p.campo}: ${p.mensagem}${p.fundamento ? ` (${p.fundamento})` : ""}`);
     out.push("");
   }
+  if (doc.assinaturas?.length) {
+    out.push("## Assinaturas", "", doc.assinaturas.join("\n\n"), "");
+  }
   return out.join("\n");
 }

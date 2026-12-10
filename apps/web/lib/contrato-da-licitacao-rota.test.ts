@@ -167,6 +167,58 @@ describe.skipIf(!urlDona)("contrato da licitação: rotas no banco", () => {
     expect(await dona`select 1 from contrato where organizacao_id = ${sessao.organizacaoId}`).toHaveLength(1);
   });
 
+  it("baixa a minuta com os dados do contrato e do TR, restrita aos papéis do órgão", async () => {
+    const { GET } = await import("../app/api/contratos/[id]/minuta/route");
+    const [c] = await contratosDa(lic.comTr);
+    const id = c!.id as string;
+    const org = sessao.organizacaoId;
+    const [outro] = await dona`select organizacao_id from licitacao where id = ${outraLicitacao}`;
+    const [fiscal] = await dona`insert into usuario(organizacao_id, nome, email, papel)
+      values (${org}, 'Fiscal Exemplo', ${`fiscal-${id}@exemplo.invalid`}, 'fiscal') returning id`;
+    await dona`insert into designacao(organizacao_id, contrato_id, fiscal_id, portaria, data_inicio)
+      values (${org}, ${id}, ${fiscal!.id}, 'Portaria de teste', '2027-04-01')`;
+    await dona`insert into item_contratado(organizacao_id, contrato_id, descricao, unidade_medida, quantidade_total, valor_unitario)
+      values (${org}, ${id}, 'Conjunto aluno', 'conjunto', 200, 407.50)`;
+    const baixar = (formato = "", contratoId = id) => GET(
+      new Request(`${ORIGEM}/api/contratos/${contratoId}/minuta${formato}`),
+      { params: Promise.resolve({ id: contratoId }) },
+    );
+
+    try {
+      sessao.papel = "leitor";
+      const markdown = await baixar();
+      expect(markdown.status).toBe(200);
+      expect(markdown.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+      expect(markdown.headers.get("Content-Disposition")).toMatch(/^attachment; filename="minuta-contrato-.+\.md"$/);
+      expect(markdown.headers.get("Cache-Control")).toBe("private, no-store");
+      const corpo = await markdown.text();
+      expect(corpo).toContain("Contratante: Prefeitura Exemplo (teste contrato da licitação)");
+      expect(corpo).toContain("Licitação de origem: PE 011/2027");
+      expect(corpo).toContain("Termo de Referência (TR) anexo");
+      expect(corpo).toContain("Conforme a alínea g do Termo de Referência anexo.\n\nPagamento em até 30 dias após o recebimento definitivo.");
+      expect(corpo).toContain("| Conjunto aluno | conjunto | 200 | R$ 407,50 | R$ 81.500,00 |");
+      expect(corpo).toContain("Fiscal designado: Fiscal Exemplo.");
+      expect(corpo).toContain("Portaria: Portaria de teste.");
+
+      const word = await baixar("?formato=docx");
+      expect(word.status).toBe(200);
+      expect(word.headers.get("Content-Type")).toBe("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      expect(word.headers.get("Content-Disposition")).toMatch(/^attachment; filename="minuta-contrato-.+\.docx"$/);
+      expect(word.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(new Uint8Array(await word.arrayBuffer()).slice(0, 4)).toEqual(new Uint8Array([80, 75, 3, 4]));
+      expect((await baixar("", "inválido")).status).toBe(404);
+
+      sessao.papel = "fornecedor";
+      expect((await baixar()).status).toBe(403);
+      sessao.papel = "controlador";
+      sessao.organizacaoId = outro!.organizacao_id;
+      expect((await baixar()).status).toBe(404);
+    } finally {
+      sessao.papel = "controlador";
+      sessao.organizacaoId = org;
+    }
+  });
+
   it("gerações simultâneas: só uma passa; sem processo nem lance, nasce sem obrigações", { timeout: 30_000 }, async () => {
     const respostas = await Promise.all(["CT-2027-010", "CT-2027-011", "CT-2027-012"].map((numero) => gerar({ numero, licitacaoId: lic.semProcesso, fornecedorCnpj: "77777777000177", valorGlobal: 5000 })));
     expect(respostas.map((r) => r.status).sort()).toEqual([201, 409, 409]);
