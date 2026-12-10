@@ -201,7 +201,7 @@ export function textoPrecosPorItem(p: AnalisePrecosItens | undefined): string | 
     const a = i.analise;
     if (!a || a.estimativa === null || i.valorTotal === null) continue;
     linhas.push(
-      `Item ${i.indice + 1} — ${i.descricao}: ${numero(i.quantidade)} ${i.unidade} × ${brl(a.estimativa)} = ${brl(i.valorTotal)}.`,
+      `Item ${i.indice + 1}, ${i.descricao}: ${numero(i.quantidade)} ${i.unidade} × ${brl(a.estimativa)} = ${brl(i.valorTotal)}.`,
       `  Média ${brl(a.media ?? 0)}; mediana ${brl(a.mediana ?? 0)}; menor ${brl(a.menor ?? 0)}; maior ${brl(a.maior ?? 0)}; CV ${(a.coeficienteVariacao ?? 0).toFixed(1)}%. Cotações consideradas: ${a.consideradas.length}; excluídas: ${a.excluidas.length}.`,
     );
   }

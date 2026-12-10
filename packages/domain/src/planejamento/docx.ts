@@ -57,7 +57,7 @@ function conteudoSecao(secao: SecaoDocumento): string {
 
 /** Gera um .docx ABNT a partir da minuta salva, sem preencher a assinatura. */
 export function documentoParaDocx(documento: Documento): Buffer {
-  const titulo = documento.titulo.startsWith("Termo de Referência")
+  const titulo = documento.titulo.includes("Termo de Referência")
     ? "MINUTA DE TERMO DE REFERÊNCIA"
     : "MINUTA DE ESTUDO TÉCNICO PRELIMINAR";
   const corpo = [

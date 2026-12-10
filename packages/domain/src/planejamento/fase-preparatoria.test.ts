@@ -345,8 +345,8 @@ describe("pesquisa de preços por item do DFD", () => {
     const etp = gerarEtpDaFase(dfdDois, { ...sem("precos"), precosPorItem });
     const vi = etp.secoes.find((s) => s.id === "VI");
     expect(vi?.pendente).toBe(false);
-    expect(vi?.texto).toContain("Item 1 — Conjunto aluno (mesa e cadeira): 200 conjunto × R$ 410,00 = R$ 82.000,00.");
-    expect(vi?.texto).toContain("Item 2 — Armário de aço: 12,5 un × R$ 1.000,10 = R$ 12.501,25.");
+    expect(vi?.texto).toContain("Item 1, Conjunto aluno (mesa e cadeira): 200 conjunto × R$ 410,00 = R$ 82.000,00.");
+    expect(vi?.texto).toContain("Item 2, Armário de aço: 12,5 un × R$ 1.000,10 = R$ 12.501,25.");
     expect(vi?.texto).toContain("Valor total estimado da contratação: R$ 94.501,25.");
     expect(statusDocumento(etp)).toBe("concluido");
 
@@ -354,7 +354,7 @@ describe("pesquisa de preços por item do DFD", () => {
     const tr = gerarTr(etp, { ...semPrecos, precosPorItem });
     const i = tr.secoes.find((s) => s.id === "i");
     expect(i?.texto).toContain("Valor total estimado da contratação: R$ 94.501,25.");
-    expect(i?.texto).toContain("Item 2 — Armário de aço");
+    expect(i?.texto).toContain("Item 2, Armário de aço");
     // Sem a análise nos insumos do TR, a alínea i herda o inciso VI do ETP.
     expect(gerarTr(etp, semPrecos).secoes.find((s) => s.id === "i")?.texto).toBe(vi?.texto);
   });

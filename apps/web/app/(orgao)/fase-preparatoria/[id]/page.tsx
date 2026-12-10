@@ -78,7 +78,7 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
   const documentosDaFase = [
     { tipo: "etp" as const, salvo: etp, campos: CAMPOS_ETP, acao: "gerar_etp", impedimentos: planejamento.impedimentosEtp(estado),
       titulo: "3. Estudo técnico preliminar (ETP)",
-      nota: "O art. 18, §2º exige ao menos os incisos I, IV, VI, VIII e XIII do §1º; cada um dos demais precisa de texto ou de justificativa de não contemplação, senão o ETP fica em rascunho. Necessidade, quantidades e valor vêm do DFD e da pesquisa de preços." },
+      nota: "O art. 18, §2º exige ao menos os incisos I, IV, VI, VIII e XIII do §1º; cada um dos demais precisa de texto ou de justificativa de não contemplação, senão a minuta do ETP fica em elaboração. Necessidade, quantidades e valor vêm do DFD e da pesquisa de preços." },
     { tipo: "tr" as const, salvo: tr, campos: CAMPOS_TR, acao: "gerar_tr", impedimentos: planejamento.impedimentosTr(estado),
       titulo: "4. Termo de referência (TR)",
       nota: "As alíneas do art. 6º, XXIII são todas exigidas. Fundamentação, solução, requisitos e estimativa de valor partem do ETP." },
@@ -271,7 +271,7 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
                     <p>
-                      <Selo tom={salvo.status === "concluido" ? "sucesso" : "alerta"}>{salvo.status === "concluido" ? "Concluído" : "Rascunho"}</Selo>
+                      <Selo tom={salvo.status === "concluido" ? "sucesso" : "alerta"}>{salvo.status === "concluido" ? "Minuta concluída" : "Minuta em elaboração"}</Selo>
                       <span className="ml-2 text-texto-suave">Versão {salvo.versao} · gerado em {formatarDataHora(salvo.geradoEm)}</span>
                     </p>
                     <div className="flex flex-wrap gap-3">
