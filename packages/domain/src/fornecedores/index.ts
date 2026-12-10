@@ -1,3 +1,5 @@
+import { fatorGlobal, fatorIndicador, type Faixa } from "../imr";
+
 // Concentração de contratos por fornecedor. Funções puras; valores monetários em centavos inteiros.
 // Indicador gerencial para apoiar o planejamento: concentração não indica irregularidade por si só.
 
@@ -9,9 +11,9 @@ export interface ContratoEntrada {
   fornecedorCnpj: string;
   valorGlobal: Valor;
 }
-export interface AditivoEntrada { contratoId: string; tipo: string; valor: Valor }
-export interface PenalidadeEntrada { contratoId: string; situacao?: string }
-export interface OcorrenciaEntrada { contratoId: string; status: string }
+export interface AditivoEntrada { contratoId: string; tipo: string; valor: Valor; quantidade?: number }
+export interface PenalidadeEntrada { contratoId: string; situacao?: string; quantidade?: number }
+export interface OcorrenciaEntrada { contratoId: string; status: string; quantidade?: number }
 
 export interface ResumoFornecedor {
   cnpj: string;
@@ -82,16 +84,16 @@ export function consolidarPorFornecedor(
   for (const a of aditivos) {
     const r = mapa.get(cnpjDoContrato.get(a.contratoId) ?? "");
     if (!r) continue;
-    r.aditivos += 1;
+    r.aditivos += a.quantidade ?? 1;
     if (a.tipo === "acrescimo") r.valorAcrescidoCentavos += paraCentavos(a.valor);
   }
   for (const p of penalidades) {
     const r = mapa.get(cnpjDoContrato.get(p.contratoId) ?? "");
-    if (r && p.situacao !== "cancelada") r.penalidades += 1;
+    if (r && p.situacao !== "cancelada") r.penalidades += p.quantidade ?? 1;
   }
   for (const o of ocorrencias) {
     const r = mapa.get(cnpjDoContrato.get(o.contratoId) ?? "");
-    if (r && o.status === "aberta") r.ocorrenciasAbertas += 1;
+    if (r && o.status === "aberta") r.ocorrenciasAbertas += o.quantidade ?? 1;
   }
 
   const lista = [...mapa.values()];
@@ -107,3 +109,102 @@ export function consolidarPorFornecedor(
   const indiceHHI = Math.min(10000, arred2(hhi));
   return { fornecedores: lista, valorTotalCentavos: total, indiceHHI, faixa: faixaHHI(indiceHHI) };
 }
+
+export const AVISO_DESEMPENHO = "Indicadores informativos, não substituem a avaliação formal do fornecedor";
+const CPF_MASCARADO = "***.***.***-**";
+
+export function mascararCpfNoTexto(texto: string): string {
+  return texto.replace(/(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/g, CPF_MASCARADO);
+}
+
+export function documentoFornecedor(documento: string): string {
+  const digitos = normalizarCnpj(documento);
+  if (digitos.length === 11) return CPF_MASCARADO;
+  return digitos.length === 14 ? digitos : "";
+}
+
+type PorContrato<T> = ReadonlyArray<T & { contratoId: string }>;
+
+export interface DesempenhoEntrada {
+  contratos: readonly ContratoEntrada[];
+  medicoes: PorContrato<{ valorGlosa: Valor }>;
+  apuracoes: PorContrato<{ peso: Valor; faixas: readonly Faixa[]; percentualAtendido: Valor; quantidade: number }>;
+  ocorrencias: PorContrato<{ quantidade: number }>;
+  penalidades: PorContrato<{ tipo: string; quantidade: number }>;
+  atrasos: PorContrato<{ dias: number; quantidade: number }>;
+}
+
+/** Combina totais por contrato. Cada apuração contribui com o peso do seu indicador. */
+export function desempenhoFornecedor(entrada: DesempenhoEntrada) {
+  const porDocumento = new Map<string, {
+    contratoReferencia: string;
+    documento: string;
+    nome: string;
+    contratos: number;
+    valorGlobalCentavos: number;
+    glosasCentavos: number;
+    ocorrencias: number;
+    penalidades: Map<string, number>;
+    imr: Array<{ peso: number; fator: number }>;
+    diasAtraso: number;
+    obrigacoesVencidas: number;
+  }>();
+  const documentoPorContrato = new Map<string, string>();
+
+  for (const c of entrada.contratos) {
+    const documento = normalizarCnpj(c.fornecedorCnpj);
+    // Contratos sem documento válido não permitem identificar um fornecedor em comum.
+    const chave = documento.length === 11 || documento.length === 14 ? documento : c.id;
+    documentoPorContrato.set(c.id, chave);
+    let resumo = porDocumento.get(chave);
+    if (!resumo) {
+      resumo = {
+        contratoReferencia: c.id, documento: documentoFornecedor(documento), nome: mascararCpfNoTexto(c.fornecedorNome), contratos: 0,
+        valorGlobalCentavos: 0, glosasCentavos: 0, ocorrencias: 0, penalidades: new Map(),
+        imr: [], diasAtraso: 0, obrigacoesVencidas: 0,
+      };
+      porDocumento.set(chave, resumo);
+    }
+    resumo.contratos += 1;
+    resumo.valorGlobalCentavos += paraCentavos(c.valorGlobal);
+  }
+
+  const localizar = (contratoId: string) => porDocumento.get(documentoPorContrato.get(contratoId) ?? "");
+  for (const m of entrada.medicoes) {
+    const resumo = localizar(m.contratoId);
+    if (resumo) resumo.glosasCentavos += paraCentavos(m.valorGlosa);
+  }
+  for (const a of entrada.apuracoes) {
+    const resumo = localizar(a.contratoId);
+    if (resumo) resumo.imr.push({
+      peso: Number(a.peso) * a.quantidade,
+      fator: fatorIndicador(a.faixas, Number(a.percentualAtendido)),
+    });
+  }
+  for (const o of entrada.ocorrencias) {
+    const resumo = localizar(o.contratoId);
+    if (resumo) resumo.ocorrencias += o.quantidade;
+  }
+  for (const p of entrada.penalidades) {
+    const resumo = localizar(p.contratoId);
+    if (!resumo) continue;
+    const tipo = mascararCpfNoTexto(p.tipo.trim()) || "Tipo não informado";
+    resumo.penalidades.set(tipo, (resumo.penalidades.get(tipo) ?? 0) + p.quantidade);
+  }
+  for (const a of entrada.atrasos) {
+    const resumo = localizar(a.contratoId);
+    if (!resumo) continue;
+    resumo.diasAtraso += a.dias;
+    resumo.obrigacoesVencidas += a.quantidade;
+  }
+
+  return Array.from(porDocumento.values(), ({ imr, diasAtraso, obrigacoesVencidas, penalidades, ...resumo }) => ({
+    ...resumo,
+    fatorImr: imr.length > 0 ? fatorGlobal(imr) : null,
+    penalidadesPorTipo: Array.from(penalidades, ([tipo, quantidade]) => ({ tipo, quantidade }))
+      .sort((a, b) => a.tipo.localeCompare(b.tipo, "pt-BR")),
+    atrasoMedioDias: obrigacoesVencidas > 0 ? diasAtraso / obrigacoesVencidas : null,
+  }));
+}
+
+export type DesempenhoFornecedor = ReturnType<typeof desempenhoFornecedor>[number];
