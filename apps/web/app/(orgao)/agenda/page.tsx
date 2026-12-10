@@ -8,8 +8,8 @@ import { getSessao } from "@/lib/sessao";
 
 const situacoes = ["vencido", "hoje", "7dias", "30dias", "futuro"] as const;
 const rotuloSituacao: Record<string, string> = { vencido: "Vencidos", hoje: "Hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias" };
-const origens = ["contrato", "obrigacao", "determinacao", "pca", "ocorrencia", "penalidade"] as const;
-const rotuloOrigem: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade" };
+const origens = ["contrato", "obrigacao", "determinacao", "pca", "ocorrencia", "penalidade", "garantia"] as const;
+const rotuloOrigem: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia" };
 
 function seloSituacao(s: string, dias: number) {
   if (s === "vencido") return <Selo tom="erro">{Math.abs(dias)} {Math.abs(dias) === 1 ? "dia" : "dias"} de atraso</Selo>;

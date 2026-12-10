@@ -1,6 +1,6 @@
 // Agenda de prazos unificada (motor puro): sem relógio, hoje/agora sempre por parâmetro.
 
-export type OrigemPrazo = "contrato" | "obrigacao" | "determinacao" | "pca" | "ocorrencia" | "penalidade";
+export type OrigemPrazo = "contrato" | "obrigacao" | "determinacao" | "pca" | "ocorrencia" | "penalidade" | "garantia";
 export type SituacaoPrazo = "vencido" | "hoje" | "7dias" | "30dias" | "futuro";
 
 export interface PrazoAgenda {
@@ -82,7 +82,7 @@ function diaSeguinte(data: string): string {
 
 const rotuloOrigem: Record<OrigemPrazo, string> = {
   contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação",
-  pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade",
+  pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia",
 };
 
 export function gerarIcs(prazos: readonly PrazoAgenda[], agora: Date): string {

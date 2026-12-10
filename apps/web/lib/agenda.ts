@@ -1,17 +1,17 @@
 import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import {
-  contrato, itensPlano, obrigacao, ocorrencia, penalidade, planosContratacao, recomendacoesControle,
+  contrato, contratoGarantia, itensPlano, obrigacao, ocorrencia, penalidade, planosContratacao, recomendacoesControle,
 } from "@contratacao/db/schema";
 import type { agenda } from "@contratacao/domain";
 
 type PrazoAgenda = agenda.PrazoAgenda;
 
-// Prazos do órgão da sessão (RLS por organização). Fora da agenda: determinações atendidas,
+// Prazos do órgão da sessão (RLS por organização). Garantia entra só se vigente. Fora da agenda: determinações atendidas,
 // contratos encerrados, obrigações sem data, ocorrências resolvidas e penalidades encerradas.
 export async function buscarPrazosAgenda(organizacaoId: string): Promise<PrazoAgenda[]> {
   return comOrganizacao(organizacaoId, async (db) => {
-    const [contratos, obrigacoes, determinacoes, itens, ocorrencias, penalidades] = await Promise.all([
+    const [contratos, obrigacoes, determinacoes, itens, ocorrencias, penalidades, garantias] = await Promise.all([
       db.select({ id: contrato.id, numero: contrato.numero, objeto: contrato.objeto, dataFim: contrato.dataFim, situacao: contrato.situacao })
         .from(contrato).where(eq(contrato.organizacaoId, organizacaoId)),
       db.select({ id: obrigacao.id, contratoId: obrigacao.contratoId, descricao: obrigacao.descricao, dataLimite: obrigacao.dataLimite })
@@ -26,6 +26,8 @@ export async function buscarPrazosAgenda(organizacaoId: string): Promise<PrazoAg
         .from(ocorrencia).where(and(eq(ocorrencia.organizacaoId, organizacaoId), isNotNull(ocorrencia.prazo), ne(ocorrencia.status, "resolvida"))),
       db.select({ id: penalidade.id, contratoId: penalidade.contratoId, tipo: penalidade.tipo, prazoResposta: penalidade.prazoResposta })
         .from(penalidade).where(and(eq(penalidade.organizacaoId, organizacaoId), isNotNull(penalidade.prazoResposta), inArray(penalidade.situacao, ["sugerida", "aprovada"]))),
+      db.select({ id: contratoGarantia.id, contratoId: contratoGarantia.contratoId, vencimento: contratoGarantia.vencimento })
+        .from(contratoGarantia).where(and(eq(contratoGarantia.organizacaoId, organizacaoId), eq(contratoGarantia.situacao, "vigente"))),
     ]);
 
     const numero = new Map(contratos.map((c) => [c.id, c.numero]));
@@ -53,6 +55,10 @@ export async function buscarPrazosAgenda(organizacaoId: string): Promise<PrazoAg
     }
     for (const p of penalidades) {
       prazos.push({ origem: "penalidade", id: p.id, titulo: `Prazo de resposta da penalidade (${p.tipo}) em ${rotuloContrato(p.contratoId)}`, data: p.prazoResposta!, href: `/contratos/${p.contratoId}/penalidades`, contratoId: p.contratoId });
+    }
+    for (const g of garantias) {
+      if (encerrados.has(g.contratoId)) continue;
+      prazos.push({ origem: "garantia", id: g.id, titulo: `Vencimento da garantia contratual (${rotuloContrato(g.contratoId)})`, data: g.vencimento, href: `/contratos/${g.contratoId}#garantia`, contratoId: g.contratoId });
     }
     return prazos;
   });

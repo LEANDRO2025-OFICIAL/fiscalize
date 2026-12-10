@@ -64,4 +64,17 @@ describe("montarAlertas", () => {
     const muitos = Array.from({ length: 80 }, (_, i) => prazo(`n${i}`, "2026-06-01"));
     expect(montarAlertas({ ...vazio, prazos: muitos }, HOJE)).toHaveLength(50);
   });
+
+  it("garantia vigente que vence antes do fim do contrato gera atenção; encerrado ou cobertura completa, não", () => {
+    const base = { ...vazio, contratos: [contrato({ dataFim: "2028-01-01" })] };
+    expect(montarAlertas({ ...base, garantias: [{ contratoId: "c1", vencimento: "2027-06-01" }] }, HOJE)).toMatchObject([{ nivel: "atencao", origem: "garantia_cobertura", titulo: "Contrato 01/2026: garantia vence antes do fim do contrato" }]);
+    // a de vencimento mais tardio é a que vale
+    expect(montarAlertas({ ...base, garantias: [{ contratoId: "c1", vencimento: "2027-06-01" }, { contratoId: "c1", vencimento: "2028-01-01" }] }, HOJE)).toEqual([]);
+    expect(montarAlertas({ ...base, contratos: [contrato({ situacao: "encerrado" })], garantias: [{ contratoId: "c1", vencimento: "2027-06-01" }] }, HOJE)).toEqual([]);
+  });
+
+  it("vencimento de garantia vigente (via agenda) vira alerta crítico quando vencida", () => {
+    const g = { origem: "garantia" as const, id: "g1", titulo: "Vencimento da garantia contratual (contrato 01/2026)", data: "2026-06-10", href: "/contratos/c1#garantia" };
+    expect(montarAlertas({ ...vazio, prazos: [g] }, HOJE)).toMatchObject([{ nivel: "critico", origem: "garantia" }]);
+  });
 });

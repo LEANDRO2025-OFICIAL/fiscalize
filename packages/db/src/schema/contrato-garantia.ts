@@ -1,0 +1,7 @@
+import { bigint, date, index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"; import { organizacao } from "./organizacao"; import { contrato } from "./contrato";
+// Garantia contratual (migração 0023). Valor em centavos (bigint em modo number).
+export const MODALIDADES_GARANTIA = ["caucao_dinheiro", "titulo_divida_publica", "seguro_garantia", "fianca_bancaria"] as const;
+export type ModalidadeGarantia = (typeof MODALIDADES_GARANTIA)[number];
+export const SITUACOES_GARANTIA = ["vigente", "liberada", "executada"] as const;
+export type SituacaoGarantiaRegistro = (typeof SITUACOES_GARANTIA)[number];
+export const contratoGarantia = pgTable("contrato_garantia", { id: uuid("id").primaryKey().defaultRandom(), organizacaoId: uuid("organizacao_id").notNull().references(() => organizacao.id), contratoId: uuid("contrato_id").notNull().references(() => contrato.id), modalidade: text("modalidade", { enum: MODALIDADES_GARANTIA }).notNull(), valorCentavos: bigint("valor_centavos", { mode: "number" }).notNull(), emissor: text("emissor"), numeroDocumento: text("numero_documento"), inicio: date("inicio").notNull(), vencimento: date("vencimento").notNull(), situacao: text("situacao", { enum: SITUACOES_GARANTIA }).notNull().default("vigente"), criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow() }, (t) => [index("contrato_garantia_org_idx").on(t.organizacaoId), index("contrato_garantia_contrato_idx").on(t.contratoId)]);

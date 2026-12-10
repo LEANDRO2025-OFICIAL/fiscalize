@@ -14,6 +14,10 @@ import { continuoParaEntrada } from "@/lib/natureza-contrato";
 import { EquipeFiscalizacao } from "@/components/equipe-fiscalizacao";
 import { PODE_GERIR_EQUIPE, ROTULO_FUNCAO, listarEquipe } from "@/lib/equipe";
 import { FUNCOES_EQUIPE } from "@contratacao/db/schema";
+import { GarantiaContratual } from "@/components/garantia-contratual";
+import { PODE_GERIR_GARANTIA, listarGarantias } from "@/lib/garantia";
+import { MODALIDADES_GARANTIA } from "@contratacao/db/schema";
+import { garantia as dominioGarantia } from "@contratacao/domain";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fiscalizacao";
 import { carregarCiclo } from "@/lib/ciclo-carga";
@@ -47,6 +51,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: c.valorGlobal, aditivos: adits, reforma });
   const piorLimite = lim.situacaoAcrescimo === "excedido" || lim.situacaoSupressao === "excedido" ? "excedido" : lim.situacaoAcrescimo === "atencao" || lim.situacaoSupressao === "atencao" ? "atencao" : "ok";
   const equipe = sessao.papel === "fornecedor" ? [] : await listarEquipe(db, org, id);
+  const garantias = sessao.papel === "fornecedor" ? [] : await listarGarantias(db, org, id);
   const elos = await carregarCiclo(db, org, sessao.papel, { contratoId: c.id });
   const fiscalAtual = fiscais.find((f) => f.id === c.fiscalId);
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
@@ -209,6 +214,28 @@ export default async function PaginaContrato({ params, searchParams }: { params:
             podeEditar={PODE_GERIR_EQUIPE.includes(sessao.papel)}
             funcoes={FUNCOES_EQUIPE.map((v) => ({ valor: v, rotulo: ROTULO_FUNCAO[v] }))}
             membros={equipe.map((m) => ({ id: m.id, funcao: m.funcao, rotulo: ROTULO_FUNCAO[m.funcao], nome: m.nome, matricula: m.matricula }))}
+          />
+        </Cartao>
+      )}
+
+      {sessao.papel !== "fornecedor" && (
+        <Cartao titulo="Garantia contratual" id="garantia" className="mt-6">
+          <GarantiaContratual
+            contratoId={c.id}
+            podeEditar={PODE_GERIR_GARANTIA.includes(sessao.papel)}
+            modalidades={MODALIDADES_GARANTIA.map((v) => ({ valor: v, rotulo: dominioGarantia.ROTULO_MODALIDADE[v]! }))}
+            itens={garantias.map((g) => {
+              const sit = dominioGarantia.situacaoGarantia({ vencimento: g.vencimento, situacao: g.situacao }, hojeISO());
+              const rotuloSit = { vencida: "Vencida", vence_em_breve: "Vence em até 30 dias", ok: "Vigente", liberada: "Liberada", executada: "Executada" }[sit];
+              const perc = dominioGarantia.percentualSobreValorGlobal(g.valorCentavos, c.valorGlobal);
+              return {
+                id: g.id, rotuloModalidade: dominioGarantia.ROTULO_MODALIDADE[g.modalidade]!,
+                valorTexto: (g.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
+                percentualTexto: perc === null ? null : `${perc.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`,
+                emissor: g.emissor, numeroDocumento: g.numeroDocumento, inicio: g.inicio, vencimento: g.vencimento, situacao: g.situacao, rotuloSituacao: rotuloSit,
+                avisoFimContrato: dominioGarantia.venceAntesDoFimDoContrato({ vencimento: g.vencimento, situacao: g.situacao }, c.dataFim),
+              };
+            })}
           />
         </Cartao>
       )}
