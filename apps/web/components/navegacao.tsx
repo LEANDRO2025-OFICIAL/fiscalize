@@ -7,6 +7,7 @@ const itens = [
   { href: "/inicio", rotulo: "Início", icone: "M3 12l9-9 9 9M5 10v10h14V10" },
   { href: "/contratos", rotulo: "Contratos", icone: "M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6" },
   { href: "/vencimentos", rotulo: "Vencimentos", icone: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
+  { href: "/agenda", rotulo: "Agenda de prazos", icone: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" },
   { href: "/medicoes", rotulo: "Medições", icone: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { href: "/checklists", rotulo: "Checklists", icone: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h9" },
   { href: "/ocorrencias", rotulo: "Ocorrências", icone: "M12 3l10 18H2zM12 10v4M12 17.5v.5" },
@@ -30,7 +31,7 @@ const GRUPOS: { titulo: string | null; hrefs: string[] }[] = [
   { titulo: "Planejamento", hrefs: ["/planejamento", "/fase-preparatoria", "/licitacoes", "/sinais-risco"] },
   {
     titulo: "Contratos (Fiscalize)",
-    hrefs: ["/contratos", "/medicoes", "/obrigacoes", "/recebimentos", "/vencimentos", "/mapa-obras", "/ocorrencias", "/evidencias/nova", "/vinculos-fornecedores"],
+    hrefs: ["/contratos", "/medicoes", "/obrigacoes", "/recebimentos", "/vencimentos", "/agenda", "/mapa-obras", "/ocorrencias", "/evidencias/nova", "/vinculos-fornecedores"],
   },
   { titulo: "Determinações", hrefs: ["/determinacoes", "/checklists", "/auditoria", "/sentinela"] },
   { titulo: "PNCP", hrefs: ["/pncp"] },
