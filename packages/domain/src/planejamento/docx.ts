@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { strToU8, zipSync } from "fflate";
+import { TITULO_MINUTA_NOTIFICACAO } from "../fiscalizacao/notificacao";
 import { TITULO_RELATORIO_FISCALIZACAO } from "../fiscalizacao/relatorio";
 import { TITULO_MINUTA_CONTRATO } from "./contrato-minuta";
 import { TITULO_MINUTA_EDITAL } from "./edital";
@@ -68,9 +69,11 @@ function conteudoSecao(secao: SecaoDocumento, preservarTextoPendente: boolean): 
 /** Gera um .docx ABNT a partir da minuta salva, sem preencher a assinatura. */
 export function documentoParaDocx(documento: Documento): Buffer {
   const edital = documento.titulo === TITULO_MINUTA_EDITAL;
-  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO;
+  const notificacao = documento.titulo === TITULO_MINUTA_NOTIFICACAO;
+  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO || notificacao;
   const contrato = documento.titulo === TITULO_MINUTA_CONTRATO;
-  const titulo = relatorio ? "MINUTA DE RELATÓRIO DE FISCALIZAÇÃO"
+  const titulo = notificacao ? "MINUTA DE NOTIFICAÇÃO AO CONTRATADO"
+    : relatorio ? "MINUTA DE RELATÓRIO DE FISCALIZAÇÃO"
     : contrato ? "MINUTA DE CONTRATO"
     : edital ? "MINUTA DE EDITAL"
     : documento.titulo.includes("Termo de Referência") ? "MINUTA DE TERMO DE REFERÊNCIA"
@@ -83,7 +86,7 @@ export function documentoParaDocx(documento: Documento): Buffer {
     paragrafo(trecho(titulo, "<w:b/>"), "center"),
     // O relatório traz o aviso no topo e a própria seção de assinatura do fiscal.
     ...(relatorio ? [paragrafo(trecho(documento.aviso, "<w:i/>"))] : []),
-    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato)),
+    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato || notificacao)),
     ...pendencias.map((p) => paragrafo(trecho(`${p.bloqueante ? "[BLOQUEANTE] " : ""}${p.mensagem}`, p.bloqueante ? "<w:b/>" : ""))),
     ...(!relatorio ? [paragrafo(trecho(AVISO_REVISAO, "<w:i/>")), ...assinaturas] : []),
   ].join("");
