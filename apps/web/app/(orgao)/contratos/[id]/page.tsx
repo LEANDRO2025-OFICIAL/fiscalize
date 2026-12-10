@@ -12,7 +12,7 @@ import { EditorItens, DesignarFiscal } from "@/components/gestao-contrato";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fiscalizacao";
 import { carregarCiclo } from "@/lib/ciclo-carga";
-import { aditivos as dominioAditivos } from "@contratacao/domain/src";
+import { aditivos as dominioAditivos, prorrogacao as dominioProrrogacao } from "@contratacao/domain/src";
 import { curvaAbc } from "@contratacao/domain/src/orcamento-obra";
 
 const medSel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
@@ -44,6 +44,12 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
   const podeEditar = ["administrador", "controlador", "fiscal"].includes(sessao.papel);
   const ehObra = c.categoria === "engenharia";
+  // Não há campo "contínuo" no cadastro: a natureza "servico" é presumida contínua, e a data de assinatura é a referência de início.
+  const continuoPresumido = dominioProrrogacao.presumirContinuo(c.categoria);
+  const prorr = c.situacao === "vigente"
+    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: continuoPresumido, hoje: new Date().toISOString().slice(0, 10) })
+    : null;
+  const janelaSel = { antecipada: ["neutro", "Janela antecipada"], planejar: ["alerta", "Hora de planejar"], urgente: ["erro", "Urgente"], vencido: ["erro", "Prazo vencido"] } as const;
   const medido = medicoes.filter((m) => m.situacao === "aprovada").reduce((s, m) => s + Number(m.valorLiquido), 0);
   const pct = Number(c.valorGlobal) > 0 ? Math.min(100, (medido / Number(c.valorGlobal)) * 100) : 0;
 
@@ -97,6 +103,28 @@ export default async function PaginaContrato({ params, searchParams }: { params:
       <div className="mt-4" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Execução financeira">
         <div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-primario" style={{ width: `${pct}%` }} /></div>
       </div>
+
+      {prorr && sessao.papel !== "fornecedor" && (
+        <Cartao titulo="Prorrogação (art. 107)" id="prorrogacao" className="mt-6" acao={<Selo tom={janelaSel[prorr.janela][0]}>{janelaSel[prorr.janela][1]}</Selo>}>
+          <div className="px-5 py-4 text-sm">
+            {prorr.aviso && <p role="status" className="mb-3 rounded-lg bg-alerta-suave px-3 py-2 text-alerta">{prorr.aviso}</p>}
+            <p className="mb-3 text-xs text-texto-suave">Contínuo: presumido pela natureza ({c.categoria}); confira. Início da contagem: data de assinatura.</p>
+            <dl className="grid gap-4 sm:grid-cols-3">
+              <div><dt className="text-xs text-texto-suave">Dias para o fim da vigência</dt><dd className="tabular font-medium">{prorr.diasParaFim < 0 ? `Vencido há ${-prorr.diasParaFim} dias` : `${prorr.diasParaFim} dias`}</dd></div>
+              <div><dt className="text-xs text-texto-suave">Limite decenal</dt><dd className="tabular font-medium">{formatarData(prorr.limiteDecenal)}</dd></div>
+              <div><dt className="text-xs text-texto-suave">Prorrogável até</dt><dd className="tabular font-medium">{formatarData(prorr.novaDataFimMaxima)}</dd></div>
+            </dl>
+            <p className="mt-4 font-medium">Requisitos a confirmar pelo gestor</p>
+            <ul className="mt-1 space-y-1">
+              {prorr.requisitos.map((r) => (
+                <li key={r.id} className="flex items-start gap-2"><span aria-hidden="true">☐</span><span>{r.texto} <span className="text-xs text-texto-suave">({r.fonte})</span></span></li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-texto-suave">Apenas exibição: a confirmação é feita pelo gestor, fora do sistema.</p>
+            {podeEditar && <p className="mt-3"><Link href={`/contratos/${c.id}/aditivos#novo-aditivo`} className="font-semibold text-primario hover:underline">Registrar aditivo de prorrogação</Link></p>}
+          </div>
+        </Cartao>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Cartao titulo="Fornecedor" className="lg:col-span-1">
