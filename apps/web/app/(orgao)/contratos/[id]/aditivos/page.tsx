@@ -7,6 +7,28 @@ import { getSessao } from "@/lib/sessao";
 import { formatarData, formatarMoeda } from "@/lib/formatar";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
 import { NovoAditivo } from "@/components/novo-aditivo";
+import { aditivos as dominioAditivos } from "@contratacao/domain/src";
+
+const selTom = { ok: "sucesso", atencao: "alerta", excedido: "erro" } as const;
+const selTxt = { ok: "Dentro do limite", atencao: "Atenção: perto do limite", excedido: "Limite excedido" } as const;
+
+function BarraLimite({ rotulo, valor, perc, limite, situacao, saldo }: { rotulo: string; valor: number; perc: number; limite: number; situacao: "ok" | "atencao" | "excedido"; saldo: number }) {
+  const cor = situacao === "excedido" ? "bg-erro" : situacao === "atencao" ? "bg-alerta" : "bg-sucesso";
+  const larg = Math.min(100, (perc / limite) * 100);
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <strong>{rotulo}</strong>
+        <Selo tom={selTom[situacao]}>{selTxt[situacao]}</Selo>
+      </div>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={Math.round(perc * 100) / 100} aria-valuemin={0} aria-valuemax={limite} aria-label={`${rotulo}: ${perc.toLocaleString("pt-BR")}% de ${limite}%`}>
+        <div className={`h-full rounded-full ${cor}`} style={{ width: `${larg}%` }} />
+      </div>
+      <p className="mt-2 text-sm tabular">{formatarMoeda(valor)} ({perc.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}% de {limite}%)</p>
+      <p className="text-xs text-texto-suave tabular">{saldo >= 0 ? `Saldo disponível: ${formatarMoeda(saldo)}` : `Excedente: ${formatarMoeda(-saldo)}`}</p>
+    </div>
+  );
+}
 
 const tipoRotulo: Record<string, string> = {
   prorrogacao: "Prorrogação",
@@ -19,8 +41,9 @@ const tipoRotulo: Record<string, string> = {
 
 const PODE_GERIR = ["administrador", "controlador", "fiscal"];
 
-export default async function PaginaAditivos({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaAditivos({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ reforma?: string }> }) {
   const { id: contratoId } = await params;
+  const reforma = (await searchParams).reforma === "1";
   const sessao = await getSessao();
   const podeGerir = PODE_GERIR.includes(sessao.papel);
 
@@ -28,6 +51,7 @@ export default async function PaginaAditivos({ params }: { params: Promise<{ id:
     const [contratoData] = await db.select({
       numero: contrato.numero,
       objeto: contrato.objeto,
+      valorGlobal: contrato.valorGlobal,
     }).from(contrato).where(and(
       eq(contrato.id, contratoId),
       eq(contrato.organizacaoId, sessao.organizacaoId)
@@ -45,6 +69,7 @@ export default async function PaginaAditivos({ params }: { params: Promise<{ id:
   });
 
   if (!contratoBasico) notFound();
+  const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: contratoBasico.valorGlobal, aditivos: aditivos.map((a) => ({ tipo: a.tipo, valor: a.valor })), reforma });
   const proximoNumero = aditivos.reduce((m, a) => Math.max(m, a.numero), 0) + 1;
 
   return (
@@ -56,6 +81,20 @@ export default async function PaginaAditivos({ params }: { params: Promise<{ id:
         titulo={`Aditivos do Contrato ${contratoBasico.numero}`}
         descricao={`Gerenciamento de aditivos para o contrato: ${contratoBasico.objeto}`}
       />
+
+      <section className="mt-8">
+        <Cartao titulo="Limite de alterações (art. 125 da Lei 14.133/2021)" acao={
+          <Link href={reforma ? `/contratos/${contratoId}/aditivos` : `/contratos/${contratoId}/aditivos?reforma=1`} className="text-sm font-medium text-primario hover:underline" aria-pressed={reforma}>
+            {reforma ? "Reforma de edifício ou de equipamento: sim (desativar)" : "Reforma de edifício ou de equipamento: não (ativar)"}
+          </Link>
+        }>
+          <div className="grid gap-6 px-5 py-4 sm:grid-cols-2">
+            <BarraLimite rotulo="Acréscimos" valor={lim.acrescimos} perc={lim.percAcrescimo} limite={lim.limiteAcrescimo} situacao={lim.situacaoAcrescimo} saldo={lim.saldoAcrescimo} />
+            <BarraLimite rotulo="Supressões" valor={lim.supressoes} perc={lim.percSupressao} limite={lim.limiteSupressao} situacao={lim.situacaoSupressao} saldo={lim.saldoSupressao} />
+          </div>
+          <p className="px-5 pb-4 text-xs text-texto-suave">Base: valor inicial do contrato ({formatarMoeda(contratoBasico.valorGlobal)}). O artigo fala em valor inicial atualizado: se houve reajuste, confira a base antes de decidir. Acréscimos e supressões são somados separadamente, e aditivos só de prazo não contam.</p>
+        </Cartao>
+      </section>
 
       <section className="mt-8">
         <Cartao titulo="Lista de Aditivos">
@@ -100,7 +139,7 @@ export default async function PaginaAditivos({ params }: { params: Promise<{ id:
       {podeGerir && (
         <section className="mt-6">
           <Cartao titulo="Registrar novo aditivo">
-            <NovoAditivo contratoId={contratoId} proximoNumero={proximoNumero} />
+            <NovoAditivo contratoId={contratoId} proximoNumero={proximoNumero} reforma={reforma} />
           </Cartao>
         </section>
       )}

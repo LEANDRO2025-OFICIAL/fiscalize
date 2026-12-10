@@ -13,10 +13,10 @@ const TIPOS = [
   ["outro", "Outro"],
 ] as const;
 
-export function NovoAditivo({ contratoId, proximoNumero }: { contratoId: string; proximoNumero: number }) {
+export function NovoAditivo({ contratoId, proximoNumero, reforma = false }: { contratoId: string; proximoNumero: number; reforma?: boolean }) {
   const router = useRouter();
   const [f, setF] = useState({ numero: String(proximoNumero), tipo: "prorrogacao", objeto: "", valor: "0", dataAssinatura: "", dataPublicacao: "", vigenciaInicio: "", vigenciaFim: "" });
-  const [msg, setMsg] = useState<{ tom: "ok" | "erro"; texto: string } | null>(null);
+  const [msg, setMsg] = useState<{ tom: "ok" | "erro" | "alerta"; texto: string } | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((v) => ({ ...v, [k]: e.target.value }));
 
@@ -28,11 +28,11 @@ export function NovoAditivo({ contratoId, proximoNumero }: { contratoId: string;
       const r = await fetch(`/api/contratos/${contratoId}/aditivos`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...f, numero: Number(f.numero), valor: Number(f.valor.replace(/\./g, "").replace(",", ".")) || 0 }),
+        body: JSON.stringify({ ...f, reforma, numero: Number(f.numero), valor: Number(f.valor.replace(/\./g, "").replace(",", ".")) || 0 }),
       });
-      const j = (await r.json().catch(() => ({}))) as { erro?: string };
+      const j = (await r.json().catch(() => ({}))) as { erro?: string; alerta?: string };
       if (r.ok) {
-        setMsg({ tom: "ok", texto: `Aditivo nº ${f.numero} registrado na trilha de auditoria.` });
+        setMsg({ tom: j.alerta ? "alerta" : "ok", texto: `Aditivo nº ${f.numero} registrado na trilha de auditoria.${j.alerta ? " " + j.alerta : ""}` });
         setF((v) => ({ ...v, numero: String(Number(v.numero) + 1), objeto: "", valor: "0", dataAssinatura: "", dataPublicacao: "", vigenciaInicio: "", vigenciaFim: "" }));
         router.refresh();
       } else {
@@ -45,7 +45,7 @@ export function NovoAditivo({ contratoId, proximoNumero }: { contratoId: string;
 
   return (
     <form onSubmit={salvar} className="grid gap-4 px-5 py-4 sm:grid-cols-2">
-      {msg && <p role="status" className={`sm:col-span-2 rounded-lg px-3 py-2 text-sm ${msg.tom === "ok" ? "bg-sucesso-suave text-sucesso" : "bg-erro-suave text-erro"}`}>{msg.texto}</p>}
+      {msg && <p role="status" className={`sm:col-span-2 rounded-lg px-3 py-2 text-sm ${msg.tom === "ok" ? "bg-sucesso-suave text-sucesso" : msg.tom === "alerta" ? "bg-alerta-suave text-alerta" : "bg-erro-suave text-erro"}`}>{msg.texto}</p>}
       <div>
         <label htmlFor="ad-num" className="block text-sm font-medium">Número do aditivo</label>
         <input id="ad-num" type="number" min={1} max={9999} required value={f.numero} onChange={set("numero")} className={campo} />
