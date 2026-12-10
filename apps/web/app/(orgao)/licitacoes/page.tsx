@@ -4,6 +4,8 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { licitacao, organizacao } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 import { formatarData, formatarMoeda } from "@/lib/formatar";
+import { NovaLicitacao } from "@/components/nova-licitacao";
+import { PAPEIS_CRIAR_LICITACAO } from "@/lib/licitacao";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
 
 const rotuloModalidade: Record<string, string> = {
@@ -44,11 +46,11 @@ export default async function PaginaLicitacoes() {
           titulo="Licitações"
           descricao={`${abertas} aberta(s) · publique editais e acompanhe o andamento.`}
         />
-        <Cartao titulo="Nova licitação">
-          <p className="px-5 py-3 text-sm text-texto-suave">
-            Use a API <code>/api/licitacoes</code> para cadastrar novas licitações. A lista abaixo exibe as já criadas.
-          </p>
-        </Cartao>
+        {(PAPEIS_CRIAR_LICITACAO as readonly string[]).includes(sessao.papel) && (
+          <Cartao titulo="Nova licitação">
+            <NovaLicitacao />
+          </Cartao>
+        )}
         <Cartao titulo="Histórico">
           {lista.length === 0 ? (
             <Vazio
