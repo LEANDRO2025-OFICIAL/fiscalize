@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, itemContratado, medicao } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 const PODE_EDITAR = ["administrador", "controlador", "fiscal"];
 
@@ -19,6 +20,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
   const [c] = await db.select({ id: contrato.id }).from(contrato).where(and(eq(contrato.id, id), eq(contrato.organizacaoId, org)));
   if (!c) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+  const negado = await exigirFiscalDesignado(db, sessao, c.id);
+  if (negado) return negado;
   const [m] = await db.select({ n: sql<number>`count(*)::int` }).from(medicao).where(eq(medicao.contratoId, id));
   if ((m?.n ?? 0) > 0) return NextResponse.json({ erro: "O contrato já tem medições; os itens não podem mais ser alterados." }, { status: 409 });
 

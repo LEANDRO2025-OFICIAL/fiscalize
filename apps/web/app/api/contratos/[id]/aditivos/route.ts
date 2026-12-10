@@ -6,6 +6,7 @@ import { aditivo, aditivoTipoEnum, contrato } from "@contratacao/db/schema";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { aditivos as dominioAditivos } from "@contratacao/domain/src";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 const PODE_GERIR = ["administrador", "controlador", "fiscal"];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,6 +66,8 @@ export async function POST(request: Request, { params }: Params) {
     const org = sessao.organizacaoId;
     const [existeContrato] = await db.select({ id: contrato.id, valorGlobal: contrato.valorGlobal, reforma: contrato.reformaEdificioEquipamento }).from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, org)));
     if (!existeContrato) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, contratoId);
+    if (negado) return negado;
 
     const [dup] = await db.select({ id: aditivo.id }).from(aditivo).where(and(eq(aditivo.contratoId, contratoId), eq(aditivo.organizacaoId, org), eq(aditivo.numero, numero)));
     if (dup) return NextResponse.json({ erro: `Já existe o aditivo nº ${numero} neste contrato.` }, { status: 409 });

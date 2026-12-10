@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { sinalRisco } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 import { registrarEvento } from "@contratacao/db/auditoria";
 
 const PODE_REVISAR = ["administrador", "controlador", "fiscal"];
@@ -34,6 +35,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       .from(sinalRisco)
       .where(and(eq(sinalRisco.id, id), eq(sinalRisco.organizacaoId, org)));
     if (!s) return NextResponse.json({ erro: "Sinal não encontrado." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, s.contratoId);
+    if (negado) return negado;
 
     if (body.acao === "parecer") {
       const texto = String(body.texto ?? "").trim().slice(0, 2000);

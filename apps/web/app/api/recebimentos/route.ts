@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { recebimento, contrato } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 const PODE_CRIAR = ["administrador", "controlador", "fiscal"];
 const SITUACOES = ["pendente", "conforme", "divergente"];
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
 
     const [c] = await db.select({ id: contrato.id }).from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, sessao.organizacaoId)));
     if (!c) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, c.id); if (negado) return negado;
 
     const [novo] = await db.insert(recebimento).values({
       organizacaoId: sessao.organizacaoId,

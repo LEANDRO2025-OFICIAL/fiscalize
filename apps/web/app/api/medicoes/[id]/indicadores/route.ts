@@ -7,6 +7,7 @@ import { PODE_APURAR_IMR, carregarApuracao } from "@/lib/imr";
 import { exigirMesmaOrigem } from "@/lib/origem";
 import { uuidValido } from "@/lib/planejamento-controle";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 type Contexto = { params: Promise<{ id: string }> };
 const NAO_ENCONTRADA = () => NextResponse.json({ erro: "Medição não encontrada." }, { status: 404 });
@@ -44,6 +45,8 @@ export async function PUT(request: Request, { params }: Contexto) {
     const org = sessao.organizacaoId;
     const [m] = await db.select({ contratoId: medicao.contratoId, situacao: medicao.situacao }).from(medicao).where(and(eq(medicao.id, id), eq(medicao.organizacaoId, org)));
     if (!m) return NAO_ENCONTRADA();
+    const negado = await exigirFiscalDesignado(db, sessao, m.contratoId);
+    if (negado) return negado;
     if (m.situacao === "aprovada") return APROVADA();
     const [ind] = await db.select({ id: contratoIndicador.id, ativo: contratoIndicador.ativo }).from(contratoIndicador).where(and(eq(contratoIndicador.id, indicadorId), eq(contratoIndicador.contratoId, m.contratoId), eq(contratoIndicador.organizacaoId, org)));
     if (!ind) return NextResponse.json({ erro: "Indicador não pertence ao contrato desta medição." }, { status: 404 });
@@ -68,8 +71,10 @@ export async function DELETE(request: Request, { params }: Contexto) {
   if (!uuidValido(indicadorId)) return NextResponse.json({ erro: "Indicador inválido." }, { status: 422 });
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     const org = sessao.organizacaoId;
-    const [m] = await db.select({ situacao: medicao.situacao }).from(medicao).where(and(eq(medicao.id, id), eq(medicao.organizacaoId, org)));
+    const [m] = await db.select({ contratoId: medicao.contratoId, situacao: medicao.situacao }).from(medicao).where(and(eq(medicao.id, id), eq(medicao.organizacaoId, org)));
     if (!m) return NAO_ENCONTRADA();
+    const negado = await exigirFiscalDesignado(db, sessao, m.contratoId);
+    if (negado) return negado;
     if (m.situacao === "aprovada") return APROVADA();
     const [removida] = await db.delete(medicaoIndicador).where(and(eq(medicaoIndicador.medicaoId, id), eq(medicaoIndicador.indicadorId, indicadorId), eq(medicaoIndicador.organizacaoId, org))).returning({ id: medicaoIndicador.id, percentual: medicaoIndicador.percentualAtendido });
     if (!removida) return NextResponse.json({ erro: "Apuração não encontrada." }, { status: 404 });

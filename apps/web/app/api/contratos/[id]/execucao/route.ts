@@ -12,6 +12,7 @@ import {
 } from "@contratacao/db/schema";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 import { validarExecucao } from "@contratacao/domain";
 
 const PODE_GERIR = ["administrador", "controlador", "fiscal"];
@@ -103,6 +104,8 @@ export async function POST(request: Request, { params }: Params) {
       .from(contrato)
       .where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, org)));
     if (!c) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, c.id);
+    if (negado) return negado;
 
     const valorCentavos = Math.round(valor * 100);
     const valorGlobalCentavos = Math.round(Number(c.valorGlobal) * 100);

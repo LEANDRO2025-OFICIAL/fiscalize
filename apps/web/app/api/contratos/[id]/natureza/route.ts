@@ -7,6 +7,7 @@ import { contrato } from "@contratacao/db/schema";
 import { validarNatureza } from "@/lib/natureza-contrato";
 import { uuidValido } from "@/lib/planejamento-controle";
 import { getSessao } from "@/lib/sessao";
+import { exigirFiscalDesignado } from "@/lib/designacao";
 
 const PODE_EDITAR = ["administrador", "controlador", "fiscal"];
 
@@ -24,6 +25,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     const [antes] = await db.select({ continuo: contrato.continuo, reforma: contrato.reformaEdificioEquipamento }).from(contrato).where(and(eq(contrato.id, id), eq(contrato.organizacaoId, sessao.organizacaoId)));
     if (!antes) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+    const negado = await exigirFiscalDesignado(db, sessao, id);
+    if (negado) return negado;
     await db.update(contrato).set({ continuo: v.continuo, reformaEdificioEquipamento: v.reforma }).where(and(eq(contrato.id, id), eq(contrato.organizacaoId, sessao.organizacaoId)));
     await registrarEvento({
       organizacaoId: sessao.organizacaoId, tipo: "alteracao", entidade: "contrato", entidadeId: id, atorId: sessao.usuarioId,
