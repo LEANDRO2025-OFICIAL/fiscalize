@@ -11,6 +11,7 @@ import { EnviarEvidencia } from "@/components/enviar-evidencia";
 import { EditorItens, DesignarFiscal } from "@/components/gestao-contrato";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { carregarCiclo } from "@/lib/ciclo-carga";
+import { curvaAbc } from "@contratacao/domain/src/orcamento-obra";
 
 const medSel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
 
@@ -95,6 +96,30 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
           )}
           {podeEditar && medicoes.length === 0 && <EditorItens contratoId={c.id} valorGlobal={Number(c.valorGlobal)} itens={itens.map((i) => ({ descricao: i.descricao, unidade: i.unidadeMedida, quantidade: String(Number(i.quantidadeTotal)), valorUnitario: String(Number(i.valorUnitario)) }))} />}
         </Cartao>
+
+        {itens.length >= 2 && (() => {
+          const abc = curvaAbc(itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidadeTotal), valorUnitario: Number(i.valorUnitario) })));
+          const pct = (n: number) => `${n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+          return (
+            <Cartao titulo="Curva ABC dos itens" className="lg:col-span-2">
+              <p className="px-5 pt-4 text-sm text-texto-suave">
+                Classe A: {abc.contagem.A} item(ns), {formatarMoeda(abc.valorPorClasse.A)} · Classe B: {abc.contagem.B}, {formatarMoeda(abc.valorPorClasse.B)} · Classe C: {abc.contagem.C}, {formatarMoeda(abc.valorPorClasse.C)}.
+                {" "}Os itens da classe A concentram o valor e pedem medição e fiscalização mais cuidadosas.
+              </p>
+              <Tabela colunas={[{ rotulo: "Item" }, { rotulo: "Valor total", alinhar: "direita" }, { rotulo: "Participação", alinhar: "direita" }, { rotulo: "Acumulado", alinhar: "direita" }, { rotulo: "Classe", alinhar: "direita" }]}>
+                {abc.linhas.map((l) => (
+                  <tr key={l.indice}>
+                    <td className="px-5 py-3">{l.descricao}</td>
+                    <td className="tabular px-5 py-3 text-right">{formatarMoeda(l.valorTotal)}</td>
+                    <td className="tabular px-5 py-3 text-right">{pct(l.participacao)}</td>
+                    <td className="tabular px-5 py-3 text-right">{pct(l.acumulado)}</td>
+                    <td className="px-5 py-3 text-right"><Selo tom={l.classe === "A" ? "erro" : l.classe === "B" ? "alerta" : "neutro"}>{l.classe}</Selo></td>
+                  </tr>
+                ))}
+              </Tabela>
+            </Cartao>
+          );
+        })()}
       </div>
 
       <Cartao titulo="Local da obra" className="mt-6" acao={ehObra ? <Selo tom="primario">Engenharia · mapa 3D</Selo> : undefined}>
