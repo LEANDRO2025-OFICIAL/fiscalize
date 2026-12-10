@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const itens = [
   { href: "/inicio", rotulo: "Início", icone: "M3 12l9-9 9 9M5 10v10h14V10" },
+  { href: "/minhas-tarefas", rotulo: "Minhas tarefas", icone: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h9" },
   { href: "/contratos", rotulo: "Contratos", icone: "M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6" },
   { href: "/vencimentos", rotulo: "Vencimentos", icone: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
   { href: "/agenda", rotulo: "Agenda de prazos", icone: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" },
@@ -29,7 +30,7 @@ const itens = [
 ];
 
 const GRUPOS: { titulo: string | null; hrefs: string[] }[] = [
-  { titulo: null, hrefs: ["/inicio"] },
+  { titulo: null, hrefs: ["/inicio", "/minhas-tarefas"] },
   { titulo: "Planejamento", hrefs: ["/planejamento", "/fase-preparatoria", "/licitacoes", "/sinais-risco"] },
   {
     titulo: "Contratos (Fiscalize)",
@@ -40,7 +41,7 @@ const GRUPOS: { titulo: string | null; hrefs: string[] }[] = [
   { titulo: "Configurações", hrefs: ["/configuracoes/feriados"] },
 ];
 
-export function Navegacao() {
+export function Navegacao({ tarefasCriticas = 0 }: { tarefasCriticas?: number }) {
   const caminho = usePathname();
   const porHref = new Map(itens.map((i) => [i.href, i]));
   return (
@@ -66,6 +67,9 @@ export function Navegacao() {
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={i.icone} /></svg>
                     {i.rotulo}
+                    {i.href === "/minhas-tarefas" && tarefasCriticas > 0 && (
+                      <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white" aria-label={`${tarefasCriticas} tarefas críticas`}>{tarefasCriticas > 99 ? "99+" : tarefasCriticas}</span>
+                    )}
                   </Link>
                 </li>
               );
