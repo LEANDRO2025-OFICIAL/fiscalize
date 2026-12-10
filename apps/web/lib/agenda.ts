@@ -1,0 +1,57 @@
+import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
+import { comOrganizacao } from "@contratacao/db/client";
+import {
+  contrato, itensPlano, obrigacao, ocorrencia, penalidade, planosContratacao, recomendacoesControle,
+} from "@contratacao/db/schema";
+import type { agenda } from "@contratacao/domain";
+
+type PrazoAgenda = agenda.PrazoAgenda;
+
+// Prazos do órgão da sessão (RLS por organização). Fora da agenda: determinações atendidas,
+// contratos encerrados, obrigações sem data, ocorrências resolvidas e penalidades encerradas.
+export async function buscarPrazosAgenda(organizacaoId: string): Promise<PrazoAgenda[]> {
+  return comOrganizacao(organizacaoId, async (db) => {
+    const [contratos, obrigacoes, determinacoes, itens, ocorrencias, penalidades] = await Promise.all([
+      db.select({ id: contrato.id, numero: contrato.numero, objeto: contrato.objeto, dataFim: contrato.dataFim, situacao: contrato.situacao })
+        .from(contrato).where(eq(contrato.organizacaoId, organizacaoId)),
+      db.select({ id: obrigacao.id, contratoId: obrigacao.contratoId, descricao: obrigacao.descricao, dataLimite: obrigacao.dataLimite })
+        .from(obrigacao).where(and(eq(obrigacao.organizacaoId, organizacaoId), isNotNull(obrigacao.dataLimite))),
+      db.select({ id: recomendacoesControle.id, origem: recomendacoesControle.origem, numero: recomendacoesControle.numero, tema: recomendacoesControle.tema, prazo: recomendacoesControle.prazo })
+        .from(recomendacoesControle).where(and(eq(recomendacoesControle.orgaoId, organizacaoId), ne(recomendacoesControle.situacao, "atendida"))),
+      db.select({ id: itensPlano.id, objeto: itensPlano.objeto, prazo: itensPlano.prazo, exercicioId: planosContratacao.exercicioId })
+        .from(itensPlano)
+        .innerJoin(planosContratacao, and(eq(planosContratacao.orgaoId, itensPlano.orgaoId), eq(planosContratacao.id, itensPlano.planoId)))
+        .where(and(eq(itensPlano.orgaoId, organizacaoId), isNotNull(itensPlano.prazo))),
+      db.select({ id: ocorrencia.id, contratoId: ocorrencia.contratoId, tipo: ocorrencia.tipo, descricao: ocorrencia.descricao, prazo: ocorrencia.prazo })
+        .from(ocorrencia).where(and(eq(ocorrencia.organizacaoId, organizacaoId), isNotNull(ocorrencia.prazo), ne(ocorrencia.status, "resolvida"))),
+      db.select({ id: penalidade.id, contratoId: penalidade.contratoId, tipo: penalidade.tipo, prazoResposta: penalidade.prazoResposta })
+        .from(penalidade).where(and(eq(penalidade.organizacaoId, organizacaoId), isNotNull(penalidade.prazoResposta), inArray(penalidade.situacao, ["sugerida", "aprovada"]))),
+    ]);
+
+    const numero = new Map(contratos.map((c) => [c.id, c.numero]));
+    const rotuloContrato = (id: string) => `contrato ${numero.get(id) ?? ""}`.trim();
+    const curto = (t: string) => (t.length > 80 ? `${t.slice(0, 77)}...` : t);
+    const prazos: PrazoAgenda[] = [];
+
+    for (const c of contratos) {
+      if (c.situacao === "encerrado") continue;
+      prazos.push({ origem: "contrato", id: c.id, titulo: `Fim da vigência do contrato ${c.numero}: ${curto(c.objeto)}`, data: c.dataFim, href: `/contratos/${c.id}`, contratoId: c.id });
+    }
+    for (const o of obrigacoes) {
+      prazos.push({ origem: "obrigacao", id: o.id, titulo: `${curto(o.descricao)} (${rotuloContrato(o.contratoId)})`, data: o.dataLimite!, href: `/contratos/${o.contratoId}`, contratoId: o.contratoId });
+    }
+    for (const d of determinacoes) {
+      prazos.push({ origem: "determinacao", id: d.id, titulo: `${d.origem} ${d.numero}: ${curto(d.tema)}`, data: d.prazo, href: `/determinacoes/${d.id}` });
+    }
+    for (const i of itens) {
+      prazos.push({ origem: "pca", id: i.id, titulo: `Item do plano de contratações: ${curto(i.objeto)}`, data: i.prazo!, href: `/planejamento/${i.exercicioId}` });
+    }
+    for (const o of ocorrencias) {
+      prazos.push({ origem: "ocorrencia", id: o.id, titulo: `Ocorrência (${o.tipo}) em ${rotuloContrato(o.contratoId)}: ${curto(o.descricao)}`, data: o.prazo!, href: "/ocorrencias", contratoId: o.contratoId });
+    }
+    for (const p of penalidades) {
+      prazos.push({ origem: "penalidade", id: p.id, titulo: `Prazo de resposta da penalidade (${p.tipo}) em ${rotuloContrato(p.contratoId)}`, data: p.prazoResposta!, href: `/contratos/${p.contratoId}/penalidades`, contratoId: p.contratoId });
+    }
+    return prazos;
+  });
+}
