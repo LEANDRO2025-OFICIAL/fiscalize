@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { strToU8, zipSync } from "fflate";
+import { TITULO_MINUTA_CONTRATO } from "./contrato-minuta";
 import { TITULO_MINUTA_EDITAL } from "./edital";
 import { AVISO_REVISAO, type Documento, type SecaoDocumento } from "./tipos";
 
@@ -35,11 +36,11 @@ function destaquePendencia(campo: string): string {
   return trecho(` [A PREENCHER: ${campo}]`, '<w:b/><w:highlight w:val="yellow"/>');
 }
 
-function conteudoSecao(secao: SecaoDocumento, edital: boolean): string {
+function conteudoSecao(secao: SecaoDocumento, preservarTextoPendente: boolean): string {
   const titulo = trecho(`${secao.id}. ${secao.titulo.replace(/\.$/, "")}.`, "<w:b/>");
   const texto = secao.texto.trim();
   const campo = CAMPO_PENDENTE.exec(texto)?.[1];
-  if (secao.pendente && (!edital || campo)) {
+  if (secao.pendente && (!preservarTextoPendente || campo)) {
     return paragrafo(titulo + destaquePendencia(campo ?? secao.titulo));
   }
 
@@ -55,7 +56,7 @@ function conteudoSecao(secao: SecaoDocumento, edital: boolean): string {
     }
     if (primeiraLinha) atual += trecho(" ");
     else if (atual) atual += "<w:r><w:br/></w:r>";
-    const campoEmLinha = edital && secao.pendente ? CAMPO_PENDENTE.exec(linha)?.[1] : undefined;
+    const campoEmLinha = preservarTextoPendente && secao.pendente ? CAMPO_PENDENTE.exec(linha)?.[1] : undefined;
     atual += campoEmLinha ? destaquePendencia(campoEmLinha) : trecho(linhaDeLista ? linha.slice(2) : linha);
     primeiraLinha = false;
     linhaDeListaAnterior = linhaDeLista;
@@ -66,18 +67,21 @@ function conteudoSecao(secao: SecaoDocumento, edital: boolean): string {
 /** Gera um .docx ABNT a partir da minuta salva, sem preencher a assinatura. */
 export function documentoParaDocx(documento: Documento): Buffer {
   const edital = documento.titulo === TITULO_MINUTA_EDITAL;
-  const titulo = edital ? "MINUTA DE EDITAL"
+  const contrato = documento.titulo === TITULO_MINUTA_CONTRATO;
+  const titulo = contrato ? "MINUTA DE CONTRATO"
+    : edital ? "MINUTA DE EDITAL"
     : documento.titulo.includes("Termo de Referência") ? "MINUTA DE TERMO DE REFERÊNCIA"
       : "MINUTA DE ESTUDO TÉCNICO PRELIMINAR";
-  const bloqueios = edital ? documento.pendencias.filter((p) => p.bloqueante) : [];
+  const pendencias = contrato ? documento.pendencias : edital ? documento.pendencias.filter((p) => p.bloqueante) : [];
+  const assinaturas = documento.assinaturas?.length
+    ? [paragrafo(trecho("Assinaturas", "<w:b/>")), ...documento.assinaturas.map((linha) => paragrafo(trecho(linha)))]
+    : ["Local e data: ____", "Responsável: ____", "Cargo/matrícula: ____"].map((linha) => paragrafo(trecho(linha)));
   const corpo = [
     paragrafo(trecho(titulo, "<w:b/>"), "center"),
-    ...documento.secoes.map((secao) => conteudoSecao(secao, edital)),
-    ...bloqueios.map((p) => paragrafo(trecho(`[BLOQUEANTE] ${p.mensagem}`, "<w:b/>"))),
+    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato)),
+    ...pendencias.map((p) => paragrafo(trecho(`${p.bloqueante ? "[BLOQUEANTE] " : ""}${p.mensagem}`, p.bloqueante ? "<w:b/>" : ""))),
     paragrafo(trecho(AVISO_REVISAO, "<w:i/>")),
-    paragrafo(trecho("Local e data: ____")),
-    paragrafo(trecho("Responsável: ____")),
-    paragrafo(trecho("Cargo/matrícula: ____")),
+    ...assinaturas,
   ].join("");
 
   // Medidas da página e do parágrafo em twips (1/20 de ponto); fonte em meios pontos.

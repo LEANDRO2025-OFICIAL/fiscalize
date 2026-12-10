@@ -59,6 +59,18 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
         }
       />
 
+      {sessao.papel !== "fornecedor" && (
+        <div className="mb-4 text-sm">
+          <p className="flex flex-wrap items-center gap-x-2">
+            <strong>Minuta de contrato:</strong>
+            <a href={`/api/contratos/${c.id}/minuta`} className="font-medium text-primario hover:underline">Baixar Markdown</a>
+            <span aria-hidden="true">|</span>
+            <a href={`/api/contratos/${c.id}/minuta?formato=docx`} className="font-medium text-primario hover:underline">Baixar Word</a>
+          </p>
+          <p className="mt-1 text-texto-suave">Minuta para conferência e assinatura do responsável.</p>
+        </div>
+      )}
+
       <CicloContratacao elos={elos} />
 
       <div className="grid gap-4 sm:grid-cols-3">
