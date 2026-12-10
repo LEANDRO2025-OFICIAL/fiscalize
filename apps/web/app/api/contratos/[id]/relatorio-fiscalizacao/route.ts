@@ -23,7 +23,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     return Response.json({ erro: "Informe o formato md ou docx." }, { status: 422 });
   }
 
-  const documento = await carregarRelatorioFiscalizacao(id, sessao.organizacaoId, competencia);
+  const documento = await carregarRelatorioFiscalizacao(id, sessao, competencia);
   if (!documento) return Response.json({ erro: "Contrato não encontrado." }, { status: 404 });
 
   const word = formato === "docx";

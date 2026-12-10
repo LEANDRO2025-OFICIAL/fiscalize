@@ -1,4 +1,5 @@
 import { calcularVencimentos } from "../contrato-vivo/calcular-vencimentos";
+import type { ResumoMensal } from "../diario-obra";
 import { curvaAbc, participacaoPorClasse } from "../orcamento-obra";
 import { AVISO_REVISAO, brl, PREENCHER, type Documento, type SecaoDocumento } from "../planejamento/tipos";
 
@@ -19,6 +20,7 @@ interface MedicaoRelatorio {
 
 export interface DadosRelatorioFiscalizacao {
   competencia: string;
+  resumoDiario?: ResumoMensal;
   checklist?: readonly ItemChecklistEncerramento[];
   dataReferencia: string;
   contrato: { numero: string; objeto: string; fornecedorNome: string; valorGlobal: number };
@@ -102,6 +104,20 @@ export function gerarRelatorioFiscalizacao(dados: DadosRelatorioFiscalizacao): D
       : "Percentual acumulado indisponível sem valor global positivo.",
     ...(participacao ? [`Itens da classe A: ${percentual.format(participacao.A)}% do valor bruto medido no período, excluídas as medições rejeitadas.`] : []),
   ].join("\n\n"));
+  if (dados.resumoDiario?.diasRegistrados) {
+    const { diasRegistrados, diasImpraticaveis, efetivoMedio } = dados.resumoDiario;
+    secoes.push({
+      id: String(secoes.length + 1),
+      titulo: "Diário de obra",
+      texto: lista([
+        `${diasRegistrados} ${diasRegistrados === 1 ? "dia com registro" : "dias com registro"}.`,
+        `${diasImpraticaveis} ${diasImpraticaveis === 1 ? "dia impraticável" : "dias impraticáveis"}.`,
+        `Efetivo médio diário de ${percentual.format(efetivoMedio)} pessoas.`,
+      ], ""),
+      obrigatoria: false,
+      pendente: false,
+    });
+  }
   adicionar("Glosas", lista(glosas, "Nenhuma glosa registrada na competência."));
   adicionar("Recebimentos e pareceres", lista(dados.recebimentos.filter((r) => noPeriodo(r.data)).map((r) =>
     `${formatarDia(r.data)}. Situação: ${texto(r.situacao)}. Parecer: ${r.parecer ? texto(r.parecer) : "não registrado"}.`,

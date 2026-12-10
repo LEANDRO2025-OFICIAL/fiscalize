@@ -52,6 +52,18 @@ describe("gerarRelatorioFiscalizacao", () => {
     expect(xml).toContain("Garantias a liberar ou executar: 1.");
   });
 
+  it("inclui o resumo mensal do diário no Markdown e no Word quando há registros", () => {
+    expect(markdown()).not.toContain("Diário de obra");
+    const documento = gerarRelatorioFiscalizacao({
+      ...base,
+      resumoDiario: { diasRegistrados: 2, diasImpraticaveis: 1, efetivoMedio: 3.5 },
+    });
+    expect(documento.secoes.find((secao) => secao.titulo === "Diário de obra")).toMatchObject({ obrigatoria: false });
+    expect(documentoParaMarkdown(documento)).toContain("1 dia impraticável.");
+    const xml = strFromU8(unzipSync(documentoParaDocx(documento))["word/document.xml"]!);
+    expect(xml).toContain("Efetivo médio diário de 3,5 pessoas.");
+  });
+
   it("registra um período sem medições e mantém o acumulado anterior", () => {
     const md = markdown({ medicoes: [{ ...medicao, competencia: "2027-02-01" }] });
     expect(md).toContain("# Minuta de Relatório de Fiscalização");
