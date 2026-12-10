@@ -12,7 +12,7 @@ import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
 import { carregarCiclo } from "@/lib/ciclo-carga";
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formatar";
-import { CAMPOS_ETP, CAMPOS_TR, MAX_ITENS_DFD, analiseDoProcesso, estadoDoProcesso, itensParaCotacao } from "@/lib/fase-preparatoria";
+import { CAMPOS_ETP, CAMPOS_TR, MAX_ITENS_DFD, analiseDoProcesso, estadoDoProcesso, itensParaCotacao, trConcluidoParaEdital } from "@/lib/fase-preparatoria";
 import { podeGerirControle, uuidValido } from "@/lib/planejamento-controle";
 import { getSessao } from "@/lib/sessao";
 import { CamposDocumento, LinkBaixar, Pendencias, Secoes, SeloEtapa } from "../partes";
@@ -44,7 +44,10 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
     const documentos = await tx.select().from(documentosPreparatorios)
       .where(and(eq(documentosPreparatorios.orgaoId, orgaoId), eq(documentosPreparatorios.processoId, id)));
     const licitacoes = await tx.select({ id: licitacao.id, numero: licitacao.numero, objeto: licitacao.objeto }).from(licitacao)
-      .where(eq(licitacao.organizacaoId, orgaoId)).orderBy(asc(licitacao.numero)).limit(200);
+      .where(and(
+        eq(licitacao.organizacaoId, orgaoId),
+        processo.licitacaoId ? eq(licitacao.id, processo.licitacaoId) : undefined,
+      )).orderBy(asc(licitacao.numero)).limit(200);
     const elos = await carregarCiclo(tx, orgaoId, sessao.papel, { processoId: id });
     return { processo, origem, cotacoes, documentos, licitacoes, elos };
   });
@@ -329,6 +332,18 @@ export default async function PaginaProcessoPreparatorio({ params }: { params: P
             <p className="px-5 pb-4 text-sm">Nenhuma licitação cadastrada. <Link href="/licitacoes" className={linkControle}>Cadastrar licitação</Link></p>
           ))}
         </Cartao>
+
+        {vinculada && trConcluidoParaEdital(tr, processo.revisao) && (
+          <Cartao titulo="Minuta de edital">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+              <p className="text-sm text-texto-suave">Minuta para conferência e assinatura do responsável.</p>
+              <div className="flex flex-wrap gap-3">
+                <LinkBaixar processoId={id} tipo="edital">Baixar Markdown</LinkBaixar>
+                <LinkBaixar processoId={id} tipo="edital" formato="docx">Baixar Word</LinkBaixar>
+              </div>
+            </div>
+          </Cartao>
+        )}
       </div>
     </>
   );
