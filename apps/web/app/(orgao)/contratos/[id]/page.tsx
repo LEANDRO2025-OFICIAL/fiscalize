@@ -10,6 +10,7 @@ import { MapaObra } from "@/components/mapa-obra";
 import { EnviarEvidencia } from "@/components/enviar-evidencia";
 import { EditorItens, DesignarFiscal } from "@/components/gestao-contrato";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
+import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fiscalizacao";
 import { carregarCiclo } from "@/lib/ciclo-carga";
 import { curvaAbc } from "@contratacao/domain/src/orcamento-obra";
 
@@ -60,6 +61,10 @@ export default async function PaginaContrato({ params }: { params: Promise<{ id:
       />
 
       <CicloContratacao elos={elos} />
+
+      {sessao.papel !== "fornecedor" && (
+        <BaixarRelatorioFiscalizacao contratoId={c.id} competenciaInicial={medicoes.at(-1)?.competencia} />
+      )}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Indicador rotulo="Valor global" valor={formatarMoeda(c.valorGlobal)} tom="primario" />

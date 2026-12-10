@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { strToU8, zipSync } from "fflate";
+import { TITULO_RELATORIO_FISCALIZACAO } from "../fiscalizacao/relatorio";
 import { TITULO_MINUTA_EDITAL } from "./edital";
 import { AVISO_REVISAO, type Documento, type SecaoDocumento } from "./tipos";
 
@@ -66,18 +67,23 @@ function conteudoSecao(secao: SecaoDocumento, edital: boolean): string {
 /** Gera um .docx ABNT a partir da minuta salva, sem preencher a assinatura. */
 export function documentoParaDocx(documento: Documento): Buffer {
   const edital = documento.titulo === TITULO_MINUTA_EDITAL;
-  const titulo = edital ? "MINUTA DE EDITAL"
+  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO;
+  const titulo = relatorio ? "MINUTA DE RELATÓRIO DE FISCALIZAÇÃO"
+    : edital ? "MINUTA DE EDITAL"
     : documento.titulo.includes("Termo de Referência") ? "MINUTA DE TERMO DE REFERÊNCIA"
       : "MINUTA DE ESTUDO TÉCNICO PRELIMINAR";
   const bloqueios = edital ? documento.pendencias.filter((p) => p.bloqueante) : [];
   const corpo = [
     paragrafo(trecho(titulo, "<w:b/>"), "center"),
+    ...(relatorio ? [paragrafo(trecho(documento.aviso, "<w:i/>"))] : []),
     ...documento.secoes.map((secao) => conteudoSecao(secao, edital)),
     ...bloqueios.map((p) => paragrafo(trecho(`[BLOQUEANTE] ${p.mensagem}`, "<w:b/>"))),
-    paragrafo(trecho(AVISO_REVISAO, "<w:i/>")),
-    paragrafo(trecho("Local e data: ____")),
-    paragrafo(trecho("Responsável: ____")),
-    paragrafo(trecho("Cargo/matrícula: ____")),
+    ...(!relatorio ? [
+      paragrafo(trecho(AVISO_REVISAO, "<w:i/>")),
+      paragrafo(trecho("Local e data: ____")),
+      paragrafo(trecho("Responsável: ____")),
+      paragrafo(trecho("Cargo/matrícula: ____")),
+    ] : []),
   ].join("");
 
   // Medidas da página e do parágrafo em twips (1/20 de ponto); fonte em meios pontos.
