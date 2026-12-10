@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CSV_MODELO, lerNumero, lerPlanilhaCsv, type ErroLinha } from "@contratacao/domain/src/orcamento-obra";
 
 const campo = "mt-1.5 w-full rounded-lg border border-borda-forte bg-white px-3 py-2 text-sm focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/25";
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -15,7 +16,21 @@ export function EditorItens({ contratoId, valorGlobal, itens }: { contratoId: st
   const [linhas, setLinhas] = useState<Linha[]>(itens);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  const num = (s: string) => Number(s.replace(/\./g, "").replace(",", ".")) || 0;
+  const [errosCsv, setErrosCsv] = useState<ErroLinha[]>([]);
+  // Aceita "1.234,56" e "12.5": o parser antigo tirava todo ponto e lia 12.5 como 125.
+  const num = (s: string) => { const n = lerNumero(s); return Number.isFinite(n) ? n : 0; };
+  const decimal = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 6, useGrouping: false });
+
+  async function importar(e: React.ChangeEvent<HTMLInputElement>) {
+    const arquivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!arquivo) return;
+    setErro(null);
+    if (arquivo.size > 512 * 1024) { setErrosCsv([]); return setErro("Arquivo grande demais (máximo de 512 KB)."); }
+    const { itens: lidos, erros } = lerPlanilhaCsv(await arquivo.text());
+    setErrosCsv(erros);
+    if (lidos.length) setLinhas(lidos.map((i) => ({ descricao: i.descricao, unidade: i.unidade, quantidade: decimal(i.quantidade), valorUnitario: decimal(i.valorUnitario) })));
+  }
   const total = linhas.reduce((s, l) => s + num(l.quantidade) * num(l.valorUnitario), 0);
   const edita = (i: number, k: keyof Linha, v: string) => setLinhas((ls) => ls.map((l, n) => (n === i ? { ...l, [k]: v } : l)));
 
@@ -40,14 +55,29 @@ export function EditorItens({ contratoId, valorGlobal, itens }: { contratoId: st
           <button type="button" aria-label="Remover item" onClick={() => setLinhas((ls) => ls.filter((_, n) => n !== i))} disabled={linhas.length === 1} className="col-span-1 rounded-lg text-texto-suave hover:text-erro disabled:opacity-30">✕</button>
         </div>
       ))}
-      <button type="button" onClick={() => setLinhas((ls) => [...ls, { descricao: "", unidade: "un", quantidade: "1", valorUnitario: "0" }])} className="text-sm font-semibold text-primario hover:underline">+ Adicionar item</button>
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="button" onClick={() => setLinhas((ls) => [...ls, { descricao: "", unidade: "un", quantidade: "1", valorUnitario: "0" }])} className="text-sm font-semibold text-primario hover:underline">+ Adicionar item</button>
+        <label className="cursor-pointer text-sm font-semibold text-primario hover:underline">
+          Importar planilha (CSV)
+          <input type="file" accept=".csv,text/csv,text/plain" onChange={importar} className="sr-only" />
+        </label>
+        <a href={`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFF" + CSV_MODELO)}`} download="planilha-modelo.csv" className="text-sm text-texto-suave hover:underline">Baixar modelo</a>
+      </div>
+      <p className="text-xs text-texto-suave">A planilha substitui os itens da tela; nada é gravado até clicar em Salvar itens. Colunas: código (opcional), descrição, unidade, quantidade e preço unitário, separadas por ponto e vírgula, vírgula ou TAB.</p>
+      {errosCsv.length > 0 && (
+        <div role="status" className="rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta">
+          <p className="font-semibold">{errosCsv.length} linha(s) da planilha com problema (as demais foram carregadas):</p>
+          {errosCsv.slice(0, 10).map((x, n) => <p key={n}>{x.linha ? `Linha ${x.linha}, ` : ""}{x.campo}: {x.mensagem}</p>)}
+          {errosCsv.length > 10 && <p>e mais {errosCsv.length - 10}.</p>}
+        </div>
+      )}
       <p className={`tabular text-sm ${Math.abs(total - valorGlobal) < 0.01 ? "text-sucesso" : "text-alerta"}`}>
         Total dos itens: {moeda(total)} · valor global: {moeda(valorGlobal)}{Math.abs(total - valorGlobal) >= 0.01 && ` · diferença de ${moeda(total - valorGlobal)}`}
       </p>
       {aviso(erro)}
       <div className="flex gap-3">
         <button disabled={ocupado} onClick={salvar} className="rounded-lg bg-primario px-4 py-2 text-sm font-semibold text-white hover:bg-primario-escuro disabled:opacity-60">{ocupado ? "Salvando…" : "Salvar itens"}</button>
-        <button onClick={() => { setAberto(false); setLinhas(itens); setErro(null); }} className="rounded-lg border border-borda-forte px-4 py-2 text-sm font-semibold hover:bg-slate-50">Cancelar</button>
+        <button onClick={() => { setAberto(false); setLinhas(itens); setErro(null); setErrosCsv([]); }} className="rounded-lg border border-borda-forte px-4 py-2 text-sm font-semibold hover:bg-slate-50">Cancelar</button>
       </div>
     </div>
   );
