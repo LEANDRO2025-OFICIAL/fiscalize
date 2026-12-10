@@ -5,3 +5,4 @@ export * as conciliacaoPncp from "./conciliacao-pncp";
 export * as monitorTce from "./monitor-tce";
 export * as esfinge from "./esfinge";
 export * as orcamentoObra from "./orcamento-obra";
+export * as fiscalizacao from "./fiscalizacao/relatorio";

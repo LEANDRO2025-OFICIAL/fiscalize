@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { strToU8, zipSync } from "fflate";
+import { TITULO_RELATORIO_FISCALIZACAO } from "../fiscalizacao/relatorio";
 import { TITULO_MINUTA_CONTRATO } from "./contrato-minuta";
 import { TITULO_MINUTA_EDITAL } from "./edital";
 import { AVISO_REVISAO, type Documento, type SecaoDocumento } from "./tipos";
@@ -67,8 +68,10 @@ function conteudoSecao(secao: SecaoDocumento, preservarTextoPendente: boolean): 
 /** Gera um .docx ABNT a partir da minuta salva, sem preencher a assinatura. */
 export function documentoParaDocx(documento: Documento): Buffer {
   const edital = documento.titulo === TITULO_MINUTA_EDITAL;
+  const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO;
   const contrato = documento.titulo === TITULO_MINUTA_CONTRATO;
-  const titulo = contrato ? "MINUTA DE CONTRATO"
+  const titulo = relatorio ? "MINUTA DE RELATÓRIO DE FISCALIZAÇÃO"
+    : contrato ? "MINUTA DE CONTRATO"
     : edital ? "MINUTA DE EDITAL"
     : documento.titulo.includes("Termo de Referência") ? "MINUTA DE TERMO DE REFERÊNCIA"
       : "MINUTA DE ESTUDO TÉCNICO PRELIMINAR";
@@ -78,10 +81,11 @@ export function documentoParaDocx(documento: Documento): Buffer {
     : ["Local e data: ____", "Responsável: ____", "Cargo/matrícula: ____"].map((linha) => paragrafo(trecho(linha)));
   const corpo = [
     paragrafo(trecho(titulo, "<w:b/>"), "center"),
+    // O relatório traz o aviso no topo e a própria seção de assinatura do fiscal.
+    ...(relatorio ? [paragrafo(trecho(documento.aviso, "<w:i/>"))] : []),
     ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato)),
     ...pendencias.map((p) => paragrafo(trecho(`${p.bloqueante ? "[BLOQUEANTE] " : ""}${p.mensagem}`, p.bloqueante ? "<w:b/>" : ""))),
-    paragrafo(trecho(AVISO_REVISAO, "<w:i/>")),
-    ...assinaturas,
+    ...(!relatorio ? [paragrafo(trecho(AVISO_REVISAO, "<w:i/>")), ...assinaturas] : []),
   ].join("");
 
   // Medidas da página e do parágrafo em twips (1/20 de ponto); fonte em meios pontos.
