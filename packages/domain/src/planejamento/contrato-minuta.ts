@@ -52,7 +52,8 @@ function semTravessao(texto: string): string {
 }
 
 function textoCadastrado(texto: string): string {
-  return semTravessao(texto.trim()).replace(/\bart\.(?=\s)/gi, "artigo");
+  // Texto cadastrado pelo órgão vai como está (só sem travessão); o sistema não cria nem reescreve citação legal.
+  return semTravessao(texto.trim());
 }
 
 function celula(texto: string): string {
