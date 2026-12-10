@@ -5,7 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, pool } from "../client";
 import { registrarEvento } from "../auditoria";
 import { hashSenha } from "../senha";
-import { validarSeed } from "../config-segura";
+import { validarSeed, validarAlvoSeed, ORGAO_DEMO, EMPRESA_DEMO } from "../config-segura";
 import { semearCiclo } from "./ciclo";
 import { organizacao, unidade, usuario, contrato, itemContratado, designacao, obrigacao, medicao, recebimento, evidencia } from "../schema";
 
@@ -179,10 +179,14 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 async function main() {
   const senhaDemo = validarSeed();
   // ---------- órgão, empresa, unidade, usuários ----------
-  let [orgao] = await db.select().from(organizacao).where(eq(organizacao.tipo, "orgao")).limit(1);
-  if (!orgao) [orgao] = await db.insert(organizacao).values({ nome: "Secretaria Municipal de Obras", tipo: "orgao", cnpj: "00.000.000/0001-01" }).returning();
-  let [empresa] = await db.select().from(organizacao).where(eq(organizacao.tipo, "empresa")).limit(1);
-  if (!empresa) [empresa] = await db.insert(organizacao).values({ nome: "Construtora Exemplo Ltda", tipo: "empresa", cnpj: "00.000.000/0002-02" }).returning();
+  // Em produção só se reutiliza o órgão/empresa de demonstração (por CNPJ e nome fictícios); em dev/test, o primeiro existente.
+  const prod = process.env.NODE_ENV === "production";
+  const achar = (tipo: "orgao" | "empresa", d: { nome: string; cnpj: string }) =>
+    db.select().from(organizacao).where(prod ? and(eq(organizacao.tipo, tipo), eq(organizacao.cnpj, d.cnpj), eq(organizacao.nome, d.nome)) : eq(organizacao.tipo, tipo)).limit(1);
+  let [orgao] = await achar("orgao", ORGAO_DEMO);
+  if (!orgao) [orgao] = await db.insert(organizacao).values({ ...ORGAO_DEMO, tipo: "orgao" }).returning();
+  let [empresa] = await achar("empresa", EMPRESA_DEMO);
+  if (!empresa) [empresa] = await db.insert(organizacao).values({ ...EMPRESA_DEMO, tipo: "empresa" }).returning();
   const org = orgao!.id;
 
   let [uni] = await db.select().from(unidade).where(eq(unidade.organizacaoId, org)).limit(1);
@@ -195,6 +199,8 @@ async function main() {
     { email: "leitor@exemplo.gov.br", nome: "Paulo Mendes", papel: "leitor" as const, org },
     { email: "gestor@fornecedor.com.br", nome: "Gestor Fornecedor", papel: "fornecedor" as const, org: empresa!.id },
   ];
+  const existentes = (await Promise.all(pessoas.map((p) => db.select({ email: usuario.email, organizacaoId: usuario.organizacaoId }).from(usuario).where(eq(usuario.email, p.email)).limit(1)))).flat();
+  validarAlvoSeed(existentes, Object.fromEntries(pessoas.map((p) => [p.email, p.org])));
   const ids: Record<string, string> = {};
   for (const p of pessoas) {
     const [ex] = await db.select().from(usuario).where(eq(usuario.email, p.email)).limit(1);

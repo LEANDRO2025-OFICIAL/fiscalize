@@ -25,9 +25,32 @@ import { validarSeed } from "../config-segura";
 describe("seed seguro", () => {
   it("recusa produção sem opt-out e exige SENHA_DEMO fora de dev/test", () => {
     expect(() => validarSeed(env({ NODE_ENV: "production", SENHA_DEMO: "x" }))).toThrow(/produção/);
-    expect(validarSeed(env({ NODE_ENV: "production", SEED_PERMITIR_PRODUCAO: "1", SENHA_DEMO: "forte" }))).toBe("forte");
+    expect(validarSeed(env({ NODE_ENV: "production", SEED_PERMITIR_PRODUCAO: "1", SENHA_DEMO: "Forte#Senha2026" }))).toBe("Forte#Senha2026");
     expect(() => validarSeed(env({ NODE_ENV: "production", SEED_PERMITIR_PRODUCAO: "1" }))).toThrow(/SENHA_DEMO/);
     expect(() => validarSeed(env({}))).toThrow(/SENHA_DEMO/);
     expect(validarSeed(env({ NODE_ENV: "development" }))).toBe("Demo@2026");
+  });
+});
+
+import { senhaDemoForte, validarAlvoSeed } from "../config-segura";
+describe("seed em produção", () => {
+  const prod = { NODE_ENV: "production", SEED_PERMITIR_PRODUCAO: "1" };
+  it("rejeita SENHA_DEMO fraca em produção e aceita forte", () => {
+    for (const fraca of ["Curta@1a", "semnumerosimbolo", "SemSimbolo12345", "123456789012!", "Demo@2026"])
+      expect(() => validarSeed(env({ ...prod, SENHA_DEMO: fraca }))).toThrow(/fraca/);
+    expect(validarSeed(env({ ...prod, SENHA_DEMO: "Forte#Senha2026" }))).toBe("Forte#Senha2026");
+    expect(senhaDemoForte("abc123!@#xyz")).toBe(true);
+  });
+  it("em dev/test a senha curta continua valendo", () => {
+    expect(validarSeed(env({ NODE_ENV: "development", SENHA_DEMO: "x" }))).toBe("x");
+  });
+  it("recusa em produção usuário demo existente em outra organização", () => {
+    const esperado = { "admin@exemplo.gov.br": "org-demo" };
+    expect(() => validarAlvoSeed([{ email: "admin@exemplo.gov.br", organizacaoId: "org-real" }], esperado, env(prod))).toThrow(/outra organização/);
+    expect(() => validarAlvoSeed([{ email: "admin@exemplo.gov.br", organizacaoId: "org-demo" }], esperado, env(prod))).not.toThrow();
+    expect(() => validarAlvoSeed([], esperado, env(prod))).not.toThrow();
+  });
+  it("em dev/test não restringe", () => {
+    expect(() => validarAlvoSeed([{ email: "admin@exemplo.gov.br", organizacaoId: "x" }], { "admin@exemplo.gov.br": "y" }, env({ NODE_ENV: "development" }))).not.toThrow();
   });
 });

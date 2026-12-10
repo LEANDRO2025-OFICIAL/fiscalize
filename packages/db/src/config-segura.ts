@@ -25,7 +25,36 @@ export function validarSeed(env: NodeJS.ProcessEnv = process.env): string {
     throw new Error("Seed recusado em produção (defina SEED_PERMITIR_PRODUCAO=1 apenas se tiver certeza).");
   }
   const s = env.SENHA_DEMO;
+  if (s && env.NODE_ENV === "production" && !senhaDemoForte(s)) {
+    throw new Error("SENHA_DEMO fraca: em produção exige no mínimo 12 caracteres com letra, número e símbolo.");
+  }
   if (s) return s;
   if (ambienteLocal(env)) return "Demo@2026";
   throw new Error("SENHA_DEMO é obrigatória fora de desenvolvimento/teste.");
+}
+
+export function senhaDemoForte(s: string): boolean {
+  return s.length >= 12 && /\p{L}/u.test(s) && /\d/.test(s) && /[^\p{L}\d]/u.test(s);
+}
+
+// Identidade do órgão e da empresa de demonstração (fictícios) criados pelo seed.
+export const ORGAO_DEMO = { nome: "Secretaria Municipal de Obras", cnpj: "00.000.000/0001-01" } as const;
+export const EMPRESA_DEMO = { nome: "Construtora Exemplo Ltda", cnpj: "00.000.000/0002-02" } as const;
+
+/**
+ * Em produção o seed nunca pode tocar dados reais: só reutiliza o órgão/empresa de demonstração
+ * e recusa se algum usuário demo já existir em outra organização (evita redefinir a senha de conta real).
+ * Em dev/test não restringe nada.
+ */
+export function validarAlvoSeed(
+  existentes: Array<{ email: string; organizacaoId: string }>,
+  esperado: Record<string, string>,
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  if (env.NODE_ENV !== "production") return;
+  for (const u of existentes) {
+    if (esperado[u.email] !== u.organizacaoId) {
+      throw new Error(`Seed recusado em produção: o usuário ${u.email} já existe em outra organização.`);
+    }
+  }
 }
