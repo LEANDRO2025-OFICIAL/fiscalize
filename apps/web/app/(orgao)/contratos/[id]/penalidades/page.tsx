@@ -7,6 +7,7 @@ import { getSessao } from "@/lib/sessao";
 import { formatarData, formatarMoeda } from "@/lib/formatar";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
 import { NovaPenalidade } from "@/components/nova-penalidade";
+import { sancoes } from "@contratacao/domain";
 import { GerirPenalidade } from "@/components/gerir-penalidade";
 
 const situacaoRotulo: Record<string, string> = {
@@ -36,6 +37,7 @@ export default async function PaginaPenalidades({ params }: { params: Promise<{ 
     const [contratoData] = await db.select({
       numero: contrato.numero,
       objeto: contrato.objeto,
+      valorGlobal: contrato.valorGlobal,
     }).from(contrato).where(and(
       eq(contrato.id, contratoId),
       eq(contrato.organizacaoId, sessao.organizacaoId)
@@ -82,7 +84,12 @@ export default async function PaginaPenalidades({ params }: { params: Promise<{ 
             ]}>
               {penalidades.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3.5 font-medium">{p.tipo}</td>
+                  <td className="px-5 py-3.5 font-medium">
+                    {p.tipo}
+                    {sancoes.validarSancao({ tipo: sancoes.classificarTipo(p.tipo), valorMulta: Number(p.valor), valorContrato: Number(contratoBasico.valorGlobal) }).avisos.map((a) => (
+                      <p key={a} className="mt-1 max-w-xs text-xs font-normal text-alerta">{a}</p>
+                    ))}
+                  </td>
                   <td className="px-5 py-3.5 tabular-nums">{formatarMoeda(p.valor)}</td>
                   <td className="px-5 py-3.5 max-w-md truncate">{p.justificativa}</td>
                   <td className="px-5 py-3.5 text-texto-suave">{p.baseLegal || "-"}</td>
@@ -117,7 +124,7 @@ export default async function PaginaPenalidades({ params }: { params: Promise<{ 
       {podeGerir && (
         <section className="mt-6">
           <Cartao titulo="Registrar nova penalidade">
-            <NovaPenalidade contratoId={contratoId} />
+            <NovaPenalidade contratoId={contratoId} valorContrato={Number(contratoBasico.valorGlobal)} />
           </Cartao>
         </section>
       )}

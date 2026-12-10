@@ -5,6 +5,7 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, penalidade } from "@contratacao/db/schema";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { getSessao } from "@/lib/sessao";
+import { sancoes } from "@contratacao/domain";
 
 const PODE_GERIR = ["administrador", "controlador", "fiscal"];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,7 +41,8 @@ export async function POST(request: Request, { params }: Params) {
   const justificativa = txt("justificativa", 2000);
   const baseLegal = txt("baseLegal", 300) || null;
   const valor = Number(b?.valor ?? 0);
-  const prazoResposta = txt("prazoResposta", 10) || null;
+  let prazoResposta = txt("prazoResposta", 10) || null;
+  const prazoMeses = b?.prazoMeses === undefined || b?.prazoMeses === "" || b?.prazoMeses === null ? undefined : Number(b.prazoMeses);
 
   if (!tipo) return NextResponse.json({ erro: "Informe o tipo da penalidade." }, { status: 422 });
   if (!justificativa) return NextResponse.json({ erro: "Informe a justificativa (fundamento do fato)." }, { status: 422 });
@@ -49,8 +51,21 @@ export async function POST(request: Request, { params }: Params) {
 
   return comOrganizacao(sessao.organizacaoId, async (db) => {
     const org = sessao.organizacaoId;
-    const [existeContrato] = await db.select({ id: contrato.id }).from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, org)));
+    const [existeContrato] = await db.select({ id: contrato.id, valorGlobal: contrato.valorGlobal }).from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, org)));
     if (!existeContrato) return NextResponse.json({ erro: "Contrato não encontrado." }, { status: 404 });
+
+    // Dosimetria (Lei 14.133/2021, art. 156): só avisa, a decisão é da autoridade.
+    const tipoSancao = sancoes.classificarTipo(tipo);
+    const { avisos } = sancoes.validarSancao({
+      tipo: tipoSancao,
+      valorMulta: valor,
+      valorContrato: Number(existeContrato.valorGlobal),
+      prazoMeses: prazoMeses !== undefined && Number.isFinite(prazoMeses) ? prazoMeses : undefined,
+    });
+    // Art. 157: sugere os 15 dias úteis de defesa da multa, contados de hoje, quando o prazo veio vazio.
+    if (tipoSancao === "multa" && !prazoResposta) {
+      prazoResposta = sancoes.prazoDefesaMulta(new Date().toISOString().slice(0, 10)).dataFinal;
+    }
 
     const [novo] = await db.insert(penalidade).values({
       organizacaoId: org,
@@ -70,9 +85,9 @@ export async function POST(request: Request, { params }: Params) {
       entidade: "penalidade",
       entidadeId: novo!.id,
       atorId: sessao.usuarioId,
-      payload: { contratoId, tipo, valor, baseLegal, prazoResposta },
+      payload: { contratoId, tipo, valor, baseLegal, prazoResposta, avisos },
     }, db);
 
-    return NextResponse.json({ id: novo!.id }, { status: 201 });
+    return NextResponse.json({ id: novo!.id, avisos, prazoResposta }, { status: 201 });
   });
 }
