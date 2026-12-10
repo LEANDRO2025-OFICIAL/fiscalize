@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { aditivo, contrato, designacao, eventoAuditoria, medicao, ocorrencia, penalidade, recebimento, usuario } from "@contratacao/db/schema";
-import { linhaTempo } from "@contratacao/domain";
+import { linhaTempo, hojeISO } from "@contratacao/domain";
 
 type EventoLinha = linhaTempo.EventoLinha;
 
@@ -19,7 +19,7 @@ export interface LinhaTempoContrato {
 
 // Eventos do contrato do órgão da sessão (RLS + filtro explícito por organização). Retorna null se o contrato não existir.
 // Auditoria: apenas tipo e data (nunca o payload); omitida para o papel fornecedor.
-export async function carregarLinhaTempo(organizacaoId: string, contratoId: string, papel: string, hoje = new Date().toISOString().slice(0, 10)): Promise<LinhaTempoContrato | null> {
+export async function carregarLinhaTempo(organizacaoId: string, contratoId: string, papel: string, hoje = hojeISO()): Promise<LinhaTempoContrato | null> {
   return comOrganizacao(organizacaoId, async (db) => {
     const [c] = await db.select().from(contrato).where(and(eq(contrato.id, contratoId), eq(contrato.organizacaoId, organizacaoId)));
     if (!c) return null;

@@ -16,3 +16,4 @@ export * as exportacao from "./exportacao";
 export * as fornecedores from "./fornecedores";
 export * as linhaTempo from "./linha-tempo";
 export * as gestao from "./gestao";
+export { hojeISO, FUSO_PADRAO } from "./hoje";

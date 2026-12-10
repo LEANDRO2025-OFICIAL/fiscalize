@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { agenda } from "@contratacao/domain";
+import { agenda, hojeISO } from "@contratacao/domain";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
 import { buscarPrazosAgenda } from "@/lib/agenda";
 import { formatarData } from "@/lib/formatar";
@@ -25,7 +25,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
   const { situacao, origem } = await searchParams;
   const filtroSituacao = (situacoes as readonly string[]).includes(situacao ?? "") ? situacao : undefined;
   const filtroOrigem = (origens as readonly string[]).includes(origem ?? "") ? origem : undefined;
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeISO();
   const todos = agenda.consolidarPrazos(await buscarPrazosAgenda(sessao.organizacaoId), hoje);
   const lista = todos.filter((p) => (!filtroSituacao || p.situacao === filtroSituacao) && (!filtroOrigem || p.origem === filtroOrigem));
 

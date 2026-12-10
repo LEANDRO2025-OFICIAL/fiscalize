@@ -1,16 +1,17 @@
 import { and, eq, sql } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, medicao, organizacao } from "@contratacao/db/schema";
-import { agenda, fornecedores, gestao } from "@contratacao/domain";
+import { agenda, fornecedores, gestao, hojeISO } from "@contratacao/domain";
 import { buscarPrazosAgenda } from "@/lib/agenda";
 import { buscarAlertas } from "@/lib/alertas";
 import { carregarPainelCiclo } from "@/lib/painel-ciclo-carga";
 
 /** Reúne os números do órgão da sessão e monta a minuta do relatório gerencial da competência (AAAA-MM). */
 export async function carregarRelatorioGerencial(org: string, papel: string, competencia: string) {
-  const hoje = new Date().toISOString().slice(0, 10);
+  // Competência passada: alertas e prazos valem no último dia dela; senão, hoje (fuso de Brasília).
+  const hoje = gestao.dataReferenciaCompetencia(competencia, hojeISO());
   const [alertas, prazos, base] = await Promise.all([
-    buscarAlertas(org),
+    buscarAlertas(org, hoje),
     buscarPrazosAgenda(org),
     comOrganizacao(org, async (db) => {
       const [orgao] = await db.select({ nome: organizacao.nome }).from(organizacao).where(eq(organizacao.id, org));

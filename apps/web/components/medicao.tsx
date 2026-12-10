@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ClasseAbc } from "@contratacao/domain/src/orcamento-obra";
 import { Selo } from "@/components/ui";
+import { hojeISO } from "@contratacao/domain/src/hoje";
 
 const campo = "mt-1 w-full rounded-lg border border-borda-forte bg-white px-3 py-2 text-sm focus:border-primario focus:outline-none focus:ring-2 focus:ring-primario/25";
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -31,7 +32,7 @@ export function ItemMedicao({ descricao, classe }: { descricao: string; classe: 
 
 export function FormMedicao({ contratoId, itens }: { contratoId: string; itens: ItemSaldo[] }) {
   const router = useRouter();
-  const [competencia, setCompetencia] = useState(new Date().toISOString().slice(0, 7));
+  const [competencia, setCompetencia] = useState(hojeISO().slice(0, 7));
   const [qtd, setQtd] = useState<Record<string, string>>({});
   const [glosas, setGlosas] = useState<Array<{ valor: string; motivo: string }>>([]);
   const [erro, setErro] = useState<string | null>(null);
