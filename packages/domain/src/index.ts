@@ -13,3 +13,4 @@ export * as aditivos from "./aditivos";
 export * as sancoes from "./sancoes";
 export * as prorrogacao from "./prorrogacao";
 export * as exportacao from "./exportacao";
+export * as fornecedores from "./fornecedores";
