@@ -23,9 +23,12 @@ async function run() {
     }
     console.log("Conectado ao banco:", dbInfo.name, "como", dbInfo.user);
 
-    if (dbInfo.name !== "contratacao_v2") {
+    // Trava contra rodar no banco errado. O padrão continua contratacao_v2; um ambiente que usa
+    // outro banco (ex.: Neon do Fiscalize em produção) declara o nome esperado em MIGRATE_DB_NAME.
+    const esperado = process.env.MIGRATE_DB_NAME || "contratacao_v2";
+    if (dbInfo.name !== esperado) {
       console.error("ERRO CRÍTICO: Você está conectado ao banco errado (" + dbInfo.name + ")!");
-      console.error("O migrate deve rodar apenas no banco contratacao_v2.");
+      console.error("O migrate deve rodar apenas no banco " + esperado + " (defina MIGRATE_DB_NAME para outro).");
       process.exit(1);
     }
 
