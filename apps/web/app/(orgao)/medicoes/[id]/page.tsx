@@ -8,6 +8,9 @@ import { getSessao } from "@/lib/sessao";
 import { lerMemoria } from "@/lib/medicao";
 import { formatarData, formatarMoeda } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela } from "@/components/ui";
+import { ApuracaoImr } from "@/components/apuracao-imr";
+import { PODE_APURAR_IMR, carregarApuracao } from "@/lib/imr";
+import { imr as dominioImr } from "@contratacao/domain";
 import { AcoesMedicao, ItemMedicao } from "@/components/medicao";
 
 const sel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
@@ -34,6 +37,8 @@ export default async function PaginaMedicao({ params }: { params: Promise<{ id: 
   const curva = curvaAbc(itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), valorUnitario: Number(i.valorUnitario) })));
   const participacao = participacaoPorClasse(linhas, curva);
   const [tom, rot] = sel[m.situacao];
+  const apuracao = sessao.papel === "fornecedor" ? null : await carregarApuracao(db, org, id, m.contratoId, m.valorBruto);
+  const fmtFator = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 
   return (
     <>
@@ -75,6 +80,18 @@ export default async function PaginaMedicao({ params }: { params: Promise<{ id: 
         </Cartao>
 
         <div className="space-y-6 lg:col-span-2">
+          {apuracao && (
+            <Cartao titulo="Apuração do IMR">
+              <ApuracaoImr
+                medicaoId={m.id}
+                podeLancar={PODE_APURAR_IMR.includes(sessao.papel) && m.situacao !== "aprovada"}
+                linhas={apuracao.linhas.map((l) => ({ indicadorId: l.indicadorId, nome: l.nome, meta: l.meta, pesoTexto: l.peso.toLocaleString("pt-BR", { maximumFractionDigits: 2 }), percentualAtendido: l.percentualAtendido, observacao: l.observacao, fatorTexto: l.fator === null ? null : fmtFator(l.fator) }))}
+                fatorGlobalTexto={apuracao.fatorGlobal === null ? null : fmtFator(apuracao.fatorGlobal)}
+                glosaTexto={apuracao.glosaSugeridaCentavos === null ? null : formatarMoeda(apuracao.glosaSugeridaCentavos / 100)}
+                textoSugestao={dominioImr.TEXTO_SUGESTAO_IMR}
+              />
+            </Cartao>
+          )}
           <Cartao titulo="Fluxo">
             <dl className="space-y-2 px-5 py-4 text-sm">
               <div><dt className="text-xs text-texto-suave">Registrada por</dt><dd>{m.criadoPorId ? nomes.get(m.criadoPorId) ?? "—" : "—"}</dd></div>

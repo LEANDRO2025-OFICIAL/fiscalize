@@ -4,3 +4,4 @@ export * from "./fase-preparatoria";
 export * from "./feriado";
 export * from "./contrato-equipe";
 export * from "./contrato-garantia";
+export * from "./contrato-indicador";

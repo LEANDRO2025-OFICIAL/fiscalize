@@ -18,6 +18,8 @@ import { GarantiaContratual } from "@/components/garantia-contratual";
 import { PODE_GERIR_GARANTIA, listarGarantias } from "@/lib/garantia";
 import { MODALIDADES_GARANTIA } from "@contratacao/db/schema";
 import { garantia as dominioGarantia } from "@contratacao/domain";
+import { IndicadoresImr } from "@/components/indicadores-imr";
+import { PODE_GERIR_IMR, listarIndicadores } from "@/lib/imr";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
 import { BaixarRelatorioFiscalizacao } from "@/components/baixar-relatorio-fiscalizacao";
 import { carregarCiclo } from "@/lib/ciclo-carga";
@@ -52,6 +54,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const piorLimite = lim.situacaoAcrescimo === "excedido" || lim.situacaoSupressao === "excedido" ? "excedido" : lim.situacaoAcrescimo === "atencao" || lim.situacaoSupressao === "atencao" ? "atencao" : "ok";
   const equipe = sessao.papel === "fornecedor" ? [] : await listarEquipe(db, org, id);
   const garantias = sessao.papel === "fornecedor" ? [] : await listarGarantias(db, org, id);
+  const indicadoresImr = sessao.papel === "fornecedor" ? [] : await listarIndicadores(db, org, id);
   const elos = await carregarCiclo(db, org, sessao.papel, { contratoId: c.id });
   const fiscalAtual = fiscais.find((f) => f.id === c.fiscalId);
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
@@ -236,6 +239,16 @@ export default async function PaginaContrato({ params, searchParams }: { params:
                 avisoFimContrato: dominioGarantia.venceAntesDoFimDoContrato({ vencimento: g.vencimento, situacao: g.situacao }, c.dataFim),
               };
             })}
+          />
+        </Cartao>
+      )}
+
+      {sessao.papel !== "fornecedor" && (
+        <Cartao titulo="Indicadores (IMR)" id="imr" className="mt-6">
+          <IndicadoresImr
+            contratoId={c.id}
+            podeEditar={PODE_GERIR_IMR.includes(sessao.papel)}
+            itens={indicadoresImr.map((i) => ({ id: i.id, nome: i.nome, descricao: i.descricao, meta: i.meta, pesoTexto: Number(i.peso).toLocaleString("pt-BR", { maximumFractionDigits: 2 }), ativo: i.ativo, faixas: i.faixas.map((x) => ({ ate: x.ate_percentual_atendido, fator: x.fator })) }))}
           />
         </Cartao>
       )}
