@@ -1,3 +1,5 @@
+import { CronogramaFisicoFinanceiro } from "@/components/cronograma-fisico-financeiro";
+import { listarCronograma, PODE_GERIR_CRONOGRAMA, PODE_VER_CRONOGRAMA } from "@/lib/cronograma";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq, count, desc, or, sql } from "drizzle-orm";
@@ -20,7 +22,7 @@ import { PODE_GERIR_RISCO, PODE_VER_RISCO, listarRiscos } from "@/lib/riscos";
 import { fiscalPodeOperar } from "@/lib/designacao";
 import { PODE_GERIR_GARANTIA, listarGarantias } from "@/lib/garantia";
 import { MODALIDADES_GARANTIA } from "@contratacao/db/schema";
-import { garantia as dominioGarantia, risco as dominioRisco } from "@contratacao/domain";
+import { cronograma, garantia as dominioGarantia, risco as dominioRisco } from "@contratacao/domain";
 import { IndicadoresImr } from "@/components/indicadores-imr";
 import { PODE_GERIR_IMR, listarIndicadores } from "@/lib/imr";
 import { CicloContratacao } from "@/components/ciclo-contratacao";
@@ -73,8 +75,11 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const piorLimite = lim.situacaoAcrescimo === "excedido" || lim.situacaoSupressao === "excedido" ? "excedido" : lim.situacaoAcrescimo === "atencao" || lim.situacaoSupressao === "atencao" ? "atencao" : "ok";
   const equipe = sessao.papel === "fornecedor" ? [] : await listarEquipe(db, org, id);
   const garantias = sessao.papel === "fornecedor" ? [] : await listarGarantias(db, org, id);
-  const verRiscos = PODE_VER_RISCO.includes(sessao.papel) && (sessao.papel !== "fiscal" || await fiscalPodeOperar(db, org, sessao.usuarioId, id));
+  const fiscalComAcesso = sessao.papel !== "fiscal" || await fiscalPodeOperar(db, org, sessao.usuarioId, id);
+  const verRiscos = PODE_VER_RISCO.includes(sessao.papel) && fiscalComAcesso;
   const riscos = verRiscos ? await listarRiscos(db, org, id) : [];
+  const verCronograma = PODE_VER_CRONOGRAMA.includes(sessao.papel) && fiscalComAcesso;
+  const previsoes = verCronograma ? await listarCronograma(db, org, id) : [];
   const indicadoresImr = sessao.papel === "fornecedor" ? [] : await listarIndicadores(db, org, id);
   const elos = await carregarCiclo(db, org, sessao.papel, { contratoId: c.id });
   const fiscalAtual = fiscais.find((f) => f.id === c.fiscalId);
@@ -273,6 +278,18 @@ export default async function PaginaContrato({ params, searchParams }: { params:
                 avisoFimContrato: dominioGarantia.venceAntesDoFimDoContrato({ vencimento: g.vencimento, situacao: g.situacao }, c.dataFim),
               };
             })}
+          />
+        </Cartao>
+      )}
+
+      {verCronograma && (
+        <Cartao titulo="Cronograma físico-financeiro" id="cronograma" className="mt-6 scroll-mt-6">
+          <CronogramaFisicoFinanceiro
+            contratoId={id}
+            previsoes={previsoes}
+            curvaS={cronograma.compararCronograma(previsoes, medicoes, c.valorGlobal)}
+            competenciaAtual={hoje.slice(0, 7)}
+            podeEditar={PODE_GERIR_CRONOGRAMA.includes(sessao.papel)}
           />
         </Cartao>
       )}

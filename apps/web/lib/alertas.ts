@@ -1,12 +1,12 @@
 import { cache } from "react";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, exists, inArray } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
-import { aditivo, contrato, contratoGarantia, contratoRisco, medicao } from "@contratacao/db/schema";
-import { aditivos as dominioAditivos, agenda, garantia as dominioGarantia, risco as dominioRisco, prorrogacao as dominioProrrogacao, hojeISO } from "@contratacao/domain";
+import { aditivo, contrato, contratoCronograma, contratoGarantia, contratoRisco, medicao } from "@contratacao/db/schema";
+import { aditivos as dominioAditivos, agenda, cronograma, garantia as dominioGarantia, risco as dominioRisco, prorrogacao as dominioProrrogacao, hojeISO } from "@contratacao/domain";
 import { buscarPrazosAgenda } from "@/lib/agenda";
 
 export type NivelAlerta = "critico" | "atencao";
-export type OrigemAlerta = agenda.OrigemPrazo | "medicao" | "aditivo" | "prorrogacao" | "garantia_cobertura" | "risco_contrato";
+export type OrigemAlerta = agenda.OrigemPrazo | "medicao" | "aditivo" | "prorrogacao" | "garantia_cobertura" | "risco_contrato" | "cronograma";
 
 export interface Alerta {
   nivel: NivelAlerta;
@@ -26,6 +26,8 @@ export interface DadosAlertas {
   garantias?: { contratoId: string; vencimento: string }[];
   /** Riscos da execução; entram os abertos de nível alto (atenção) ou crítico (crítico). */
   riscos?: { contratoId: string; descricao: string; probabilidade: number; impacto: number; situacao: string }[];
+  previsoesCronograma?: (cronograma.Previsao & { contratoId: string })[];
+  medicoesCronograma?: (cronograma.MedicaoCronograma & { contratoId: string })[];
 }
 
 export const LIMITE_ALERTAS = 50;
@@ -33,6 +35,16 @@ const URGENCIA_PRORROGACAO_DIAS = 60;
 
 function plural(n: number, s: string, p: string) {
   return `${n} ${n === 1 ? s : p}`;
+}
+
+function agruparPorContrato<T extends { contratoId: string }>(registros: readonly T[]) {
+  const grupos = new Map<string, T[]>();
+  for (const item of registros) {
+    const grupo = grupos.get(item.contratoId);
+    if (grupo) grupo.push(item);
+    else grupos.set(item.contratoId, [item]);
+  }
+  return grupos;
 }
 
 // Função pura: sem relógio nem banco. "hoje" é AAAA-MM-DD.
@@ -53,8 +65,10 @@ export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
     alertas.push({ nivel: "atencao", origem: "medicao", href: "/medicoes", data: m.competencia.slice(0, 10), titulo: `Medição ${m.numero} do contrato ${m.contratoNumero} aguardando decisão` });
   }
 
-  const porContrato = new Map<string, DadosAlertas["aditivos"]>();
-  for (const a of dados.aditivos) porContrato.set(a.contratoId, [...(porContrato.get(a.contratoId) ?? []), a]);
+  const porContrato = agruparPorContrato(dados.aditivos);
+  const previsoes = agruparPorContrato(dados.previsoesCronograma ?? []);
+  const realizadas = agruparPorContrato(dados.medicoesCronograma ?? []);
+  const competenciaAtual = hoje.slice(0, 7);
 
   const garantiasPorContrato = new Map<string, string>();
   for (const g of dados.garantias ?? []) {
@@ -68,6 +82,15 @@ export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
       if (r.contratoId !== c.id || !dominioRisco.exigeAtencao(r)) continue;
       const nivel = dominioRisco.nivelRisco(r.probabilidade, r.impacto);
       alertas.push({ nivel: nivel === "critico" ? "critico" : "atencao", origem: "risco_contrato", href: `/contratos/${c.id}#riscos`, data: hoje, titulo: `Contrato ${c.numero}: risco ${nivel === "critico" ? "crítico" : "alto"} em aberto (${r.descricao.length > 80 ? `${r.descricao.slice(0, 77)}...` : r.descricao})` });
+    }
+    const curva = cronograma.compararCronograma(previsoes.get(c.id) ?? [], realizadas.get(c.id) ?? [], String(c.valorGlobal));
+    const ponto = curva.filter((p) => p.competencia < competenciaAtual).at(-1);
+    if (ponto?.atrasoSuperiorADezPontos) {
+      const desvio = (-ponto.desvioFisicoAcumulado).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      alertas.push({
+        nivel: "atencao", origem: "cronograma", href: `/contratos/${c.id}#cronograma`,
+        data: `${ponto.competencia}-01`, titulo: `Contrato ${c.numero} com atraso de ${desvio} p.p. no cronograma físico-financeiro`,
+      });
     }
     // Cobertura: usa a garantia vigente de vencimento mais tardio.
     const venc = garantiasPorContrato.get(c.id);
@@ -111,7 +134,7 @@ export const buscarAlertas = cache(async (organizacaoId: string, referencia?: st
   const [prazos, extra] = await Promise.all([
     buscarPrazosAgenda(organizacaoId),
     comOrganizacao(organizacaoId, async (db) => {
-      const [contratos, submetidas, aditivos, garantias, riscos] = await Promise.all([
+      const [contratos, submetidas, aditivos, garantias, riscos, previsoesCronograma, medicoesCronograma] = await Promise.all([
         db.select({ id: contrato.id, numero: contrato.numero, valorGlobal: contrato.valorGlobal, dataAssinatura: contrato.dataAssinatura, dataFim: contrato.dataFim, categoria: contrato.categoria, situacao: contrato.situacao, continuo: contrato.continuo, reforma: contrato.reformaEdificioEquipamento })
           .from(contrato).where(eq(contrato.organizacaoId, organizacaoId)),
         db.select({ id: medicao.id, contratoId: medicao.contratoId, numero: medicao.numero, competencia: medicao.competencia })
@@ -122,8 +145,23 @@ export const buscarAlertas = cache(async (organizacaoId: string, referencia?: st
           .from(contratoGarantia).where(and(eq(contratoGarantia.organizacaoId, organizacaoId), eq(contratoGarantia.situacao, "vigente"))),
         db.select({ contratoId: contratoRisco.contratoId, descricao: contratoRisco.descricao, probabilidade: contratoRisco.probabilidade, impacto: contratoRisco.impacto, situacao: contratoRisco.situacao })
           .from(contratoRisco).where(and(eq(contratoRisco.organizacaoId, organizacaoId), eq(contratoRisco.situacao, "aberto"))),
+        db.select({
+          contratoId: contratoCronograma.contratoId,
+          competencia: contratoCronograma.competencia,
+          percentualFisicoPrevisto: contratoCronograma.percentualFisicoPrevisto,
+          valorPrevisto: contratoCronograma.valorPrevisto,
+        }).from(contratoCronograma).where(eq(contratoCronograma.organizacaoId, organizacaoId)),
+        db.select({ contratoId: medicao.contratoId, competencia: medicao.competencia, situacao: medicao.situacao, valorLiquido: medicao.valorLiquido })
+          .from(medicao).where(and(
+            eq(medicao.organizacaoId, organizacaoId),
+            eq(medicao.situacao, "aprovada"),
+            exists(db.select({ id: contratoCronograma.id }).from(contratoCronograma).where(and(
+              eq(contratoCronograma.organizacaoId, organizacaoId),
+              eq(contratoCronograma.contratoId, medicao.contratoId),
+            ))),
+          )),
       ]);
-      return { contratos, submetidas, aditivos, garantias, riscos };
+      return { contratos, submetidas, aditivos, garantias, riscos, previsoesCronograma, medicoesCronograma };
     }),
   ]);
   const numero = new Map(extra.contratos.map((c) => [c.id, c.numero]));
@@ -133,6 +171,8 @@ export const buscarAlertas = cache(async (organizacaoId: string, referencia?: st
     aditivos: extra.aditivos,
     garantias: extra.garantias,
     riscos: extra.riscos,
+    previsoesCronograma: extra.previsoesCronograma,
+    medicoesCronograma: extra.medicoesCronograma,
     medicoesSubmetidas: extra.submetidas.map((m) => ({ id: m.id, numero: m.numero, competencia: m.competencia, contratoNumero: numero.get(m.contratoId) ?? "" })),
   }, hoje);
 });

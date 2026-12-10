@@ -88,3 +88,30 @@ describe("montarAlertas", () => {
     expect(com([r(5, 5, "aberto", "x".repeat(100))])[0]!.titulo).toContain("...");
   });
 });
+
+describe("alerta de cronograma", () => {
+  const base: DadosAlertas = {
+    ...vazio,
+    contratos: [contrato()],
+    previsoesCronograma: [
+      { contratoId: "c1", competencia: "2026-05", percentualFisicoPrevisto: "40", valorPrevisto: "400" },
+      { contratoId: "c1", competencia: "2026-06", percentualFisicoPrevisto: "30", valorPrevisto: "300" },
+      { contratoId: "c1", competencia: "2026-07", percentualFisicoPrevisto: "30", valorPrevisto: "300" },
+    ],
+  };
+
+  it("inclui apenas o último ponto fechado com atraso maior que 10 p.p.", () => {
+    const medicao = { contratoId: "c1", competencia: "2026-05-01", situacao: "aprovada", valorLiquido: "299.90" };
+    expect(montarAlertas({ ...base, medicoesCronograma: [medicao] }, HOJE)).toMatchObject([
+      { origem: "cronograma", href: "/contratos/c1#cronograma", data: "2026-05-01", nivel: "atencao" },
+    ]);
+    expect(montarAlertas({ ...base, medicoesCronograma: [{ ...medicao, valorLiquido: "300" }] }, HOJE)).toEqual([]);
+    expect(montarAlertas(base, "2026-05-31")).toEqual([]);
+    expect(montarAlertas({ ...base, contratos: [contrato({ situacao: "encerrado" })] }, HOJE)).toEqual([]);
+  });
+
+  it("encerra o alerta se uma medição posterior compensar o atraso", () => {
+    const medicoesCronograma = [{ contratoId: "c1", competencia: "2026-06-01", situacao: "aprovada", valorLiquido: "700" }];
+    expect(montarAlertas({ ...base, medicoesCronograma }, "2026-07-01")).toEqual([]);
+  });
+});
