@@ -39,6 +39,10 @@ describe("validarGarantia", () => {
   it("aceita e converte para centavos", () => {
     expect(validarGarantia(base)).toEqual({ ok: true, modalidade: "seguro_garantia", valorCentavos: 500_050, emissor: "Seguradora Exemplo", numeroDocumento: "123", inicio: "2026-01-01", vencimento: "2027-01-01" });
     expect(validarGarantia({ ...base, valor: 100 })).toMatchObject({ ok: true, valorCentavos: 10_000 });
+    expect(validarGarantia({ ...base, valor: 12.5 })).toMatchObject({ ok: true, valorCentavos: 1_250 });
+    expect(validarGarantia({ ...base, valor: "12.5" })).toMatchObject({ ok: true, valorCentavos: 1_250 });
+    expect(validarGarantia({ ...base, valor: "1.234,56" })).toMatchObject({ ok: true, valorCentavos: 123_456 });
+    expect(validarGarantia({ ...base, valor: "1.234" })).toMatchObject({ ok: true, valorCentavos: 123_400 });
   });
   it("recusa modalidade, valor e datas inválidos", () => {
     expect(validarGarantia({ ...base, modalidade: "outra" }).ok).toBe(false);

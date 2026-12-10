@@ -1,3 +1,5 @@
+import { lerNumero } from "../orcamento-obra";
+
 // Garantia contratual (motor puro): sem relógio, "hoje" (AAAA-MM-DD) sempre por parâmetro.
 // O percentual sobre o valor global é só informativo: o sistema não impõe limite.
 
@@ -56,9 +58,9 @@ function dataReal(s: string): boolean {
 export function validarGarantia(corpo: Record<string, unknown> | null | undefined): GarantiaValidada {
   const modalidade = String(corpo?.modalidade ?? "");
   if (!(modalidade in ROTULO_MODALIDADE)) return { ok: false, erro: "Modalidade inválida." };
-  const bruto = String(corpo?.valor ?? "").trim().replace(/\./g, "").replace(",", ".");
-  const valor = Number(bruto);
-  if (!bruto || !Number.isFinite(valor) || valor <= 0) return { ok: false, erro: "Informe um valor maior que zero." };
+  // Número JSON vale como está; texto aceita 1.234,56, 1234.56 e 12.5 (mesma leitura da planilha de itens).
+  const valor = typeof corpo?.valor === "number" ? corpo.valor : lerNumero(String(corpo?.valor ?? ""));
+  if (!Number.isFinite(valor) || valor <= 0) return { ok: false, erro: "Informe um valor maior que zero." };
   const valorCentavos = Math.round(valor * 100);
   if (valorCentavos > Number.MAX_SAFE_INTEGER) return { ok: false, erro: "Valor grande demais." };
   const inicio = String(corpo?.inicio ?? "").trim();

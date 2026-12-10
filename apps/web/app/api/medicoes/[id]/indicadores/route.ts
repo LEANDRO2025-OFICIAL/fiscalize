@@ -38,7 +38,7 @@ export async function PUT(request: Request, { params }: Contexto) {
   const indicadorId = String(b?.indicadorId ?? "");
   if (!uuidValido(indicadorId)) return NextResponse.json({ erro: "Indicador inválido." }, { status: 422 });
   const bruto = typeof b?.percentualAtendido === "number" ? b.percentualAtendido : Number(String(b?.percentualAtendido ?? "").replace(",", "."));
-  if (b?.percentualAtendido === "" || b?.percentualAtendido === null || !Number.isFinite(bruto) || bruto < 0 || bruto > 100) return NextResponse.json({ erro: "O percentual atendido deve estar entre 0 e 100." }, { status: 422 });
+  if (b?.percentualAtendido === undefined || b?.percentualAtendido === "" || b?.percentualAtendido === null || !Number.isFinite(bruto) || bruto < 0 || bruto > 100) return NextResponse.json({ erro: "O percentual atendido deve estar entre 0 e 100." }, { status: 422 });
   const percentual = (Math.round(bruto * 100) / 100).toFixed(2);
   const observacao = String(b?.observacao ?? "").trim().slice(0, 1000) || null;
   return comOrganizacao(sessao.organizacaoId, async (db) => {
