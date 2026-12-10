@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  riscoInexecucaoPca, validarDfd, analisarPrecos, gerarEtp, gerarTr, documentoParaMarkdown,
+  riscoInexecucaoPca, validarDfd, analisarPrecos, subtrairMeses, gerarEtp, gerarTr, documentoParaMarkdown,
   brl, diasEntre, dataValida, type ItemPca, type Cotacao, type Dfd,
 } from "./index";
 import { demo } from "./demo";
@@ -110,7 +110,7 @@ describe("analisarPrecos", () => {
     expect(a.consideradas).toHaveLength(3);
     expect(a.excluidas.map((e) => e.motivo).sort()).toEqual(["outlier_acima", "vencida"]);
     expect(a.estimativa).toBe(3800);
-    expect(a.alertas.some((x) => x.includes("vencida") || x.includes("mais de 365"))).toBe(true);
+    expect(a.alertas.some((x) => x.includes("art. 23, §1º, IV"))).toBe(true);
   });
   it("métodos média, mediana e menor", () => {
     const c = [cot(100), cot(110), cot(120)];
@@ -139,9 +139,26 @@ describe("analisarPrecos", () => {
     expect(a.excluidas).toHaveLength(1);
     expect(a.excluidas[0]?.motivo).toBe("vencida");
   });
-  it("validade parametrizável", () => {
-    const c = [cot(100, "fornecedor", "2026-01-01"), cot(100), cot(100)];
+  it("validade da contratação similar parametrizável", () => {
+    const c = [cot(100, "contratacao_similar", "2026-01-01"), cot(100), cot(100)];
+    expect(analisarPrecos(c, { hoje }).excluidas).toHaveLength(0);
     expect(analisarPrecos(c, { hoje, validadeDias: 100 }).excluidas).toHaveLength(1);
+  });
+  it("orçamento de fornecedor: até 6 meses antes da divulgação do edital (art. 23, §1º, IV)", () => {
+    const c = [cot(100, "fornecedor", "2026-07-01"), cot(100, "fornecedor", "2026-05-20"), cot(100), cot(100)];
+    const a = analisarPrecos(c, { hoje });
+    expect(a.excluidas.map((e) => e.cotacao.data)).toEqual(["2026-05-20"]);
+    expect(a.alertas.some((x) => x.includes("6 meses") && x.includes("Data de divulgação não informada"))).toBe(true);
+  });
+  it("orçamento de fornecedor contado a partir da data de divulgação informada", () => {
+    const c = [cot(100, "fornecedor", "2026-07-01"), cot(100), cot(100)];
+    const a = analisarPrecos(c, { hoje, dataDivulgacao: "2027-02-15" });
+    expect(a.excluidas).toHaveLength(1);
+    expect(a.alertas.some((x) => x.includes("Data de divulgação não informada"))).toBe(false);
+  });
+  it("subtrairMeses respeita o fim do mês", () => {
+    expect(subtrairMeses("2026-08-31", 6)).toBe("2026-02-28");
+    expect(subtrairMeses("2026-03-15", 6)).toBe("2025-09-15");
   });
   it("alerta de CV acima de 25%", () => {
     const a = analisarPrecos([cot(100), cot(140), cot(60), cot(150), cot(70)], { hoje, limiteAcima: 5, limiteAbaixo: 1 });

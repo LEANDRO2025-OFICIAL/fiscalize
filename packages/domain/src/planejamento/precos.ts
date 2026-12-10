@@ -18,8 +18,12 @@ export interface OpcoesPrecos {
   limiteAcima?: number;
   /** Outlier: abaixo de (1-limiteAbaixo) x mediana dos demais. Padrão 0,5. */
   limiteAbaixo?: number;
-  /** Validade (dias) para fornecedor e contratação similar. Padrão 365; conferir regulamento municipal. */
+  /** Validade (dias) da contratação similar, contada até a data da pesquisa (hoje). Padrão 365 (art. 23, §1º, II). */
   validadeDias?: number;
+  /** Meses de antecedência máxima do orçamento de fornecedor em relação à divulgação do edital. Padrão 6 (art. 23, §1º, IV). */
+  mesesFornecedor?: number;
+  /** Data prevista de divulgação do edital (AAAA-MM-DD). Sem ela, usa a data da pesquisa (hoje). */
+  dataDivulgacao?: string;
   /** CV máximo (%) antes do alerta de heterogeneidade. Padrão 25. */
   cvMaximo?: number;
   minimoCotacoes?: number;
@@ -50,6 +54,16 @@ export interface AnalisePrecos {
 export const REFERENCIA_PRECOS =
   "Lei 14.133/2021, art. 23, §1º (parâmetros de preço; priorização de fontes públicas) e IN SEGES/ME 65/2021 (referência); conferir regulamento municipal.";
 
+/** Subtrai meses de uma data AAAA-MM-DD, limitando o dia ao fim do mês de destino. */
+export function subtrairMeses(data: string, meses: number): string {
+  const [a, m, d] = data.split("-").map(Number) as [number, number, number];
+  const total = a * 12 + (m - 1) - meses;
+  const ano = Math.floor(total / 12);
+  const mes = total - ano * 12 + 1;
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  return `${ano}-${String(mes).padStart(2, "0")}-${String(Math.min(d, ultimo)).padStart(2, "0")}`;
+}
+
 const mediana = (v: number[]): number => {
   const s = [...v].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
@@ -67,11 +81,22 @@ export function analisarPrecos(cotacoes: Cotacao[], opcoes: OpcoesPrecos): Anali
   const excluidas: Excluida[] = [];
   const alertas: string[] = [];
 
+  const meses = opcoes.mesesFornecedor ?? 6;
+  const divulgacao = opcoes.dataDivulgacao ?? opcoes.hoje;
+  const limiteFornecedor = subtrairMeses(divulgacao, meses);
+  let vencSimilar = 0;
+  let vencFornecedor = 0;
   const vigentes = cotacoes.filter((c) => {
-    const sujeita = c.tipo === "fornecedor" || c.tipo === "contratacao_similar";
-    const idade = diasEntre(c.data, opcoes.hoje);
-    if (sujeita && idade > validade) {
-      excluidas.push({ cotacao: c, motivo: "vencida", detalhe: `Cotação com ${idade} dias (limite de ${validade}).` });
+    if (c.tipo === "contratacao_similar") {
+      const idade = diasEntre(c.data, opcoes.hoje);
+      if (idade > validade) {
+        vencSimilar++;
+        excluidas.push({ cotacao: c, motivo: "vencida", detalhe: `Contratação similar com ${idade} dias até a pesquisa (limite de ${validade}).` });
+        return false;
+      }
+    } else if (c.tipo === "fornecedor" && c.data < limiteFornecedor) {
+      vencFornecedor++;
+      excluidas.push({ cotacao: c, motivo: "vencida", detalhe: `Orçamento de fornecedor anterior a ${limiteFornecedor}, mais de ${meses} meses antes da divulgação do edital.` });
       return false;
     }
     return true;
@@ -102,11 +127,11 @@ export function analisarPrecos(cotacoes: Cotacao[], opcoes: OpcoesPrecos): Anali
   } else if (n === 1) cv = 0;
 
   if (n < minimo) alertas.push(`Menos de ${minimo} cotações válidas (${n}). Justificar a insuficiência ou ampliar a pesquisa.`);
-  const venc = excluidas.filter((e) => e.motivo === "vencida").length;
-  if (venc) alertas.push(`${venc} cotação(ões) de fornecedor/contratação similar com mais de ${validade} dias foram desconsideradas (conferir regra de validade no regulamento municipal).`);
+  if (vencSimilar) alertas.push(`${vencSimilar} contratação(ões) similar(es) com mais de ${validade} dias até a data da pesquisa foram desconsideradas (art. 23, §1º, II).`);
+  if (vencFornecedor) alertas.push(`${vencFornecedor} orçamento(s) de fornecedor obtido(s) mais de ${meses} meses antes da divulgação do edital foram desconsiderados (art. 23, §1º, IV).${opcoes.dataDivulgacao ? "" : " Data de divulgação não informada: usada a data da pesquisa."}`);
   if (cv !== null && cv > cvMax) alertas.push(`Coeficiente de variação de ${cv.toFixed(1)}% acima de ${cvMax}%: amostra heterogênea; revisar fontes.`);
   if (n > 0 && consideradas.every((c) => c.tipo === "fornecedor"))
-    alertas.push("Todas as cotações consideradas são de fornecedores; o art. 23, §1º prioriza fontes públicas (painel de preços, contratações similares).");
+    alertas.push("Todas as cotações consideradas são de fornecedores: combine com fontes públicas (painel de preços, contratações similares) e justifique a escolha dos fornecedores (art. 23, §1º, IV).");
 
   const estimativa = n === 0 ? null : metodo === "media" ? media : metodo === "menor" ? menor : med;
   return {
@@ -120,7 +145,7 @@ export function analisarPrecos(cotacoes: Cotacao[], opcoes: OpcoesPrecos): Anali
     consideradas,
     excluidas,
     alertas,
-    criterios: `Outlier: valor > ${Math.round(acima * 100)}% acima ou > ${Math.round(abaixo * 100)}% abaixo da mediana dos demais (parametrizável). Validade de fornecedor/contratação similar: ${validade} dias (parametrizável). CV amostral.`,
+    criterios: `Outlier: valor > ${Math.round(acima * 100)}% acima ou > ${Math.round(abaixo * 100)}% abaixo da mediana dos demais (parametrizável). Contratação similar: até ${validade} dias antes da pesquisa (art. 23, §1º, II). Orçamento de fornecedor: até ${meses} meses antes da divulgação do edital (art. 23, §1º, IV). CV amostral.`,
     fundamento: REFERENCIA_PRECOS,
     aviso: "Requer revisão humana.",
   };
