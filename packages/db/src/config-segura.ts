@@ -25,8 +25,8 @@ export function validarSeed(env: NodeJS.ProcessEnv = process.env): string {
     throw new Error("Seed recusado em produção (defina SEED_PERMITIR_PRODUCAO=1 apenas se tiver certeza).");
   }
   const s = env.SENHA_DEMO;
-  if (s && env.NODE_ENV === "production" && !senhaDemoForte(s)) {
-    throw new Error("SENHA_DEMO fraca: em produção exige no mínimo 12 caracteres com letra, número e símbolo.");
+  if (s && !ambienteLocal(env) && !senhaDemoForte(s)) {
+    throw new Error("SENHA_DEMO fraca: fora de desenvolvimento/teste exige no mínimo 12 caracteres com letra, número e símbolo.");
   }
   if (s) return s;
   if (ambienteLocal(env)) return "Demo@2026";
@@ -42,7 +42,7 @@ export const ORGAO_DEMO = { nome: "Secretaria Municipal de Obras", cnpj: "00.000
 export const EMPRESA_DEMO = { nome: "Construtora Exemplo Ltda", cnpj: "00.000.000/0002-02" } as const;
 
 /**
- * Em produção o seed nunca pode tocar dados reais: só reutiliza o órgão/empresa de demonstração
+ * Fora de dev/test (produção, staging, NODE_ENV ausente) o seed nunca pode tocar dados reais: só reutiliza o órgão/empresa de demonstração
  * e recusa se algum usuário demo já existir em outra organização (evita redefinir a senha de conta real).
  * Em dev/test não restringe nada.
  */
@@ -51,10 +51,20 @@ export function validarAlvoSeed(
   esperado: Record<string, string>,
   env: NodeJS.ProcessEnv = process.env,
 ): void {
-  if (env.NODE_ENV !== "production") return;
+  if (ambienteLocal(env)) return;
   for (const u of existentes) {
     if (esperado[u.email] !== u.organizacaoId) {
-      throw new Error(`Seed recusado em produção: o usuário ${u.email} já existe em outra organização.`);
+      throw new Error(`Seed recusado fora de desenvolvimento/teste: o usuário ${u.email} já existe em outra organização.`);
     }
   }
+}
+
+/** Fora de dev/test o seed só reutiliza a organização demo; CNPJ fictício já usado por outro nome indica dado real. */
+export function validarOrganizacaoDemo(
+  existentePorCnpj: { nome: string } | undefined,
+  demo: { nome: string; cnpj: string },
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  if (ambienteLocal(env) || !existentePorCnpj || existentePorCnpj.nome === demo.nome) return;
+  throw new Error(`Seed recusado: já existe uma organização com o CNPJ fictício ${demo.cnpj} e outro nome ("${existentePorCnpj.nome}"). Remova-a ou use um banco de demonstração; o seed não sobrescreve dados existentes.`);
 }

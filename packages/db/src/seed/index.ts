@@ -5,7 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, pool } from "../client";
 import { registrarEvento } from "../auditoria";
 import { hashSenha } from "../senha";
-import { validarSeed, validarAlvoSeed, ORGAO_DEMO, EMPRESA_DEMO } from "../config-segura";
+import { validarSeed, validarAlvoSeed, validarOrganizacaoDemo, ambienteLocal, ORGAO_DEMO, EMPRESA_DEMO } from "../config-segura";
 import { semearCiclo } from "./ciclo";
 import { organizacao, unidade, usuario, contrato, itemContratado, designacao, obrigacao, medicao, recebimento, evidencia } from "../schema";
 
@@ -180,9 +180,14 @@ async function main() {
   const senhaDemo = validarSeed();
   // ---------- órgão, empresa, unidade, usuários ----------
   // Em produção só se reutiliza o órgão/empresa de demonstração (por CNPJ e nome fictícios); em dev/test, o primeiro existente.
-  const prod = process.env.NODE_ENV === "production";
-  const achar = (tipo: "orgao" | "empresa", d: { nome: string; cnpj: string }) =>
-    db.select().from(organizacao).where(prod ? and(eq(organizacao.tipo, tipo), eq(organizacao.cnpj, d.cnpj), eq(organizacao.nome, d.nome)) : eq(organizacao.tipo, tipo)).limit(1);
+  const prod = !ambienteLocal(process.env);
+  const achar = async (tipo: "orgao" | "empresa", d: { nome: string; cnpj: string }) => {
+    if (prod) {
+      const [porCnpj] = await db.select().from(organizacao).where(eq(organizacao.cnpj, d.cnpj)).limit(1);
+      validarOrganizacaoDemo(porCnpj, d);
+    }
+    return db.select().from(organizacao).where(prod ? and(eq(organizacao.tipo, tipo), eq(organizacao.cnpj, d.cnpj), eq(organizacao.nome, d.nome)) : eq(organizacao.tipo, tipo)).limit(1);
+  };
   let [orgao] = await achar("orgao", ORGAO_DEMO);
   if (!orgao) [orgao] = await db.insert(organizacao).values({ ...ORGAO_DEMO, tipo: "orgao" }).returning();
   let [empresa] = await achar("empresa", EMPRESA_DEMO);

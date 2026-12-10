@@ -54,3 +54,25 @@ describe("seed em produção", () => {
     expect(() => validarAlvoSeed([{ email: "admin@exemplo.gov.br", organizacaoId: "x" }], { "admin@exemplo.gov.br": "y" }, env({ NODE_ENV: "development" }))).not.toThrow();
   });
 });
+
+import { validarOrganizacaoDemo, ORGAO_DEMO } from "../config-segura";
+describe("seed fora de dev/test (staging ou NODE_ENV ausente)", () => {
+  const staging = { NODE_ENV: "staging", SEED_PERMITIR_PRODUCAO: "1" };
+  it("exige senha forte também em staging e com NODE_ENV ausente", () => {
+    expect(() => validarSeed(env({ NODE_ENV: "staging", SENHA_DEMO: "Demo@2026" }))).toThrow(/fraca/);
+    expect(() => validarSeed(env({ SENHA_DEMO: "Demo@2026" }))).toThrow(/fraca/);
+    expect(validarSeed(env({ ...staging, SENHA_DEMO: "Forte#Senha2026" }))).toBe("Forte#Senha2026");
+  });
+  it("recusa usuário demo de outra organização em staging e com NODE_ENV ausente", () => {
+    const esperado = { "admin@exemplo.gov.br": "org-demo" };
+    const real = [{ email: "admin@exemplo.gov.br", organizacaoId: "org-real" }];
+    expect(() => validarAlvoSeed(real, esperado, env(staging))).toThrow(/outra organização/);
+    expect(() => validarAlvoSeed(real, esperado, env({}))).toThrow(/outra organização/);
+  });
+  it("recusa organização com o CNPJ fictício e outro nome, com mensagem clara", () => {
+    expect(() => validarOrganizacaoDemo({ nome: "Prefeitura Real" }, ORGAO_DEMO, env(staging))).toThrow(/CNPJ fictício.*Prefeitura Real/);
+    expect(() => validarOrganizacaoDemo({ nome: ORGAO_DEMO.nome }, ORGAO_DEMO, env(staging))).not.toThrow();
+    expect(() => validarOrganizacaoDemo(undefined, ORGAO_DEMO, env(staging))).not.toThrow();
+    expect(() => validarOrganizacaoDemo({ nome: "Outra" }, ORGAO_DEMO, env({ NODE_ENV: "development" }))).not.toThrow();
+  });
+});
