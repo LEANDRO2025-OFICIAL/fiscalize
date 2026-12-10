@@ -7,6 +7,7 @@ export * as esfinge from "./esfinge";
 export * as orcamentoObra from "./orcamento-obra";
 export * as fiscalizacao from "./fiscalizacao/relatorio";
 export * as notificacao from "./fiscalizacao/notificacao";
+export * as portaria from "./fiscalizacao/portaria";
 export * as recebimentoTermo from "./fiscalizacao/recebimento-termo";
 export * as agenda from "./agenda";
 export * as aditivos from "./aditivos";
