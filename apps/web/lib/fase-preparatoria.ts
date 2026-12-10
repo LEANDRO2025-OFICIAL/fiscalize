@@ -109,6 +109,10 @@ export function documentoSalvo(doc: DocumentoSalvo): planejamento.Documento {
   return { titulo: doc.titulo, secoes: doc.secoes, pendencias: doc.pendencias, aviso: doc.aviso };
 }
 
+export function trConcluidoParaEdital(tr: DocumentoSalvo | null | undefined, revisao: number): tr is DocumentoSalvo {
+  return tr?.status === "concluido" && tr.revisaoProcesso === revisao && !tr.pendencias.some((p) => p.bloqueante);
+}
+
 const gerado = (doc: DocumentoSalvo | undefined): planejamento.DocumentoGerado | null =>
   doc ? { status: doc.status, secoes: doc.secoes, pendencias: doc.pendencias, revisao: doc.revisaoProcesso } : null;
 
@@ -142,7 +146,7 @@ export function estadoDoProcesso(
 export const FUNDAMENTO_PRECOS = `${planejamento.FUNDAMENTO_ETAPA.precos}; conferir regulamento municipal.`;
 
 /** Nome de arquivo seguro para o cabeçalho Content-Disposition: só ASCII, sem aspas nem barras. */
-export function nomeArquivoMarkdown(tipo: "etp" | "tr", objeto: string): string {
+export function nomeArquivoMarkdown(tipo: "etp" | "tr" | "edital", objeto: string): string {
   const base = objeto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
   return `${tipo}-${base || "processo"}.md`;

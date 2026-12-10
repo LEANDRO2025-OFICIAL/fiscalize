@@ -22,6 +22,7 @@ describe.skipIf(!urlDona)("fase preparatória: rotas no banco", () => {
   const dona = postgres(urlDona ?? "postgres://x", { max: 1, onnotice: () => {} });
   const ORIGEM = "http://localhost:3000";
   let POST: (request: Request) => Promise<Response>;
+  let GET: typeof import("../app/api/fase-preparatoria/[id]/[tipo]/route").GET;
   let excluirLicitacao: (request: Request, contexto: { params: Promise<{ id: string }> }) => Promise<Response>;
   let fecharPool: () => Promise<void>;
   let itens: string[] = [];
@@ -42,6 +43,7 @@ describe.skipIf(!urlDona)("fase preparatória: rotas no banco", () => {
       (${org!.id}, 'PE 001/2027', 'Mobiliário escolar', 'pregao', '2027-03-01', '2027-03-15'),
       (${org!.id}, 'PE 002/2027', 'Material de expediente', 'pregao', '2027-03-01', '2027-03-15') returning id`).map((l) => l.id);
     ({ POST } = await import("../app/api/fase-preparatoria/route"));
+    ({ GET } = await import("../app/api/fase-preparatoria/[id]/[tipo]/route"));
     ({ DELETE: excluirLicitacao } = await import("../app/api/licitacoes/[id]/route"));
     const { pool } = await import("@contratacao/db/client");
     fecharPool = () => pool.end();
@@ -61,6 +63,10 @@ describe.skipIf(!urlDona)("fase preparatória: rotas no banco", () => {
   }
   const processoNoBanco = async (id: string) => (await dona`select * from processos_preparatorios where id = ${id}`)[0]!;
   const documento = async (id: string, tipo: string) => (await dona`select * from documentos_preparatorios where processo_id = ${id} and tipo = ${tipo}`)[0]!;
+  const baixarEdital = (id: string, consulta = "") => GET(
+    new Request(`${ORIGEM}/api/fase-preparatoria/${id}/edital${consulta}`),
+    { params: Promise.resolve({ id, tipo: "edital" }) },
+  );
 
   const dfd = (linhas: [string, string, string][]) => ({
     unidadeRequisitante: "Secretaria de Educação da Prefeitura Exemplo", responsavel: "Responsável Exemplo",
@@ -79,6 +85,9 @@ describe.skipIf(!urlDona)("fase preparatória: rotas no banco", () => {
 
   it("pesquisa por item: cotação vai para um item do DFD e o total soma quantidade × referência", { timeout: 30_000 }, async () => {
     a = (await acao("criar_processo", { itemId: itens[0]! })).corpo.id!;
+    const semTr = await baixarEdital(a);
+    expect(semTr.status).toBe(409);
+    expect(await semTr.text()).toContain("Termo de Referência");
     expect((await processoNoBanco(a)).revisao).toBe(0);
     expect((await acao("salvar_dfd", { processoId: a, ...dfd([["Conjunto aluno", "200", "conjunto"], ["Armário de aço", "12,5", "un"]]) })).status).toBe(200);
     expect((await cotar(a, 2, "10,00")).status).toBe(422);
@@ -160,8 +169,27 @@ describe.skipIf(!urlDona)("fase preparatória: rotas no banco", () => {
     expect((await acao("gerar_tr", { processoId: b, ...camposTr })).status).toBe(200);
 
     const [l1, l2] = licitacoes as [string, string];
+    const semLicitacao = await baixarEdital(a);
+    expect(semLicitacao.status).toBe(409);
+    expect(await semLicitacao.text()).toContain("Vincule uma licitação");
     expect((await acao("vincular_licitacao", { processoId: a, licitacaoId: l1 })).status).toBe(200);
     expect((await acao("vincular_licitacao", { processoId: a, licitacaoId: l1 })).status).toBe(200); // repetir não muda nada
+
+    const md = await baixarEdital(a);
+    expect(md.status).toBe(200);
+    expect(md.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(await md.text()).toContain("- Número: PE 001/2027");
+    const word = await baixarEdital(a, "?formato=docx");
+    expect(word.status).toBe(200);
+    expect(word.headers.get("Content-Disposition")).toBe(`attachment; filename="minuta-edital-${a.slice(0, 8)}.docx"`);
+    expect(new Uint8Array(await word.arrayBuffer()).slice(0, 4)).toEqual(new Uint8Array([80, 75, 3, 4]));
+    const orgao = sessao.organizacaoId;
+    try {
+      sessao.organizacaoId = crypto.randomUUID();
+      expect((await baixarEdital(a)).status).toBe(404);
+    } finally {
+      sessao.organizacaoId = orgao;
+    }
 
     const duplicado = await acao("vincular_licitacao", { processoId: b, licitacaoId: l1 });
     expect(duplicado.status).toBe(409);

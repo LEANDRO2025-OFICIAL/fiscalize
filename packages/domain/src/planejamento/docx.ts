@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import { strToU8, zipSync } from "fflate";
+import { TITULO_MINUTA_EDITAL } from "./edital";
 import { AVISO_REVISAO, type Documento, type SecaoDocumento } from "./tipos";
 
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -28,19 +29,25 @@ function paragrafo(trechos: string, alinhamento?: "center" | "right"): string {
   return `<w:p>${propriedades}${trechos}</w:p>`;
 }
 
-function conteudoSecao(secao: SecaoDocumento): string {
+const CAMPO_PENDENTE = /^\[(?:A )?PREENCHER:\s*(.+)\]$/i;
+
+function destaquePendencia(campo: string): string {
+  return trecho(` [A PREENCHER: ${campo}]`, '<w:b/><w:highlight w:val="yellow"/>');
+}
+
+function conteudoSecao(secao: SecaoDocumento, edital: boolean): string {
   const titulo = trecho(`${secao.id}. ${secao.titulo.replace(/\.$/, "")}.`, "<w:b/>");
-  if (secao.pendente) {
-    const campo = /^\[(?:A )?PREENCHER:\s*(.+)\]$/i.exec(secao.texto.trim())?.[1] ?? secao.titulo;
-    const pendencia = trecho(` [A PREENCHER: ${campo}]`, '<w:b/><w:highlight w:val="yellow"/>');
-    return paragrafo(titulo + pendencia);
+  const texto = secao.texto.trim();
+  const campo = CAMPO_PENDENTE.exec(texto)?.[1];
+  if (secao.pendente && (!edital || campo)) {
+    return paragrafo(titulo + destaquePendencia(campo ?? secao.titulo));
   }
 
   const paragrafos: string[] = [];
   let atual = titulo;
   let primeiraLinha = true;
   let linhaDeListaAnterior = false;
-  for (const linha of secao.texto.trim().split(/\r\n?|\n/)) {
+  for (const linha of texto.split(/\r\n?|\n/)) {
     const linhaDeLista = linha.startsWith("- ");
     if (!primeiraLinha && (linhaDeLista || linhaDeListaAnterior)) {
       paragrafos.push(paragrafo(atual));
@@ -48,7 +55,8 @@ function conteudoSecao(secao: SecaoDocumento): string {
     }
     if (primeiraLinha) atual += trecho(" ");
     else if (atual) atual += "<w:r><w:br/></w:r>";
-    atual += trecho(linhaDeLista ? linha.slice(2) : linha);
+    const campoEmLinha = edital && secao.pendente ? CAMPO_PENDENTE.exec(linha)?.[1] : undefined;
+    atual += campoEmLinha ? destaquePendencia(campoEmLinha) : trecho(linhaDeLista ? linha.slice(2) : linha);
     primeiraLinha = false;
     linhaDeListaAnterior = linhaDeLista;
   }
@@ -57,12 +65,15 @@ function conteudoSecao(secao: SecaoDocumento): string {
 
 /** Gera um .docx ABNT a partir da minuta salva, sem preencher a assinatura. */
 export function documentoParaDocx(documento: Documento): Buffer {
-  const titulo = documento.titulo.includes("Termo de Referência")
-    ? "MINUTA DE TERMO DE REFERÊNCIA"
-    : "MINUTA DE ESTUDO TÉCNICO PRELIMINAR";
+  const edital = documento.titulo === TITULO_MINUTA_EDITAL;
+  const titulo = edital ? "MINUTA DE EDITAL"
+    : documento.titulo.includes("Termo de Referência") ? "MINUTA DE TERMO DE REFERÊNCIA"
+      : "MINUTA DE ESTUDO TÉCNICO PRELIMINAR";
+  const bloqueios = edital ? documento.pendencias.filter((p) => p.bloqueante) : [];
   const corpo = [
     paragrafo(trecho(titulo, "<w:b/>"), "center"),
-    ...documento.secoes.map(conteudoSecao),
+    ...documento.secoes.map((secao) => conteudoSecao(secao, edital)),
+    ...bloqueios.map((p) => paragrafo(trecho(`[BLOQUEANTE] ${p.mensagem}`, "<w:b/>"))),
     paragrafo(trecho(AVISO_REVISAO, "<w:i/>")),
     paragrafo(trecho("Local e data: ____")),
     paragrafo(trecho("Responsável: ____")),
