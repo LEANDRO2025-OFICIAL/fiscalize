@@ -128,7 +128,7 @@ export function NovoAditivo({ contratoId, limiteDecenalFim, proposta }: {
         {formalizado && <label className="text-sm font-medium">Data de assinatura do aditivo
           <input type="date" required value={f.dataAssinatura} onChange={set("dataAssinatura")} className={campo} />
         </label>}
-        {passaDecenal && <p role="alert" className="sm:col-span-2 text-sm text-alerta">O prazo informado ultrapassa a vigência máxima estimada de {formatarData(limiteDecenalFim)}.</p>}
+        {passaDecenal && <p role="alert" className="sm:col-span-2 text-sm text-alerta">O prazo informado ultrapassa a vigência máxima decenal estimada (art. 107 da Lei 14.133/2021), de {formatarData(limiteDecenalFim)}. O sistema não bloqueia.</p>}
         {previa && (
           <div role="status" className="sm:col-span-2 space-y-1 rounded-lg border border-borda p-3 text-sm">
             <strong>Simulação do aditivo nº {previa.numero}</strong>

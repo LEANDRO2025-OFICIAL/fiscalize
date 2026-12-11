@@ -91,7 +91,7 @@ export function textoAlertaExcedido(r: ResultadoLimite): string | null {
   if (r.situacaoAcrescimo === "excedido") partes.push(`acréscimos em ${r.percAcrescimo.toLocaleString("pt-BR")}% do valor inicial (limite de ${r.limiteAcrescimo}%)`);
   if (r.situacaoSupressao === "excedido") partes.push(`supressões em ${r.percSupressao.toLocaleString("pt-BR")}% do valor inicial (limite de ${r.limiteSupressao}%)`);
   if (partes.length === 0) return null;
-  return `A soma das alterações indica ${partes.join(" e ")}. Confira a base de cálculo e a natureza das alterações antes de decidir.`;
+  return `A soma das alterações indica ${partes.join(" e ")}, acima do limite do art. 125 da Lei 14.133/2021. Confira a base de cálculo e a natureza das alterações antes de decidir.`;
 }
 
 /** Reforma de edifício ou de equipamento: vale o cadastro do contrato; a simulação da tela só liga, nunca desliga. */

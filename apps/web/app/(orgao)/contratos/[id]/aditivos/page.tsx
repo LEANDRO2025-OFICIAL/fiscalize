@@ -77,7 +77,7 @@ export default async function PaginaAditivos({ params, searchParams }: { params:
       />
 
       <section className="mt-8">
-        <Cartao titulo="Limite de alterações" acao={
+        <Cartao titulo="Limite de alterações (art. 125 da Lei 14.133/2021)" acao={
           reformaCadastro
             ? <span className="text-sm font-medium text-texto-suave">Reforma de edifício ou de equipamento: sim (cadastro do contrato)</span>
             : (

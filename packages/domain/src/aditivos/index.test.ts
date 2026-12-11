@@ -54,7 +54,7 @@ describe("calcularLimiteAlteracoes", () => {
 describe("textoAlertaExcedido", () => {
   it("só devolve texto quando excedido", () => {
     expect(textoAlertaExcedido(calc({ valorInicial: base, aditivos: [], reforma: false }))).toBeNull();
-    expect(textoAlertaExcedido(calc({ valorInicial: base, aditivos: [{ tipo: "acrescimo", valor: 300_000 }], reforma: false }))).toContain("limite de 25%");
+    expect(textoAlertaExcedido(calc({ valorInicial: base, aditivos: [{ tipo: "acrescimo", valor: 300_000 }], reforma: false }))).toContain("art. 125 da Lei 14.133/2021");
   });
 });
 
