@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt, lte, isNull } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import {
   contrato, designacao, diarioObra, evidencia, itemContratado, medicao, obrigacao, ocorrencia, recebimento, usuario,
@@ -41,7 +41,7 @@ export async function carregarRelatorioFiscalizacao(id: string, sessao: Sessao, 
       db.select({
         nomeArquivo: evidencia.nomeArquivo, tipo: evidencia.tipo, sha256: evidencia.sha256, criadoEm: evidencia.criadoEm,
       }).from(evidencia).where(and(
-        eq(evidencia.contratoId, id), eq(evidencia.organizacaoId, org),
+        eq(evidencia.contratoId, id), eq(evidencia.organizacaoId, org), isNull(evidencia.diarioObraId),
         gte(evidencia.criadoEm, inicioUtc), lt(evidencia.criadoEm, fim),
       )).orderBy(asc(evidencia.criadoEm)),
       db.select().from(obrigacao).where(and(

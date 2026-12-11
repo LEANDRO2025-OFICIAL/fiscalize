@@ -12,6 +12,7 @@ const formatos: Record<string, { mime: string; tipo: Tipo; assinatura: (b: Buffe
   png: { mime: "image/png", tipo: "foto", assinatura: (b) => b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])) },
   jpg: { mime: "image/jpeg", tipo: "foto", assinatura: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
   jpeg: { mime: "image/jpeg", tipo: "foto", assinatura: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  webp: { mime: "image/webp", tipo: "foto", assinatura: (b) => b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP" },
   doc: { mime: "application/msword", tipo: "documento", assinatura: (b) => b.subarray(0, 4).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0])) },
   docx: {
     mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -23,10 +24,11 @@ const formatos: Record<string, { mime: string; tipo: Tipo; assinatura: (b: Buffe
 
 export type Validacao = { ok: true; mime: string; tipo: Tipo } | { ok: false; erro: string };
 
-export function validarArquivo(nome: string, bytes: Buffer): Validacao {
+export function validarArquivo(nome: string, bytes: Buffer, somenteFoto = false): Validacao {
   const ext = nome.split(".").pop()?.toLowerCase() ?? "";
-  const f = formatos[ext];
-  if (!f) return { ok: false, erro: "Formato não permitido. Use PDF, TXT, DOC, DOCX, PNG ou JPG." };
+  const f = Object.hasOwn(formatos, ext) ? formatos[ext] : undefined;
+  if (somenteFoto && f?.tipo !== "foto") return { ok: false, erro: "Envie uma imagem JPEG, PNG ou WebP." };
+  if (!f || (!somenteFoto && ext === "webp")) return { ok: false, erro: "Formato não permitido. Use PDF, TXT, DOC, DOCX, PNG ou JPG." };
   if (bytes.byteLength === 0) return { ok: false, erro: "Arquivo vazio." };
   if (bytes.byteLength > LIMITE_BYTES) return { ok: false, erro: "Arquivo acima do limite de 15 MB." };
   if (!f.assinatura(bytes)) return { ok: false, erro: "O conteúdo do arquivo não corresponde ao formato informado." };
@@ -67,7 +69,10 @@ export async function lerArquivo(chave: string) {
   return Buffer.concat(chunks);
 }
 
-export async function urlTemporaria(chave: string, expiracao = 3600) {
+export async function urlTemporaria(chave: string, expiracao = 3600, mime?: string) {
   if (!chaveValida.test(chave)) throw new Error("chave inválida");
-  return getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: chave }), { expiresIn: expiracao });
+  return getSignedUrl(s3, new GetObjectCommand({
+    Bucket: BUCKET, Key: chave,
+    ...(mime ? { ResponseContentType: mime, ResponseCacheControl: "private, no-store", ResponseContentDisposition: "inline" } : {}),
+  }), { expiresIn: expiracao });
 }

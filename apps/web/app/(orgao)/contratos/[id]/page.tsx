@@ -2,7 +2,7 @@ import { CronogramaFisicoFinanceiro } from "@/components/cronograma-fisico-finan
 import { listarCronograma, PODE_GERIR_CRONOGRAMA, PODE_VER_CRONOGRAMA } from "@/lib/cronograma";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq, count, desc, or, sql } from "drizzle-orm";
+import { and, eq, count, desc, or, sql, isNull } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, itemContratado, medicao, evidencia, designacao, usuario, aditivo, penalidade, eventoAuditoria } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
@@ -62,7 +62,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
 
   const itens = await db.select().from(itemContratado).where(and(eq(itemContratado.contratoId, id), eq(itemContratado.organizacaoId, org))).orderBy(itemContratado.ordem);
   const medicoes = await db.select().from(medicao).where(and(eq(medicao.contratoId, id), eq(medicao.organizacaoId, org))).orderBy(medicao.numero);
-  const evidencias = await db.select().from(evidencia).where(and(eq(evidencia.contratoId, id), eq(evidencia.organizacaoId, org)));
+  const evidencias = await db.select().from(evidencia).where(and(eq(evidencia.contratoId, id), eq(evidencia.organizacaoId, org), isNull(evidencia.diarioObraId)));
 
   const fiscais = await db.select({ id: usuario.id, nome: usuario.nome }).from(usuario).where(and(eq(usuario.organizacaoId, org), eq(usuario.papel, "fiscal")));
   const [desig] = await db.select().from(designacao).where(and(eq(designacao.contratoId, id), eq(designacao.ativo, "sim"))).limit(1);

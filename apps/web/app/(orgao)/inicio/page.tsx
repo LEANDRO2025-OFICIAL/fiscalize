@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql, isNull } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, medicao, evidencia, eventoAuditoria, ocorrencia } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
@@ -36,7 +36,7 @@ export default async function PaginaInicio() {
     glosa: sql<string>`coalesce(sum(${medicao.valorGlosa}) filter (where ${medicao.situacao} = 'aprovada'), 0)`,
   }).from(medicao).where(eq(medicao.organizacaoId, org));
 
-  const [ev] = await db.select({ total: sql<number>`count(*)::int` }).from(evidencia).where(eq(evidencia.organizacaoId, org));
+  const [ev] = await db.select({ total: sql<number>`count(*)::int` }).from(evidencia).where(and(eq(evidencia.organizacaoId, org), isNull(evidencia.diarioObraId)));
   const [oc] = await db.select({
     abertas: sql<number>`count(*) filter (where ${ocorrencia.status} = 'aberta')::int`,
     altas: sql<number>`count(*) filter (where ${ocorrencia.status} = 'aberta' and ${ocorrencia.gravidade} = 'alta')::int`,
