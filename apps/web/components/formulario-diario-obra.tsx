@@ -93,6 +93,29 @@ export function FormularioComplementoDiario({ contratoId, diarioId }: { contrato
   );
 }
 
+export function FormularioFotoDiario({ contratoId, diarioId, complementoId }: {
+  contratoId: string; diarioId: string; complementoId?: string;
+}) {
+  const router = useRouter();
+  const { estado, enviando, enviar } = useSalvarDiario(async (form) => {
+    const erro = await salvar(`/api/contratos/${contratoId}/diario/${diarioId}/fotos`, form);
+    if (erro) return { mensagem: erro, erro: true };
+    router.refresh();
+    return { mensagem: "Foto anexada.", erro: false };
+  }, true);
+
+  return (
+    <form method="post" encType="multipart/form-data" onSubmit={enviar} className="space-y-2">
+      {complementoId && <input type="hidden" name="complementoId" value={complementoId} />}
+      <label className={rotulo}>Foto em JPEG, PNG ou WebP (até 15 MB)
+        <input className={campo} type="file" name="arquivo" accept="image/jpeg,image/png,image/webp" required />
+      </label>
+      <button type="submit" className={botao} disabled={enviando}>{enviando ? "Enviando…" : "Anexar foto"}</button>
+      <Retorno estado={estado} />
+    </form>
+  );
+}
+
 function useSalvarDiario(operacao: (form: FormData) => Promise<Estado>, limparAposSucesso: boolean) {
   const [estado, atualizarEstado] = useState<Estado | null>(null);
   const [enviando, atualizarEnvio] = useState(false);
@@ -117,10 +140,11 @@ function useSalvarDiario(operacao: (form: FormData) => Promise<Estado>, limparAp
 
 async function salvar(url: string, corpo: object): Promise<string | null> {
   try {
+    const multipart = corpo instanceof FormData;
     const resposta = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(corpo),
+      ...(!multipart ? { headers: { "Content-Type": "application/json" } } : {}),
+      body: multipart ? corpo : JSON.stringify(corpo),
     });
     if (resposta.ok && !resposta.redirected) return null;
     if (resposta.redirected) return "Sua sessão expirou. Entre novamente para salvar.";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import {
   contrato,
@@ -53,7 +53,7 @@ export default async function PaginaEmpresaContrato({
     const evidencias = await db
       .select()
       .from(evidencia)
-      .where(and(eq(evidencia.contratoId, id), eq(evidencia.organizacaoId, org)));
+      .where(and(eq(evidencia.contratoId, id), eq(evidencia.organizacaoId, org), isNull(evidencia.diarioObraId)));
 
     const fiscais = await db
       .select({ id: usuario.id, nome: usuario.nome })

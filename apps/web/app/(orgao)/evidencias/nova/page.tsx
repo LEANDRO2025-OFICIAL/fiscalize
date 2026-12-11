@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, and, isNull } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, evidencia } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
@@ -19,7 +19,7 @@ export default async function PaginaEvidencias() {
     .select({ e: evidencia, numero: contrato.numero, contratoId: contrato.id })
     .from(evidencia)
     .innerJoin(contrato, eq(contrato.id, evidencia.contratoId))
-    .where(eq(evidencia.organizacaoId, org))
+    .where(and(eq(evidencia.organizacaoId, org), isNull(evidencia.diarioObraId)))
     .orderBy(desc(evidencia.criadoEm))
     .limit(50);
   const podeEnviar = ["administrador", "controlador", "fiscal"].includes(sessao.papel);

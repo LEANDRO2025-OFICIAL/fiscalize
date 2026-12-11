@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq, desc } from "drizzle-orm";
+import { and, eq, desc, isNull } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { contrato, evidencia, organizacao } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
@@ -33,7 +33,7 @@ export default async function PaginaEmpresaEvidencias({
       .from(evidencia)
       .where(and(
         eq(evidencia.contratoId, contratoId),
-        eq(evidencia.organizacaoId, sessao.organizacaoId)
+        eq(evidencia.organizacaoId, sessao.organizacaoId), isNull(evidencia.diarioObraId)
       ))
       .orderBy(desc(evidencia.criadoEm));
 

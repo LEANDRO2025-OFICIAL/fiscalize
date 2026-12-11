@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { verificarCadeiaEventos } from "@contratacao/db/hash-cadeia";
 import PDFDocument from "pdfkit";
 import { comOrganizacao } from "@contratacao/db/client";
@@ -107,7 +107,7 @@ export async function gerarDossie(contratoId: string, organizacaoId: string, emi
     .select({ e: evidencia, enviadoPor: usuario.nome })
     .from(evidencia)
     .leftJoin(usuario, eq(usuario.id, evidencia.enviadoPorId))
-    .where(eq(evidencia.contratoId, c.id))
+    .where(and(eq(evidencia.contratoId, c.id), isNull(evidencia.diarioObraId)))
     .orderBy(asc(evidencia.criadoEm));
   const eventos = await db.select().from(eventoAuditoria).where(eq(eventoAuditoria.organizacaoId, organizacaoId)).orderBy(asc(eventoAuditoria.sequencia));
 
