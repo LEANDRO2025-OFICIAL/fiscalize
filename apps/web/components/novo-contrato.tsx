@@ -58,7 +58,7 @@ export function NovoContrato({ cnpjOrgao, jaImportados, rascunho }: { cnpjOrgao:
   }
 
   // Manual
-  const [f, setF] = useState({ numero: "", objeto: rascunho?.objeto ?? "", categoria: "servico", fornecedorNome: rascunho?.fornecedorNome ?? "", fornecedorCnpj: rascunho?.fornecedorCnpj ?? "", valorGlobal: rascunho?.valorGlobal ?? "", dataAssinatura: "", dataFim: "", enderecoObra: "" });
+  const [f, setF] = useState({ numero: "", objeto: rascunho?.objeto ?? "", categoria: "servico", fornecedorNome: rascunho?.fornecedorNome ?? "", fornecedorCnpj: rascunho?.fornecedorCnpj ?? "", valorGlobal: rascunho?.valorGlobal ?? "", dataAssinatura: "", dataFim: "", dataBaseOrcamento: "", enderecoObra: "" });
   const [nat, setNat] = useState<{ continuo: ContinuoEntrada; reforma: boolean }>({ continuo: "nao_informado", reforma: false });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((v) => ({ ...v, [k]: e.target.value }));
   // Prazo escrito no TR: ao informar a assinatura, o fim da vigência é sugerido enquanto o usuário não o editar.
@@ -150,6 +150,7 @@ export function NovoContrato({ cnpjOrgao, jaImportados, rascunho }: { cnpjOrgao:
           <div className="grid grid-cols-2 gap-3">
             <div><label htmlFor="m-ini" className="block text-sm font-medium">Assinatura</label><input id="m-ini" type="date" required value={f.dataAssinatura} onChange={definirAssinatura} className={campo} /></div>
             <div><label htmlFor="m-fim" className="block text-sm font-medium">Fim da vigência</label><input id="m-fim" type="date" required value={f.dataFim} onChange={(e) => { setFimEditado(true); set("dataFim")(e); }} className={campo} /></div>
+            <div><label htmlFor="m-data-base" className="block text-sm font-medium">Data-base do orçamento (opcional)</label><input id="m-data-base" type="date" value={f.dataBaseOrcamento} onChange={set("dataBaseOrcamento")} className={campo} /></div>
           </div>
           <CamposNatureza continuo={nat.continuo} reforma={nat.reforma} aoMudar={setNat} />
           {f.categoria === "engenharia" && <div className="sm:col-span-2"><label htmlFor="m-end" className="block text-sm font-medium">Endereço da obra <span className="font-normal text-texto-suave">(o ponto exato é marcado no mapa 3D depois)</span></label><input id="m-end" value={f.enderecoObra} onChange={set("enderecoObra")} className={campo} /></div>}

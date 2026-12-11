@@ -309,7 +309,7 @@ const ROTULO_SITUACAO_PRAZO: Record<agenda.SituacaoPrazo, { texto: string; tom: 
   futuro: { texto: "Mais de 30 dias", tom: "neutro" },
 };
 const ROTULO_ORIGEM: Record<agenda.OrigemPrazo, string> = {
-  contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "Plano anual", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia",
+  contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "Plano anual", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste",
 };
 const ROTULO_HHI: Record<fornecedores.FaixaHHI, { texto: string; tom: Tom }> = {
   baixa: { texto: "baixa", tom: "sucesso" },

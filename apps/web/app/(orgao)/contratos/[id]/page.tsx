@@ -1,3 +1,5 @@
+import { ReajusteContratual } from "@/components/reajuste-contratual";
+import { listarReajustes, PODE_GERIR_REAJUSTE } from "@/lib/reajuste";
 import { CronogramaFisicoFinanceiro } from "@/components/cronograma-fisico-financeiro";
 import { listarCronograma, PODE_GERIR_CRONOGRAMA, PODE_VER_CRONOGRAMA } from "@/lib/cronograma";
 import Link from "next/link";
@@ -33,7 +35,7 @@ import { aditivos as dominioAditivos, prorrogacao as dominioProrrogacao } from "
 import { curvaAbc } from "@contratacao/domain/src/orcamento-obra";
 import { EncerramentoContrato } from "@/components/encerramento-contrato";
 import { carregarChecklistEncerramento } from "@/lib/encerramento-contrato";
-import { encerramento, hojeISO } from "@contratacao/domain";
+import { encerramento, hojeISO, reajuste } from "@contratacao/domain";
 
 const medSel = { rascunho: ["neutro", "Rascunho"], submetida: ["alerta", "Submetida"], aprovada: ["sucesso", "Aprovada"], rejeitada: ["erro", "Rejeitada"] } as const;
 
@@ -87,8 +89,10 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const podeDesignar = ["administrador", "controlador"].includes(sessao.papel);
   const podeEditar = ["administrador", "controlador", "fiscal"].includes(sessao.papel);
   const ehObra = c.categoria === "engenharia";
-  const verDiario = ehObra && PODE_USAR_DIARIO.includes(sessao.papel)
-    && (sessao.papel !== "fiscal" || await fiscalPodeOperar(db, org, sessao.usuarioId, id, true));
+  const fiscalDesignado = sessao.papel !== "fiscal" || await fiscalPodeOperar(db, org, sessao.usuarioId, id, true);
+  const verDiario = ehObra && PODE_USAR_DIARIO.includes(sessao.papel) && fiscalDesignado;
+  const verReajuste = PODE_GERIR_REAJUSTE.includes(sessao.papel) && fiscalDesignado;
+  const registrosReajuste = verReajuste ? await listarReajustes(db, org, id) : [];
   // Contínuo vale pelo cadastro quando informado; só sem a informação cai na presunção pela natureza ("servico"). A data de assinatura é a referência de início.
   const natureza = dominioProrrogacao.resolverContinuo(c.continuo, c.categoria);
   const hoje = hojeISO();
@@ -286,6 +290,16 @@ export default async function PaginaContrato({ params, searchParams }: { params:
               };
             })}
           />
+        </Cartao>
+      )}
+
+      {sessao.papel !== "fornecedor" && (
+        <Cartao titulo="Reajuste" id="reajuste" className="mt-6 scroll-mt-6">
+          {verReajuste ? (
+            <ReajusteContratual contratoId={id} dataBase={c.dataBaseOrcamento}
+              primeiraAnualidade={c.dataBaseOrcamento ? reajuste.primeiraAnualidade(c.dataBaseOrcamento) : null}
+              registros={registrosReajuste} />
+          ) : <p className="p-5 text-sm text-texto-suave">A gestão do reajuste é feita pelo administrador, controlador ou fiscal designado.</p>}
         </Cartao>
       )}
 

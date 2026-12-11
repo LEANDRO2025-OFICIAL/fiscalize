@@ -115,3 +115,14 @@ describe("alerta de cronograma", () => {
     expect(montarAlertas({ ...base, medicoesCronograma }, "2026-07-01")).toEqual([]);
   });
 });
+
+it("sinaliza a anualidade completada como atenção a partir do próprio dia", () => {
+  const titulo = "Anualidade de reajuste completada no contrato 01/2024";
+  const prazos = [{ origem: "reajuste" as const, id: "c1", titulo, data: "2026-06-01", href: "/contratos/c1#reajuste" }];
+  expect(montarAlertas({ ...vazio, prazos }, "2026-05-31")).toEqual([]);
+  for (const data of ["2026-06-01", "2026-06-04"]) {
+    expect(montarAlertas({ ...vazio, prazos }, data)).toEqual([
+      { nivel: "atencao", origem: "reajuste", titulo, data: prazos[0]!.data, href: prazos[0]!.href },
+    ]);
+  }
+});

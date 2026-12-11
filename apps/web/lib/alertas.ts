@@ -52,7 +52,11 @@ export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
   const alertas: Alerta[] = [];
 
   for (const p of agenda.consolidarPrazos(dados.prazos, hoje)) {
-    if (p.situacao === "vencido") {
+    if (p.origem === "reajuste") {
+      if (p.diasRestantes <= 0) {
+        alertas.push({ nivel: "atencao", origem: p.origem, href: p.href, data: p.data, titulo: p.titulo });
+      }
+    } else if (p.situacao === "vencido") {
       alertas.push({ nivel: "critico", origem: p.origem, href: p.href, data: p.data, titulo: `${p.titulo}. Vencido há ${plural(-p.diasRestantes, "dia", "dias")}` });
     } else if (p.situacao === "hoje") {
       alertas.push({ nivel: "critico", origem: p.origem, href: p.href, data: p.data, titulo: `${p.titulo}. Vence hoje` });
@@ -132,7 +136,7 @@ export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
 export const buscarAlertas = cache(async (organizacaoId: string, referencia?: string): Promise<Alerta[]> => {
   const hoje = referencia ?? hojeISO();
   const [prazos, extra] = await Promise.all([
-    buscarPrazosAgenda(organizacaoId),
+    buscarPrazosAgenda(organizacaoId, hoje),
     comOrganizacao(organizacaoId, async (db) => {
       const [contratos, submetidas, aditivos, garantias, riscos, previsoesCronograma, medicoesCronograma] = await Promise.all([
         db.select({ id: contrato.id, numero: contrato.numero, valorGlobal: contrato.valorGlobal, dataAssinatura: contrato.dataAssinatura, dataFim: contrato.dataFim, categoria: contrato.categoria, situacao: contrato.situacao, continuo: contrato.continuo, reforma: contrato.reformaEdificioEquipamento })

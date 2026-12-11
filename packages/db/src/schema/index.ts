@@ -10,3 +10,5 @@ export * from "./contrato-indicador";
 export * from "./contrato-cronograma";
 
 export * from "./diario-obra";
+
+export * from "./contrato-reajuste";
