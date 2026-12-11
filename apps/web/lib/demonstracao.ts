@@ -4,7 +4,7 @@
 // de hash que a trilha de auditoria usa em produção.
 import {
   calcularMedicao, calcularVencimentos, validarDesignacao, validarExecucao,
-  aditivos, agenda, conciliacaoPncp, fiscalizacao, fornecedores, gestao, monitorTce, notificacao,
+  aditivos, agenda, atas, conciliacaoPncp, fiscalizacao, fornecedores, gestao, monitorTce, notificacao,
   planejamento, prorrogacao, recebimentoTermo, sancoes,
   cronograma, diario, encerramento, garantia, imr, portaria, risco,
 } from "@contratacao/domain";
@@ -69,6 +69,7 @@ export interface Demonstracao {
   resumo: Destaque[];
   etapas: EtapaDemo[];
   gestaoContrato: { dataBase: string; objeto: string; cartoes: CartaoGestaoDemo[] };
+  atasRegistro: ReturnType<typeof montarAtasDemonstracao>;
   trilha: {
     eventos: EventoTrilha[];
     integra: boolean;
@@ -311,6 +312,8 @@ const ROTULO_SITUACAO_PRAZO: Record<agenda.SituacaoPrazo, { texto: string; tom: 
 };
 const ROTULO_ORIGEM: Record<agenda.OrigemPrazo, string> = {
   aditivo: "Aditivo",
+  ata_vigencia: "Vigência de ata",
+  ata_consumo: "Consumo de ata",
   contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "Plano anual", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste",
 };
 const ROTULO_HHI: Record<fornecedores.FaixaHHI, { texto: string; tom: Tom }> = {
@@ -328,6 +331,19 @@ function tentar(fn: () => unknown): { ok: true } | { ok: false; motivo: string }
   } catch (e) {
     return { ok: false, motivo: e instanceof Error ? e.message : String(e) };
   }
+}
+
+function montarAtasDemonstracao() {
+  const hoje = CASO.hojeFiscalizacao;
+  const registros = [
+    { numero: "DEMO-01/2027", objeto: "Materiais de expediente", vigenciaFim: "2027-12-31", quantidadeConsumida: "45" },
+    { numero: "DEMO-02/2027", objeto: "Materiais para manutenção", vigenciaFim: "2027-06-09", quantidadeConsumida: "0" },
+  ];
+  return registros.map(({ quantidadeConsumida, ...ata }) => ({
+    ...ata,
+    vigencia: atas.vigencia(ata, hoje),
+    indicadores: atas.calcularAta([{ unidade: "un", quantidadeRegistrada: "100", quantidadeConsumida, valorUnitarioCentavos: "2500" }]),
+  }));
 }
 
 function montarGestaoContrato(): Demonstracao["gestaoContrato"] {
@@ -1229,6 +1245,7 @@ export function montarDemonstracao(): Demonstracao {
       etapaAditivos, etapaProrrogacao, etapaSancao, etapaAgenda, etapaFornecedores, etapaMinutas,
     ],
     gestaoContrato: montarGestaoContrato(),
+    atasRegistro: montarAtasDemonstracao(),
     trilha: {
       eventos: cadeia.map((e, i) => ({
         sequencia: Number(e.sequencia), etapa: registros[i]!.etapa, tipo: e.tipo, entidade: e.entidade, descricao: registros[i]!.descricao,

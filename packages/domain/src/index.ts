@@ -28,3 +28,5 @@ export * as cronograma from "./cronograma";
 export * as diario from "./diario-obra";
 
 export * as reajuste from "./reajuste";
+
+export * as atas from "./atas";

@@ -7,7 +7,7 @@ import { Cabecalho, Cartao, Selo, Vazio } from "@/components/ui";
 
 const origemRotulo: Record<string, string> = {
   contrato: "Vigência", obrigacao: "Obrigação", determinacao: "Determinação", pca: "Plano de contratações",
-  ocorrencia: "Ocorrência", penalidade: "Penalidade", medicao: "Medição", aditivo: "Aditivo", prorrogacao: "Prorrogação", cronograma: "Cronograma", reajuste: "Reajuste",
+  ocorrencia: "Ocorrência", penalidade: "Penalidade", medicao: "Medição", aditivo: "Aditivo", ata_vigencia: "Vigência de ata", ata_consumo: "Consumo de ata", prorrogacao: "Prorrogação", cronograma: "Cronograma", reajuste: "Reajuste",
 };
 
 function Grupo({ titulo, tom, itens }: { titulo: string; tom: "erro" | "alerta"; itens: Alerta[] }) {
@@ -35,7 +35,7 @@ export default async function PaginaAlertas() {
   const alertas = await buscarAlertas(sessao.organizacaoId);
   return (
     <>
-      <Cabecalho titulo="Alertas" descricao="Prazos, medições, limites de aditivos e prorrogações que pedem ação, calculados agora." />
+      <Cabecalho titulo="Alertas" descricao="Prazos, atas, medições, limites de aditivos e prorrogações que pedem ação, calculados agora." />
       <Grupo titulo="Críticos" tom="erro" itens={alertas.filter((a) => a.nivel === "critico")} />
       <Grupo titulo="Atenção" tom="alerta" itens={alertas.filter((a) => a.nivel === "atencao")} />
       {alertas.length >= 50 && <p className="mt-4 text-xs text-texto-suave">Exibindo os 50 mais urgentes.</p>}

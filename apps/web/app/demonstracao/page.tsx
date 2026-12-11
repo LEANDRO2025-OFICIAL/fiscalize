@@ -255,6 +255,7 @@ export default function PaginaDemonstracao() {
               </a>
             </li>
           ))}
+          <li className="shrink-0"><a href="#atas" className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-primario-suave">Atas de registro de preços</a></li>
           <li className="shrink-0">
             <a href="#trilha" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-texto hover:bg-primario-suave">O que fica registrado</a>
           </li>
@@ -277,6 +278,20 @@ export default function PaginaDemonstracao() {
           <p className="mt-1.5 text-sm text-texto-suave">{gestaoContrato.objeto}. Data-base de {formatarData(gestaoContrato.dataBase)}.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {gestaoContrato.cartoes.map((cartao) => <CartaoGestao key={cartao.id} cartao={cartao} />)}
+          </div>
+        </section>
+
+        <section id="atas" aria-labelledby="atas-titulo" className="scroll-mt-16 border-t border-borda-forte pt-8">
+          <h2 id="atas-titulo" className="font-serif text-2xl font-semibold tracking-[-0.01em] text-texto">Atas de registro de preços</h2>
+          <p className="mt-1.5 text-sm text-texto-suave">Acompanhe a vigência, o consumo e o saldo dos itens com duas atas fictícias.</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {demo.atasRegistro.map((ata) => (
+              <CartaoGestao key={ata.numero} cartao={{
+                id: ata.numero, titulo: `Ata ${ata.numero}`, resumo: ata.objeto,
+                exemplo: ata.vigencia.situacao === "a_vencer" ? `A vencer em ${ata.vigencia.diasRestantes} dias` : `${ata.indicadores.consumoPercentual}% de consumo`,
+                detalhe: `Vigência até ${formatarData(ata.vigencia.fim)}. Saldo de ${Number(ata.indicadores.itens[0]?.quantidadeSaldo ?? 0)} unidades.`,
+              }} />
+            ))}
           </div>
         </section>
 

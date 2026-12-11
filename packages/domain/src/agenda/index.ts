@@ -1,6 +1,6 @@
 // Agenda de prazos unificada (motor puro): sem relógio, hoje/agora sempre por parâmetro.
 
-export type OrigemPrazo = "contrato" | "obrigacao" | "determinacao" | "pca" | "ocorrencia" | "penalidade" | "garantia" | "reajuste" | "aditivo";
+export type OrigemPrazo = "contrato" | "obrigacao" | "determinacao" | "pca" | "ocorrencia" | "penalidade" | "garantia" | "reajuste" | "aditivo" | "ata_vigencia" | "ata_consumo";
 export type SituacaoPrazo = "vencido" | "hoje" | "7dias" | "30dias" | "futuro" | "marco";
 
 export interface PrazoAgenda {
@@ -11,6 +11,8 @@ export interface PrazoAgenda {
   data: string;
   href: string;
   contratoId?: string;
+  ataMarcoDias?: 90 | 60 | 30;
+  ataVigenciaFim?: string;
 }
 
 export interface PrazoConsolidado extends PrazoAgenda {
@@ -21,8 +23,7 @@ export interface PrazoConsolidado extends PrazoAgenda {
 const DIA_MS = 86_400_000;
 
 function diaNumero(data: string): number {
-  const [a, m, d] = data.slice(0, 10).split("-").map(Number);
-  return Math.floor(Date.UTC(a!, m! - 1, d!) / DIA_MS);
+  return Date.parse(data.slice(0, 10)) / DIA_MS;
 }
 
 export function situacaoPorDias(dias: number): SituacaoPrazo {
@@ -38,7 +39,8 @@ export function consolidarPrazos(prazos: readonly PrazoAgenda[], hoje: string): 
   return prazos
     .map((p) => {
       const diasRestantes = diaNumero(p.data) - base;
-      return { ...p, diasRestantes, situacao: p.origem === "aditivo" ? "marco" as const : situacaoPorDias(diasRestantes) };
+      const marco = p.origem === "aditivo" || p.origem === "ata_consumo" || (p.origem === "ata_vigencia" && diasRestantes < 0);
+      return { ...p, diasRestantes, situacao: marco ? "marco" as const : situacaoPorDias(diasRestantes) };
     })
     .sort((a, b) => a.data.localeCompare(b.data) || a.origem.localeCompare(b.origem) || a.id.localeCompare(b.id));
 }
@@ -82,7 +84,7 @@ function diaSeguinte(data: string): string {
 
 const rotuloOrigem: Record<OrigemPrazo, string> = {
   contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação",
-  pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo",
+  pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo", ata_vigencia: "Vigência de ata", ata_consumo: "Consumo de ata",
 };
 
 export function gerarIcs(prazos: readonly PrazoAgenda[], agora: Date): string {

@@ -8,8 +8,8 @@ import { getSessao } from "@/lib/sessao";
 
 const situacoes = ["vencido", "hoje", "7dias", "30dias", "futuro", "marco"] as const;
 const rotuloSituacao: Record<string, string> = { vencido: "Vencidos", hoje: "Hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias", marco: "Marcos" };
-const origens = ["contrato", "obrigacao", "determinacao", "pca", "ocorrencia", "penalidade", "garantia", "reajuste", "aditivo"] as const;
-const rotuloOrigem: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo" };
+const origens = ["contrato", "obrigacao", "determinacao", "pca", "ocorrencia", "penalidade", "garantia", "reajuste", "aditivo", "ata_vigencia", "ata_consumo"] as const;
+const rotuloOrigem: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo", ata_vigencia: "Vigência de ata", ata_consumo: "Consumo de ata" };
 
 function seloSituacao(s: string, dias: number) {
   if (s === "marco") return <Selo tom="neutro">Marco</Selo>;
@@ -44,7 +44,7 @@ export default async function PaginaAgenda({ searchParams }: { searchParams: Pro
     <>
       <Cabecalho
         titulo="Agenda de prazos"
-        descricao="Todos os prazos do órgão em um só lugar: vigência de contratos, obrigações, determinações, plano de contratações, ocorrências e penalidades."
+        descricao="Todos os prazos do órgão em um só lugar: vigência de contratos e atas, obrigações, determinações, plano de contratações, ocorrências e penalidades."
         acao={<div className="flex gap-2"><a href="/api/exportar/agenda" download className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-primario ring-1 ring-inset ring-slate-200 hover:bg-slate-50">Exportar CSV</a><a href="/api/agenda/ics" download className="rounded-lg bg-primario px-4 py-2 text-sm font-medium text-white hover:bg-primario-escuro">Baixar calendário (.ics)</a></div>}
       />
 

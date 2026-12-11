@@ -3,14 +3,15 @@ import { asc, desc, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, exercicios, itensPlano, medicao, planosContratacao, recomendacoesControle } from "@contratacao/db/schema";
-import { agenda, exportacao, hojeISO } from "@contratacao/domain";
+import { agenda, atas, exportacao, hojeISO } from "@contratacao/domain";
+import { filtrarAtas, listarAtas, rotuloVigenciaAta } from "@/lib/atas";
 import { buscarPrazosAgenda } from "@/lib/agenda";
 import { carregarDesempenhoFornecedores, detalharPenalidades, filtrosFornecedores } from "@/lib/fornecedores";
 import { formatarCnpj } from "@/lib/formatar";
 import { getSessao } from "@/lib/sessao";
 
 const LIMITE = 5000;
-const listas = ["contratos", "medicoes", "agenda", "determinacoes", "pca", "fornecedores"] as const;
+const listas = ["contratos", "medicoes", "agenda", "determinacoes", "pca", "fornecedores", "atas"] as const;
 type Lista = (typeof listas)[number];
 
 const { formatarDataCsv: dt } = exportacao;
@@ -18,7 +19,7 @@ const num = (v: string | number | null | undefined) => (v === null || v === unde
 
 const rotuloContrato = { vigente: "Vigente", suspenso: "Suspenso", encerrado: "Encerrado" } as const;
 const rotuloMedicao = { rascunho: "Rascunho", submetida: "Submetida", aprovada: "Aprovada", rejeitada: "Rejeitada" } as const;
-const rotuloOrigemPrazo: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo" };
+const rotuloOrigemPrazo: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo", ata_vigencia: "Vigência de ata", ata_consumo: "Consumo de ata" };
 const rotuloSituacaoPrazo: Record<string, string> = { vencido: "Vencido", hoje: "Vence hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias", marco: "Marco" };
 const rotuloOrigemControle: Record<string, string> = { TCU: "TCU", TCE: "TCE", CGU: "CGU", auditoria_interna: "Auditoria interna" };
 const rotuloSituacaoControle: Record<string, string> = { aberta: "Aberta", em_tratativa: "Em tratativa", atendida: "Atendida", vencida: "Vencida" };
@@ -41,6 +42,23 @@ async function montar(lista: Lista, org: string, busca: URLSearchParams): Promis
   }
 
   return comOrganizacao(org, async (db) => {
+    if (lista === "atas") {
+      const registros = filtrarAtas(await listarAtas(db, org, hoje), busca.get("q"), busca.get("situacao")).slice(0, LIMITE);
+      return gerarCsv([
+        { rotulo: "Número", valor: (a) => a.numero },
+        { rotulo: "Ano", valor: (a) => a.ano },
+        { rotulo: "Objeto", valor: (a) => a.objeto },
+        { rotulo: "Fornecedor", valor: (a) => a.fornecedorNome },
+        { rotulo: "CNPJ do fornecedor", valor: (a) => formatarCnpj(a.fornecedorCnpj) },
+        { rotulo: "Assinatura", valor: (a) => dt(a.dataAssinatura) },
+        { rotulo: "Vigência efetiva", valor: (a) => dt(a.vigencia.fim) },
+        { rotulo: "Situação", valor: (a) => rotuloVigenciaAta[a.estado] },
+        { rotulo: "Valor registrado (R$)", valor: (a) => atas.emReais(a.valorRegistradoCentavos).replace(".", ",") },
+        { rotulo: "Valor utilizado (R$)", valor: (a) => atas.emReais(a.valorConsumidoCentavos).replace(".", ",") },
+        { rotulo: "Saldo (R$)", valor: (a) => atas.emReais(a.valorSaldoCentavos).replace(".", ",") },
+        { rotulo: "Consumo (%)", valor: (a) => Math.round(a.consumoPercentual * 100) / 100 },
+      ], registros);
+    }
     if (lista === "fornecedores") {
       const filtros = filtrosFornecedores({
         ano: busca.get("ano"), situacao: busca.get("situacao"), ordem: busca.get("ordem"), direcao: busca.get("direcao"),
