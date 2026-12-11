@@ -3,7 +3,7 @@ import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { notFound } from "next/navigation";
 import { comOrganizacao } from "@contratacao/db/client";
-import { contrato, licitacao, ocorrencia, itensPlano, planosContratacao, processosPreparatorios, recomendacoesControle } from "@contratacao/db/schema";
+import { ataRegistroPreco, contrato, licitacao, ocorrencia, itensPlano, planosContratacao, processosPreparatorios, recomendacoesControle } from "@contratacao/db/schema";
 import { Cabecalho, Cartao, Vazio } from "@/components/ui";
 import { linkControle } from "@/components/campos-controle";
 import { ACENTOS, BUSCA_MAX, BUSCA_MIN, SEM_ACENTOS, destacar, normalizarTermo, padraoLike, trecho } from "@/lib/busca";
@@ -39,7 +39,7 @@ export default async function PaginaBusca({ searchParams }: { searchParams: Prom
   if (!termo) {
     return (
       <>
-        <Cabecalho titulo="Busca" descricao="Procure contratos, licitações, determinações, itens do PCA, processos e ocorrências." />
+        <Cabecalho titulo="Busca" descricao="Procure contratos, atas, licitações, determinações, itens do PCA, processos e ocorrências." />
         <Vazio
           titulo={bruto?.trim() ? "Termo de busca inválido" : "Digite um termo para buscar"}
           texto={`Use de ${BUSCA_MIN} a ${BUSCA_MAX} caracteres no campo de busca do topo.`}
@@ -50,10 +50,16 @@ export default async function PaginaBusca({ searchParams }: { searchParams: Prom
 
   const padrao = padraoLike(termo);
   const grupos = await comOrganizacao(orgaoId, async (tx) => {
-    const [contratos, licitacoes, determinacoes, itens, processos, ocorrencias] = await Promise.all([
+    const [contratos, atas, licitacoes, determinacoes, itens, processos, ocorrencias] = await Promise.all([
       tx.select({ id: contrato.id, numero: contrato.numero, objeto: contrato.objeto, fornecedor: contrato.fornecedorNome }).from(contrato)
         .where(and(eq(contrato.organizacaoId, orgaoId), contem(padrao, contrato.numero, contrato.objeto, contrato.fornecedorNome)))
         .orderBy(desc(contrato.criadoEm)).limit(LIMITE),
+      tx.select({ id: ataRegistroPreco.id, numero: ataRegistroPreco.numero, ano: ataRegistroPreco.ano,
+        objeto: ataRegistroPreco.objeto, fornecedor: ataRegistroPreco.fornecedorNome }).from(ataRegistroPreco)
+        .where(and(eq(ataRegistroPreco.organizacaoId, orgaoId), or(
+          contem(padrao, ataRegistroPreco.numero, ataRegistroPreco.objeto, ataRegistroPreco.fornecedorNome, ataRegistroPreco.fornecedorCnpj),
+          ilike(sql`concat(${ataRegistroPreco.numero}, '/', ${ataRegistroPreco.ano})`, padrao),
+        ))).orderBy(desc(ataRegistroPreco.criadoEm)).limit(LIMITE),
       tx.select({ id: licitacao.id, numero: licitacao.numero, objeto: licitacao.objeto }).from(licitacao)
         .where(and(eq(licitacao.organizacaoId, orgaoId), contem(padrao, licitacao.numero, licitacao.objeto)))
         .orderBy(desc(licitacao.criadoEm)).limit(LIMITE),
@@ -71,6 +77,7 @@ export default async function PaginaBusca({ searchParams }: { searchParams: Prom
     ]);
     const lista: { titulo: string; achados: Achado[] }[] = [
       { titulo: "Contratos", achados: contratos.map((c) => ({ id: c.id, href: `/contratos/${c.id}`, titulo: c.numero, texto: `${c.objeto} · ${c.fornecedor}` })) },
+      { titulo: "Atas de registro de preços", achados: atas.map((a) => ({ id: a.id, href: `/atas/${a.id}`, titulo: `${a.numero}/${a.ano}`, texto: `${a.objeto} · ${a.fornecedor}` })) },
       { titulo: "Licitações", achados: licitacoes.map((l) => ({ id: l.id, href: `/licitacoes/${l.id}`, titulo: l.numero, texto: l.objeto })) },
       { titulo: "Determinações", achados: determinacoes.map((d) => ({ id: d.id, href: `/determinacoes/${d.id}`, titulo: d.numero, texto: `${d.tema} · ${d.determinacao}` })) },
       { titulo: "Itens do PCA", achados: itens.map((i) => ({ id: i.id, href: `/planejamento/${i.exercicioId}`, titulo: "Item do plano", texto: i.objeto })) },

@@ -12,3 +12,5 @@ export * from "./contrato-cronograma";
 export * from "./diario-obra";
 
 export * from "./contrato-reajuste";
+
+export * from "./ata";

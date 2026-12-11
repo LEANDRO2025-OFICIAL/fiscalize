@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const itens = [
   { href: "/inicio", rotulo: "Início", icone: "M3 12l9-9 9 9M5 10v10h14V10" },
   { href: "/minhas-tarefas", rotulo: "Minhas tarefas", icone: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h9" },
+  { href: "/atas", rotulo: "Atas de registro de preços", icone: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" },
   { href: "/contratos", rotulo: "Contratos", icone: "M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6" },
   { href: "/vencimentos", rotulo: "Vencimentos", icone: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
   { href: "/agenda", rotulo: "Agenda de prazos", icone: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" },
@@ -34,7 +35,7 @@ const GRUPOS: { titulo: string | null; hrefs: string[] }[] = [
   { titulo: "Planejamento", hrefs: ["/planejamento", "/fase-preparatoria", "/licitacoes", "/sinais-risco"] },
   {
     titulo: "Contratos (Fiscalize)",
-    hrefs: ["/contratos", "/medicoes", "/obrigacoes", "/recebimentos", "/vencimentos", "/agenda", "/mapa-obras", "/ocorrencias", "/evidencias/nova", "/vinculos-fornecedores", "/fornecedores"],
+    hrefs: ["/contratos", "/atas", "/medicoes", "/obrigacoes", "/recebimentos", "/vencimentos", "/agenda", "/mapa-obras", "/ocorrencias", "/evidencias/nova", "/vinculos-fornecedores", "/fornecedores"],
   },
   { titulo: "Determinações", hrefs: ["/determinacoes", "/checklists", "/auditoria", "/sentinela"] },
   { titulo: "PNCP", hrefs: ["/pncp"] },

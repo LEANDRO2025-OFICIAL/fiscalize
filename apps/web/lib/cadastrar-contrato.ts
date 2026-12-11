@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, itemContratado, obrigacao } from "@contratacao/db/schema";
@@ -9,14 +9,22 @@ import { validarNatureza } from "@/lib/natureza-contrato";
 import { carregarOrigemDoContrato } from "@/lib/origem-contrato";
 import { uuidValido } from "@/lib/planejamento-controle";
 import type { Sessao } from "@/lib/sessao";
-import { hojeISO, inferirNaturezaPncp, reajuste } from "@contratacao/domain";
+import { atas, hojeISO, inferirNaturezaPncp, reajuste } from "@contratacao/domain";
 import { consultarContratoPncp, ErroContratosPncp } from "@/lib/pncp-contratos";
+
+import { buscarItensDaAta, recusaAta, registrarConsumosAta, podeCadastrarAta, buscarAta, ataNaoEncontrada } from "@/lib/atas";
+import { validarGeracao } from "@/lib/ata-validacao";
 
 const PODE_CRIAR = ["administrador", "controlador", "fiscal"];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 
-export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, unknown> | null) {
+export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, unknown> | null, ataId?: string) {
   if (!PODE_CRIAR.includes(sessao.papel)) return NextResponse.json({ erro: "Sem permissão para cadastrar contratos." }, { status: 403 });
+
+  if (ataId !== undefined && !podeCadastrarAta(sessao.papel)) return recusaAta("Sem permissão para gerar o contrato da ata.", 403);
+  const hoje = hojeISO();
+  const geracaoAta = ataId === undefined ? null : validarGeracao(entrada, hoje);
+  if (ataId !== undefined && !geracaoAta) return recusaAta("Confira os itens, as quantidades, o número e as datas do contrato.");
 
   const natureza = validarNatureza(entrada);
   if (!natureza.ok) return NextResponse.json({ erro: natureza.erro }, { status: 422 });
@@ -28,11 +36,11 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
   }
 
   try {
-    if (entrada?.importarPncp === true && entrada.licitacaoId) {
+    if (entrada?.importarPncp === true && (entrada.licitacaoId || geracaoAta)) {
       return NextResponse.json({ erro: "O contrato importado do PNCP não é gerado a partir da licitação." }, { status: 422 });
     }
     const publicado = entrada?.importarPncp === true ? await consultarContratoPncp(entrada.pncp) : null;
-    const b: Record<string, unknown> | null = publicado ? { ...publicado, categoria: entrada?.categoria ?? publicado.categoria } : entrada;
+    const dados: Record<string, unknown> | null = publicado ? { ...publicado, categoria: entrada?.categoria ?? publicado.categoria } : entrada;
 
     const inferida = publicado && inferirNaturezaPncp(publicado.dadosNatureza);
     // Qualquer valor enviado explicitamente, inclusive false ou não informado, tem precedência.
@@ -42,6 +50,35 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
     const reforma = reformaInferida ? inferida.reformaEdificioEquipamento : natureza.reforma;
 
     return await comOrganizacao(sessao.organizacaoId, async (db) => {
+      const org = sessao.organizacaoId;
+      let b = dados;
+      let itensDaAta: { id: string; descricao: string; unidadeMedida: string; quantidadeTotal: string; valorUnitario: string }[] = [];
+      if (ataId !== undefined && geracaoAta) {
+        const ata = await buscarAta(db, org, ataId);
+        if (!ata) return ataNaoEncontrada();
+        const { fim } = atas.vigencia(ata, hoje);
+        if (ata.situacao !== "ativa" || geracaoAta.dataAssinatura < ata.dataAssinatura || hoje > fim) {
+          return recusaAta("A ata precisa estar ativa e dentro da vigência na data da assinatura e hoje.", 409);
+        }
+        const quantidades = new Map(geracaoAta.itens.map((i) => [i.ataItemId, i.quantidade]));
+        const selecionados = await buscarItensDaAta(db, ata.id, [...quantidades.keys()]);
+        if (selecionados.length !== quantidades.size) return recusaAta("Um dos itens selecionados não pertence à ata.", 404);
+
+        let total = 0n;
+        itensDaAta = selecionados.map((i) => {
+          const quantidade = quantidades.get(i.id)!;
+          const unitario = i.valorUnitarioCentavos.toString();
+          total += atas.valorItemCentavos(quantidade, unitario);
+          return { id: i.id, descricao: i.descricao, unidadeMedida: i.unidade, quantidadeTotal: quantidade, valorUnitario: atas.emReais(unitario) };
+        });
+        b = {
+          numero: geracaoAta.numero, categoria: geracaoAta.categoria, dataAssinatura: geracaoAta.dataAssinatura, dataFim: geracaoAta.dataFim,
+          objeto: ata.objeto, fornecedorNome: ata.fornecedorNome, fornecedorCnpj: ata.fornecedorCnpj, valorGlobal: atas.emReais(total.toString()),
+        };
+        // Uma nova tentativa para o mesmo número encontra o contrato já gerado.
+        await db.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${org}), hashtext(${geracaoAta.numero}))`);
+      }
+
       const txt = (k: string, max: number) => String(b?.[k] ?? "").trim().slice(0, max);
       const numero = txt("numero", 40), objeto = txt("objeto", 600), fornecedorNome = txt("fornecedorNome", 200);
       const cnpj = txt("fornecedorCnpj", 30).replace(/\D/g, "");
@@ -61,7 +98,6 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
       if (!(valor > 0) || valor > 1e12) return NextResponse.json({ erro: "Valor global inválido." }, { status: 422 });
       if (!DATA.test(assinatura) || !DATA.test(fim) || fim < assinatura) return NextResponse.json({ erro: "Datas inválidas: o fim da vigência não pode ser anterior à assinatura." }, { status: 422 });
 
-      const org = sessao.organizacaoId;
       // A linha da licitação fica travada até o fim da transação: duas gerações simultâneas passam uma de
       // cada vez, e a segunda encontra o contrato da primeira. Vínculo e obrigações vêm do que está gravado
       // na licitação e no TR, nunca do corpo da requisição.
@@ -84,13 +120,22 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
         licitacaoId: origem?.licitacao.id ?? null, processoPreparatorioId: origem?.processo?.id ?? null,
       }).returning({ id: contrato.id });
 
-      // Item único inicial; os itens detalhados da planilha são cadastrados depois.
-      await db.insert(itemContratado).values({ organizacaoId: org, contratoId: c!.id, descricao: objeto.slice(0, 200), unidadeMedida: "vb", quantidadeTotal: "1", valorUnitario: valor.toFixed(2), ordem: 1 });
+      if (ataId !== undefined && geracaoAta) {
+        await db.insert(itemContratado).values(itensDaAta.map(({ id: _id, ...item }, indice) => ({
+          ...item, organizacaoId: org, contratoId: c!.id, ordem: indice + 1,
+        })));
+        await registrarConsumosAta(db, sessao, ataId, itensDaAta.map((i) => ({
+          ataItemId: i.id, quantidade: i.quantidadeTotal, data: assinatura, contratoId: c!.id, documento: `Contrato ${numero}`,
+        })));
+      } else {
+        // Item único inicial; os itens detalhados da planilha são cadastrados depois.
+        await db.insert(itemContratado).values({ organizacaoId: org, contratoId: c!.id, descricao: objeto.slice(0, 200), unidadeMedida: "vb", quantidadeTotal: "1", valorUnitario: valor.toFixed(2), ordem: 1 });
+      }
       if (!origem) {
         await registrarEvento({
           organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId,
           payload: {
-            numero, valor, dataBaseOrcamento, origem: pncp ? "pncp" : "manual", pncp, continuo, reformaEdificioEquipamento: reforma,
+            numero, valor, dataBaseOrcamento, origem: geracaoAta ? "ata" : pncp ? "pncp" : "manual", ...(geracaoAta && { ataId }), pncp, continuo, reformaEdificioEquipamento: reforma,
             ...(inferida && { naturezaPncp: { continuoInferido, reformaInferida, motivo: inferida.motivo } }),
           },
         }, db);

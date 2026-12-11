@@ -52,7 +52,17 @@ export function montarAlertas(dados: DadosAlertas, hoje: string): Alerta[] {
   const alertas: Alerta[] = [];
 
   for (const p of agenda.consolidarPrazos(dados.prazos, hoje)) {
-    if (p.origem === "aditivo") {
+    if (p.origem === "ata_vigencia") {
+      if (p.ataMarcoDias && p.ataVigenciaFim && p.diasRestantes <= 0) {
+        const restantes = (Date.parse(p.ataVigenciaFim) - Date.parse(hoje)) / 86_400_000;
+        if (restantes >= 0 && restantes <= p.ataMarcoDias && (p.ataMarcoDias === 30 || restantes > p.ataMarcoDias - 30)) {
+          const prazo = restantes === 0 ? "Vence hoje" : `Vence em ${plural(restantes, "dia", "dias")}`;
+          alertas.push({ nivel: restantes === 0 ? "critico" : "atencao", origem: p.origem, href: p.href, data: p.ataVigenciaFim, titulo: `${p.titulo}. ${prazo}` });
+        }
+      }
+    } else if (p.origem === "ata_consumo") {
+      if (p.diasRestantes <= 0) alertas.push({ nivel: "atencao", origem: p.origem, href: p.href, data: p.data, titulo: p.titulo });
+    } else if (p.origem === "aditivo") {
       if (p.diasRestantes >= -7 && p.diasRestantes <= 0) {
         alertas.push({ nivel: "atencao", origem: p.origem, href: p.href, data: p.data, titulo: p.titulo });
       }

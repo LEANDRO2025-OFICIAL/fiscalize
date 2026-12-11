@@ -65,6 +65,7 @@ test("administrador entra, consulta o contrato e baixa a minuta Word", async ({ 
     ["/minhas-tarefas", "Minhas tarefas"],
     ["/alertas", "Alertas"],
     ["/agenda", "Agenda de prazos"],
+    ["/atas", "Atas de registro de preços"],
   ]) {
     await test.step(`Consultar ${titulo}`, async () => {
       const resposta = await page.goto(caminho);

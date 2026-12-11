@@ -231,3 +231,10 @@ describe("superfície pública", () => {
     expect(readdirSync(join(app, "demonstracao"))).toEqual(["page.tsx"]);
   });
 });
+
+it("exibe duas atas fictícias com consumo e vigência calculados", () => {
+  const { atasRegistro } = montarDemonstracao();
+  expect(atasRegistro).toHaveLength(2);
+  expect(atasRegistro[0]?.indicadores).toMatchObject({ consumoPercentual: 45, valorSaldoCentavos: "137500" });
+  expect(atasRegistro[1]?.vigencia).toMatchObject({ situacao: "a_vencer", diasRestantes: 30 });
+});

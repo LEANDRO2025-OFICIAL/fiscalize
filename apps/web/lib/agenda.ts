@@ -5,6 +5,7 @@ import {
 } from "@contratacao/db/schema";
 import { aditivos, type agenda, hojeISO, reajuste } from "@contratacao/domain";
 
+import { buscarPrazosDasAtas } from "@/lib/ata-agenda";
 import { formatarData } from "@/lib/formatar";
 
 type PrazoAgenda = agenda.PrazoAgenda;
@@ -13,7 +14,7 @@ type PrazoAgenda = agenda.PrazoAgenda;
 // contratos encerrados, obrigações sem data, ocorrências resolvidas e penalidades encerradas.
 export async function buscarPrazosAgenda(organizacaoId: string, hoje = hojeISO()): Promise<PrazoAgenda[]> {
   return comOrganizacao(organizacaoId, async (db) => {
-    const [contratos, obrigacoes, determinacoes, itens, ocorrencias, penalidades, garantias, termos] = await Promise.all([
+    const [contratos, obrigacoes, determinacoes, itens, ocorrencias, penalidades, garantias, termos, prazosAtas] = await Promise.all([
       db.select({ id: contrato.id, numero: contrato.numero, objeto: contrato.objeto, dataFim: contrato.dataFim, situacao: contrato.situacao, dataBase: contrato.dataBaseOrcamento })
         .from(contrato).where(eq(contrato.organizacaoId, organizacaoId)),
       db.select({ id: obrigacao.id, contratoId: obrigacao.contratoId, descricao: obrigacao.descricao, dataLimite: obrigacao.dataLimite })
@@ -34,12 +35,13 @@ export async function buscarPrazosAgenda(organizacaoId: string, hoje = hojeISO()
         id: aditivo.id, contratoId: aditivo.contratoId, numero: aditivo.numero, situacao: aditivo.situacao,
         dataAssinatura: aditivo.dataAssinatura, dataPublicacao: aditivo.dataPublicacao, vigenciaFim: aditivo.vigenciaFim, criadoEm: aditivo.criadoEm,
       }).from(aditivo).where(eq(aditivo.organizacaoId, organizacaoId)).orderBy(aditivo.numero, aditivo.criadoEm, aditivo.id),
+      buscarPrazosDasAtas(db, organizacaoId, hoje),
     ]);
 
     const numero = new Map(contratos.map((c) => [c.id, c.numero]));
     const rotuloContrato = (id: string) => `contrato ${numero.get(id) ?? ""}`.trim();
     const curto = (t: string) => (t.length > 80 ? `${t.slice(0, 77)}...` : t);
-    const prazos: PrazoAgenda[] = [];
+    const prazos: PrazoAgenda[] = [...prazosAtas];
 
     const termosPorContrato = new Map<string, typeof termos>();
     for (const termo of termos) {
