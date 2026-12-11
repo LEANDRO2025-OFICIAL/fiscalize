@@ -1,7 +1,8 @@
-import { and, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
+import { and, eq, isNotNull, lte } from "drizzle-orm";
 import type { Tx } from "@contratacao/db/client";
 import { ataItem, ataRegistroPreco } from "@contratacao/db/schema";
 import { atas, type agenda } from "@contratacao/domain";
+import { eventosDasAtas } from "@/lib/atas";
 
 interface AtaAgenda {
   id: string;
@@ -29,8 +30,7 @@ export function montarPrazosDasAtas(registros: AtaAgenda[], consumos: {
 }
 
 export async function buscarPrazosDasAtas(db: Tx, org: string, hoje: string) {
-  const ativas = and(eq(ataRegistroPreco.organizacaoId, org), eq(ataRegistroPreco.situacao, "ativa"),
-    gte(sql`coalesce(${ataRegistroPreco.prorrogadaAte}, ${ataRegistroPreco.vigenciaFim})`, hoje));
+  const ativas = and(eq(ataRegistroPreco.organizacaoId, org), eq(ataRegistroPreco.situacao, "ativa"));
   const [registros, consumos] = await Promise.all([
     db.select({
       id: ataRegistroPreco.id, numero: ataRegistroPreco.numero, ano: ataRegistroPreco.ano,
@@ -42,5 +42,9 @@ export async function buscarPrazosDasAtas(db: Tx, org: string, hoje: string) {
     }).from(ataItem).innerJoin(ataRegistroPreco, eq(ataRegistroPreco.id, ataItem.ataId))
       .where(and(ativas, isNotNull(ataItem.dataUltrapassagem), lte(ataItem.dataUltrapassagem, hoje))),
   ]);
-  return montarPrazosDasAtas(registros, consumos);
+  const eventos = await eventosDasAtas(db, org, registros.map((a) => a.id));
+  const emVigor = registros.map((a) => ({ ...a, ...atas.situacaoEfetiva({ ...a, situacao: "ativa" }, eventos.get(a.id) ?? []) }))
+    .filter((a) => a.situacao === "ativa" && (a.prorrogadaAte ?? a.vigenciaFim) >= hoje);
+  const ids = new Set(emVigor.map((a) => a.id));
+  return montarPrazosDasAtas(emVigor, consumos.filter((i) => ids.has(i.ataId)));
 }

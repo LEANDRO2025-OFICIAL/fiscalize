@@ -13,7 +13,7 @@ import { atas, hojeISO, inferirNaturezaPncp, reajuste } from "@contratacao/domai
 import { consultarContratoPncp, ErroContratosPncp } from "@/lib/pncp-contratos";
 
 import { buscarItensDaAta, recusaAta, registrarConsumosAta, podeCadastrarAta, buscarAta, ataNaoEncontrada } from "@/lib/atas";
-import { validarGeracao } from "@/lib/ata-validacao";
+import { textoAta, validarGeracao } from "@/lib/ata-validacao";
 
 const PODE_CRIAR = ["administrador", "controlador", "fiscal"];
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
@@ -29,6 +29,11 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
   const natureza = validarNatureza(entrada);
   if (!natureza.ok) return NextResponse.json({ erro: natureza.erro }, { status: 422 });
 
+  const fonteInformada = typeof entrada?.fonteRecurso === "string" ? entrada.fonteRecurso.trim() : entrada?.fonteRecurso;
+  const fonteRecurso = textoAta(fonteInformada, 120);
+  if (fonteInformada != null && fonteInformada !== "" && fonteRecurso === null) {
+    return NextResponse.json({ erro: "Informe uma fonte de recurso de até 120 caracteres." }, { status: 422 });
+  }
   const dataBaseOrcamento = entrada?.dataBaseOrcamento === "" ? null : entrada?.dataBaseOrcamento ?? null;
   if (dataBaseOrcamento !== null && (typeof dataBaseOrcamento !== "string" || !reajuste.dataBaseValida(dataBaseOrcamento)
     || dataBaseOrcamento < "0001-01-01" || dataBaseOrcamento > hojeISO())) {
@@ -114,7 +119,7 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
 
       const [c] = await db.insert(contrato).values({
         organizacaoId: org, numero, objeto, categoria, fornecedorNome, fornecedorCnpj: cnpj, valorGlobal: valor.toFixed(2),
-        dataAssinatura: assinatura, dataFim: fim, dataBaseOrcamento, pncpNumeroControle: pncp, enderecoObra: categoria === "engenharia" ? endereco : null,
+        dataAssinatura: assinatura, dataFim: fim, dataBaseOrcamento, fonteRecurso, pncpNumeroControle: pncp, enderecoObra: categoria === "engenharia" ? endereco : null,
         continuo, reformaEdificioEquipamento: reforma,
         fiscalId: sessao.papel === "fiscal" ? sessao.usuarioId : null,
         licitacaoId: origem?.licitacao.id ?? null, processoPreparatorioId: origem?.processo?.id ?? null,
@@ -135,7 +140,7 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
         await registrarEvento({
           organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId,
           payload: {
-            numero, valor, dataBaseOrcamento, origem: geracaoAta ? "ata" : pncp ? "pncp" : "manual", ...(geracaoAta && { ataId }), pncp, continuo, reformaEdificioEquipamento: reforma,
+            numero, valor, dataBaseOrcamento, fonteRecurso, origem: geracaoAta ? "ata" : pncp ? "pncp" : "manual", ...(geracaoAta && { ataId }), pncp, continuo, reformaEdificioEquipamento: reforma,
             ...(inferida && { naturezaPncp: { continuoInferido, reformaInferida, motivo: inferida.motivo } }),
           },
         }, db);
@@ -150,7 +155,7 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
       await registrarEvento({
         organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId,
         payload: {
-          numero, valor, continuo, reformaEdificioEquipamento: reforma, origem: "licitacao", licitacaoId: origem.licitacao.id, licitacaoNumero: origem.licitacao.numero,
+          numero, valor, fonteRecurso, continuo, reformaEdificioEquipamento: reforma, origem: "licitacao", licitacaoId: origem.licitacao.id, licitacaoNumero: origem.licitacao.numero,
           processoPreparatorioId: origem.processo?.id ?? null, lanceVencedorId: origem.vencedor?.id ?? null,
           // O que o usuário alterou em relação ao lance vencedor registrado fica na trilha.
           divergeDoVencedor: divergenciasDoVencedor(origem.vencedor, { fornecedorCnpj: cnpj, valorGlobal: valor }),

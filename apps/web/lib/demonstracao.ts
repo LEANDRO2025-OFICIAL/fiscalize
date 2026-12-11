@@ -5,7 +5,7 @@
 import {
   calcularMedicao, calcularVencimentos, validarDesignacao, validarExecucao,
   aditivos, agenda, atas, conciliacaoPncp, fiscalizacao, fornecedores, gestao, monitorTce, notificacao,
-  planejamento, prorrogacao, recebimentoTermo, sancoes,
+  pagamentos, planejamento, prorrogacao, recebimentoTermo, sancoes,
   cronograma, diario, encerramento, garantia, imr, portaria, risco,
 } from "@contratacao/domain";
 import { demo as demoPlanejamento } from "@contratacao/domain/src/planejamento/demo";
@@ -69,6 +69,7 @@ export interface Demonstracao {
   resumo: Destaque[];
   etapas: EtapaDemo[];
   gestaoContrato: { dataBase: string; objeto: string; cartoes: CartaoGestaoDemo[] };
+  pagamentos: CartaoGestaoDemo;
   atasRegistro: ReturnType<typeof montarAtasDemonstracao>;
   trilha: {
     eventos: EventoTrilha[];
@@ -336,14 +337,33 @@ function tentar(fn: () => unknown): { ok: true } | { ok: false; motivo: string }
 function montarAtasDemonstracao() {
   const hoje = CASO.hojeFiscalizacao;
   const registros = [
-    { numero: "DEMO-01/2027", objeto: "Materiais de expediente", vigenciaFim: "2027-12-31", quantidadeConsumida: "45" },
-    { numero: "DEMO-02/2027", objeto: "Materiais para manutenção", vigenciaFim: "2027-06-09", quantidadeConsumida: "0" },
+    { numero: "DEMO-01/2027", objeto: "Materiais de expediente", vigenciaFim: "2027-12-31", quantidadeConsumida: "45", eventos: [{ tipo: "cancelamento", prorrogadaAte: null }] as const },
+    { numero: "DEMO-02/2027", objeto: "Materiais para manutenção", vigenciaFim: "2027-06-01", quantidadeConsumida: "0", eventos: [{ tipo: "prorrogacao", prorrogadaAte: "2027-06-09" }] as const },
   ];
-  return registros.map(({ quantidadeConsumida, ...ata }) => ({
-    ...ata,
-    vigencia: atas.vigencia(ata, hoje),
-    indicadores: atas.calcularAta([{ unidade: "un", quantidadeRegistrada: "100", quantidadeConsumida, valorUnitarioCentavos: "2500" }]),
-  }));
+  return registros.map(({ quantidadeConsumida, eventos, ...ata }) => {
+    const efetiva = atas.situacaoEfetiva({ prorrogadaAte: null, situacao: "ativa" }, eventos);
+    return {
+      ...ata, ...efetiva,
+      vigencia: atas.vigencia({ ...ata, ...efetiva }, hoje),
+      indicadores: atas.calcularAta([{ unidade: "un", quantidadeRegistrada: "100", quantidadeConsumida, valorUnitarioCentavos: "2500" }]),
+    };
+  });
+}
+
+function demonstrarPagamentos(): CartaoGestaoDemo {
+  const fonteRecurso = "Recursos próprios";
+  const categoria = "bens";
+  const [grupo] = pagamentos.montarFila([
+    { id: "NF-102", fonteRecurso, categoria, exigivelEm: new Date("2027-05-02T12:00Z"), pagoEm: null },
+    { id: "NF-101", fonteRecurso, categoria, exigivelEm: new Date("2027-04-01T12:00Z"), pagoEm: null },
+  ], new Date(`${CASO.hojeFiscalizacao}T12:00Z`));
+  const primeira = grupo!.itens[0]!;
+  return {
+    id: "pagamentos", titulo: "Ordem cronológica de pagamentos",
+    resumo: "Organiza as notas fiscais atestadas de medições aprovadas por fonte de recurso e categoria.",
+    exemplo: `${primeira.id} é a primeira de ${grupo!.itens.length} na fila de ${fonteRecurso.toLowerCase()}, na categoria ${pagamentos.categorias[categoria].toLowerCase()}.`,
+    detalhe: primeira.emAlerta ? "A primeira nota fiscal está há mais de 30 dias sem pagamento. Para pagar a segunda antes dela, registre o motivo." : "Pagamentos fora da ordem exigem justificativa.",
+  };
 }
 
 function montarGestaoContrato(): Demonstracao["gestaoContrato"] {
@@ -1246,6 +1266,7 @@ export function montarDemonstracao(): Demonstracao {
     ],
     gestaoContrato: montarGestaoContrato(),
     atasRegistro: montarAtasDemonstracao(),
+    pagamentos: demonstrarPagamentos(),
     trilha: {
       eventos: cadeia.map((e, i) => ({
         sequencia: Number(e.sequencia), etapa: registros[i]!.etapa, tipo: e.tipo, entidade: e.entidade, descricao: registros[i]!.descricao,

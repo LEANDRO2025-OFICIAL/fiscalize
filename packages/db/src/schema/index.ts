@@ -14,3 +14,5 @@ export * from "./diario-obra";
 export * from "./contrato-reajuste";
 
 export * from "./ata";
+
+export * from "./pagamento-ordem";

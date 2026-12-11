@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularAta, calcularItem, calcularRegistroAta, emReais, marcosVigencia, valorItemCentavos, vigencia } from "./index";
+import { calcularAta, calcularItem, calcularRegistroAta, emReais, marcosVigencia, valorItemCentavos, vigencia, situacaoEfetiva } from "./index";
 
 const dados = { dataAssinatura: "2026-07-01", vigenciaFim: "2027-01-31", prorrogadaAte: "2027-04-10" };
 
@@ -54,4 +54,14 @@ describe("consumo da ata", () => {
       consumoPercentual: 100, situacaoSaldo: "esgotado", valorRegistradoCentavos: "0",
     });
   });
+});
+
+it("consolida a maior prorrogação registrada e mantém o cancelamento efetivo", () => {
+  const ata = { prorrogadaAte: "2027-06-01", situacao: "ativa" as const };
+  expect(situacaoEfetiva(ata, [])).toEqual(ata);
+  expect(situacaoEfetiva(ata, [
+    { tipo: "prorrogacao", prorrogadaAte: "2027-07-01" },
+    { tipo: "cancelamento", prorrogadaAte: null },
+    { tipo: "prorrogacao", prorrogadaAte: "2027-06-15" },
+  ])).toEqual({ prorrogadaAte: "2027-07-01", situacao: "cancelada" });
 });

@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { comOrganizacao, type Tx } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
-import { ataConsumo, ataItem, ataRegistroPreco, contrato } from "@contratacao/db/schema";
+import { ataConsumo, ataEvento, ataItem, ataRegistroPreco, contrato } from "@contratacao/db/schema";
 import { atas, hojeISO } from "@contratacao/domain";
 import { erroDoBanco, VIOLACAO_UNICIDADE } from "@/lib/erro-banco";
 import { semAcento } from "@/lib/busca";
@@ -30,6 +30,7 @@ export async function comAcessoAtas(executar: (sessao: Sessao) => Promise<Respon
     return await executar(sessao);
   } catch (erro) {
     const banco = erroDoBanco(erro);
+    if (banco.restricao === "ata_evento_vigencia") return recusaAta("A ata foi cancelada ou a nova data não amplia a vigência atual.", 409);
     if (banco.restricao === "ata_consumo_saldo") return recusaAta("Saldo insuficiente, ata cancelada ou consumo fora da vigência.", 409);
     if (banco.codigo === VIOLACAO_UNICIDADE && banco.restricao?.startsWith("ata_")) {
       return recusaAta("Já há um cadastro com essa numeração.", 409);
@@ -38,13 +39,29 @@ export async function comAcessoAtas(executar: (sessao: Sessao) => Promise<Respon
   }
 }
 
+export async function eventosDasAtas(db: Tx, org: string, ids: string[]) {
+  const porAta = new Map<string, (atas.EventoAta & { id: string; motivo: string; criadoEm: Date })[]>();
+  if (!ids.length) return porAta;
+  const eventos = await db.select().from(ataEvento).where(and(eq(ataEvento.organizacaoId, org), inArray(ataEvento.ataId, ids)))
+    .orderBy(desc(ataEvento.criadoEm), ataEvento.id);
+  for (const { ataId, id, tipo, prorrogadaAte, motivo, criadoEm } of eventos) {
+    const historico = porAta.get(ataId) ?? [];
+    if (tipo === "cancelamento") historico.push({ id, tipo, prorrogadaAte: null, motivo, criadoEm });
+    else if (prorrogadaAte) historico.push({ id, tipo, prorrogadaAte, motivo, criadoEm });
+    porAta.set(ataId, historico);
+  }
+  return porAta;
+}
+
 export async function buscarAta(db: Tx, org: string, id: string) {
   if (!uuidValido(id)) return undefined;
   const [ata] = await db.select().from(ataRegistroPreco).where(and(eq(ataRegistroPreco.id, id), eq(ataRegistroPreco.organizacaoId, org)));
-  return ata;
+  if (!ata) return undefined;
+  const eventos = (await eventosDasAtas(db, org, [id])).get(ata.id) ?? [];
+  return { ...ata, ...atas.situacaoEfetiva(ata, eventos), eventos };
 }
 
-export async function comAta(id: string, executar: (db: Tx, sessao: Sessao, ata: typeof ataRegistroPreco.$inferSelect) => Promise<Response>,
+export async function comAta(id: string, executar: (db: Tx, sessao: Sessao, ata: NonNullable<Awaited<ReturnType<typeof buscarAta>>>) => Promise<Response>,
   acesso: "leitura" | "cadastro" | "consumo" = "leitura") {
   return comAcessoAtas((sessao) => comOrganizacao(sessao.organizacaoId, async (db) => {
     const ata = await buscarAta(db, sessao.organizacaoId, id);
@@ -69,7 +86,9 @@ export async function listarAtas(db: Tx, org: string, hoje = hojeISO()) {
     if (item) grupo.itens.push(item);
     grupos.set(ata.id, grupo);
   }
-  return [...grupos.values()].map(({ ata, itens }) => calcularRegistro(ata, itens, hoje));
+  const eventos = await eventosDasAtas(db, org, [...grupos.keys()]);
+  return [...grupos.values()].map(({ ata, itens }) =>
+    calcularRegistro({ ...ata, ...atas.situacaoEfetiva(ata, eventos.get(ata.id) ?? []) }, itens, hoje));
 }
 
 export function filtrarAtas<T extends { estado: string; numero: string; ano: number; objeto: string; fornecedorNome: string; fornecedorCnpj: string }>(
@@ -85,7 +104,7 @@ export function buscarItensDaAta(db: Tx, id: string, ids?: string[]) {
   return db.select().from(ataItem).where(and(eq(ataItem.ataId, id), ids ? inArray(ataItem.id, ids) : undefined)).orderBy(ataItem.numeroItem);
 }
 
-export async function detalharAta(db: Tx, ata: typeof ataRegistroPreco.$inferSelect, hoje = hojeISO()) {
+export async function detalharAta(db: Tx, ata: NonNullable<Awaited<ReturnType<typeof buscarAta>>>, hoje = hojeISO()) {
   const [itens, consumos] = await Promise.all([
     buscarItensDaAta(db, ata.id),
     db.select({ consumo: ataConsumo, numeroContrato: contrato.numero, numeroItem: ataItem.numeroItem })
@@ -93,7 +112,7 @@ export async function detalharAta(db: Tx, ata: typeof ataRegistroPreco.$inferSel
       .leftJoin(contrato, and(eq(contrato.id, ataConsumo.contratoId), eq(contrato.organizacaoId, ata.organizacaoId)))
       .where(eq(ataItem.ataId, ata.id)).orderBy(desc(ataConsumo.data), desc(ataConsumo.criadoEm), ataConsumo.id),
   ]);
-  return { ...calcularRegistro(ata, itens, hoje), consumos: consumos.map(({ consumo, ...v }) => ({ ...consumo, ...v })) };
+  return { ...calcularRegistro(ata, itens, hoje), eventos: ata.eventos, consumos: consumos.map(({ consumo, ...v }) => ({ ...consumo, ...v })) };
 }
 
 export async function registrarConsumosAta(db: Tx, sessao: Sessao, ataId: string,

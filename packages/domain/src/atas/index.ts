@@ -101,3 +101,19 @@ export function calcularRegistroAta<T extends EntradaItem & { unidade: string }>
   const prazo = vigencia(ata, hoje);
   return { vigencia: prazo, ...calcularAta(itens.map((i) => ({ ...i, vigencia: prazo }))) };
 }
+
+export type EventoAta =
+  | { tipo: "prorrogacao"; prorrogadaAte: string }
+  | { tipo: "cancelamento"; prorrogadaAte: null };
+
+export function situacaoEfetiva(ata: {
+  prorrogadaAte: string | null;
+  situacao: "ativa" | "cancelada";
+}, eventos: readonly EventoAta[]) {
+  let { prorrogadaAte, situacao } = ata;
+  for (const evento of eventos) {
+    if (evento.tipo === "cancelamento") situacao = "cancelada";
+    else if (!prorrogadaAte || evento.prorrogadaAte > prorrogadaAte) prorrogadaAte = evento.prorrogadaAte;
+  }
+  return { prorrogadaAte, situacao };
+}

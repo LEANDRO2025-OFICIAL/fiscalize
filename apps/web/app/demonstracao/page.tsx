@@ -277,6 +277,7 @@ export default function PaginaDemonstracao() {
           <h2 id="gestao-contrato-titulo" className="font-serif text-2xl font-semibold tracking-[-0.01em] text-texto">Gestão do contrato</h2>
           <p className="mt-1.5 text-sm text-texto-suave">{gestaoContrato.objeto}. Data-base de {formatarData(gestaoContrato.dataBase)}.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <CartaoGestao cartao={demo.pagamentos} />
             {gestaoContrato.cartoes.map((cartao) => <CartaoGestao key={cartao.id} cartao={cartao} />)}
           </div>
         </section>
@@ -288,8 +289,8 @@ export default function PaginaDemonstracao() {
             {demo.atasRegistro.map((ata) => (
               <CartaoGestao key={ata.numero} cartao={{
                 id: ata.numero, titulo: `Ata ${ata.numero}`, resumo: ata.objeto,
-                exemplo: ata.vigencia.situacao === "a_vencer" ? `A vencer em ${ata.vigencia.diasRestantes} dias` : `${ata.indicadores.consumoPercentual}% de consumo`,
-                detalhe: `Vigência até ${formatarData(ata.vigencia.fim)}. Saldo de ${Number(ata.indicadores.itens[0]?.quantidadeSaldo ?? 0)} unidades.`,
+                exemplo: ata.situacao === "cancelada" ? "Ata cancelada" : ata.vigencia.situacao === "a_vencer" ? `A vencer em ${ata.vigencia.diasRestantes} dias` : `${ata.indicadores.consumoPercentual}% de consumo`,
+                detalhe: `${ata.prorrogadaAte ? "Vigência prorrogada até" : "Fim de vigência registrado em"} ${formatarData(ata.vigencia.fim)}. Saldo de ${Number(ata.indicadores.itens[0]?.quantidadeSaldo ?? 0)} unidades.`,
               }} />
             ))}
           </div>
