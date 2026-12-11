@@ -1,3 +1,5 @@
+import { NovoAditivo } from "@/components/novo-aditivo";
+import { listarAditivos, PODE_GERIR_ADITIVOS } from "@/lib/aditivos";
 import { ReajusteContratual } from "@/components/reajuste-contratual";
 import { listarReajustes, PODE_GERIR_REAJUSTE } from "@/lib/reajuste";
 import { CronogramaFisicoFinanceiro } from "@/components/cronograma-fisico-financeiro";
@@ -6,7 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq, count, desc, or, sql, isNull } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
-import { contrato, itemContratado, medicao, evidencia, designacao, usuario, aditivo, penalidade, eventoAuditoria } from "@contratacao/db/schema";
+import { contrato, itemContratado, medicao, evidencia, designacao, usuario, penalidade, eventoAuditoria } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 import { formatarMoeda, formatarData, formatarCnpj, formatarDataHora } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
@@ -68,11 +70,12 @@ export default async function PaginaContrato({ params, searchParams }: { params:
 
   const fiscais = await db.select({ id: usuario.id, nome: usuario.nome }).from(usuario).where(and(eq(usuario.organizacaoId, org), eq(usuario.papel, "fiscal")));
   const [desig] = await db.select().from(designacao).where(and(eq(designacao.contratoId, id), eq(designacao.ativo, "sim"))).limit(1);
-  const [[qtdAditivos], [qtdPenalidades]] = await Promise.all([
-    db.select({ n: count() }).from(aditivo).where(and(eq(aditivo.contratoId, id), eq(aditivo.organizacaoId, org))),
+  const [[qtdPenalidades], adits] = await Promise.all([
     db.select({ n: count() }).from(penalidade).where(and(eq(penalidade.contratoId, id), eq(penalidade.organizacaoId, org))),
+    listarAditivos(db, org, id),
   ]);
-  const adits = await db.select({ tipo: aditivo.tipo, valor: aditivo.valor }).from(aditivo).where(and(eq(aditivo.contratoId, id), eq(aditivo.organizacaoId, org)));
+  const novaVigencia = dominioAditivos.ultimaAlteracaoVigencia(adits);
+  const dataFimVigente = novaVigencia?.vigenciaFim ?? c.dataFim;
   const reforma = dominioAditivos.reformaEfetiva(c.reformaEdificioEquipamento, simulaReforma);
   const lim = dominioAditivos.calcularLimiteAlteracoes({ valorInicial: c.valorGlobal, aditivos: adits, reforma });
   const piorLimite = lim.situacaoAcrescimo === "excedido" || lim.situacaoSupressao === "excedido" ? "excedido" : lim.situacaoAcrescimo === "atencao" || lim.situacaoSupressao === "atencao" ? "atencao" : "ok";
@@ -91,16 +94,17 @@ export default async function PaginaContrato({ params, searchParams }: { params:
   const ehObra = c.categoria === "engenharia";
   const fiscalDesignado = sessao.papel !== "fiscal" || await fiscalPodeOperar(db, org, sessao.usuarioId, id, true);
   const verDiario = ehObra && PODE_USAR_DIARIO.includes(sessao.papel) && fiscalDesignado;
+  const gerirAditivos = PODE_GERIR_ADITIVOS.includes(sessao.papel) && fiscalDesignado;
   const verReajuste = PODE_GERIR_REAJUSTE.includes(sessao.papel) && fiscalDesignado;
   const registrosReajuste = verReajuste ? await listarReajustes(db, org, id) : [];
   // Contínuo vale pelo cadastro quando informado; só sem a informação cai na presunção pela natureza ("servico"). A data de assinatura é a referência de início.
   const natureza = dominioProrrogacao.resolverContinuo(c.continuo, c.categoria);
   const hoje = hojeISO();
-  const checklist = sessao.papel !== "fornecedor" && encerramento.exibirChecklistEncerramento(c, hoje)
+  const checklist = sessao.papel !== "fornecedor" && encerramento.exibirChecklistEncerramento({ ...c, dataFim: dataFimVigente }, hoje)
     ? await carregarChecklistEncerramento(db, org, c, { medicoes, garantias })
     : null;
   const prorr = c.situacao === "vigente"
-    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: c.dataFim, continuo: natureza.continuo, hoje })
+    ? dominioProrrogacao.avaliarProrrogacao({ dataInicio: c.dataAssinatura, dataFimAtual: dataFimVigente, continuo: natureza.continuo, hoje })
     : null;
   const janelaSel = { antecipada: ["neutro", "Janela antecipada"], planejar: ["alerta", "Hora de planejar"], urgente: ["erro", "Urgente"], vencido: ["erro", "Prazo vencido"] } as const;
   const medido = medicoes.filter((m) => m.situacao === "aprovada").reduce((s, m) => s + Number(m.valorLiquido), 0);
@@ -169,7 +173,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
       <div id="execucao-financeira" className="scroll-mt-20 grid gap-4 sm:grid-cols-3">
         <Indicador rotulo="Valor global" valor={formatarMoeda(c.valorGlobal)} tom="primario" />
         <Indicador rotulo="Medido e aprovado" valor={formatarMoeda(medido)} detalhe={`${pct.toFixed(1)}% do contrato`} tom="sucesso" />
-        <Indicador rotulo="Vigência" valor={formatarData(c.dataFim)} detalhe={`Assinado em ${formatarData(c.dataAssinatura)}`} />
+        <Indicador rotulo="Vigência" valor={formatarData(dataFimVigente)} detalhe={`Assinado em ${formatarData(c.dataAssinatura)}`} />
       </div>
 
       <div className="mt-4" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Execução financeira">
@@ -204,7 +208,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
               ))}
             </ul>
             <p className="mt-2 text-xs text-texto-suave">Apenas exibição: a confirmação é feita pelo gestor, fora do sistema.</p>
-            {podeEditar && <p className="mt-3"><Link href={`/contratos/${c.id}/aditivos#novo-aditivo`} className="font-semibold text-primario hover:underline">Registrar aditivo de prorrogação</Link></p>}
+            {gerirAditivos && <p className="mt-3"><Link href="#aditivos" className="font-semibold text-primario hover:underline">Registrar aditivo de prorrogação</Link></p>}
           </div>
         </Cartao>
       )}
@@ -286,7 +290,7 @@ export default async function PaginaContrato({ params, searchParams }: { params:
                 valorTexto: (g.valorCentavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
                 percentualTexto: perc === null ? null : `${perc.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`,
                 emissor: g.emissor, numeroDocumento: g.numeroDocumento, inicio: g.inicio, vencimento: g.vencimento, situacao: g.situacao, rotuloSituacao: rotuloSit,
-                avisoFimContrato: dominioGarantia.venceAntesDoFimDoContrato({ vencimento: g.vencimento, situacao: g.situacao }, c.dataFim),
+                avisoFimContrato: dominioGarantia.venceAntesDoFimDoContrato({ vencimento: g.vencimento, situacao: g.situacao }, dataFimVigente),
               };
             })}
           />
@@ -382,12 +386,15 @@ export default async function PaginaContrato({ params, searchParams }: { params:
         </Cartao>
       </div>
 
-      <Cartao titulo="Aditivos e penalidades" className="mt-6" acao={<Selo tom="primario">ContratoVivo</Selo>}>
-        <div className="grid gap-4 px-5 py-4 sm:grid-cols-2">
-          <Link href={`/contratos/${c.id}/aditivos`} className="flex items-center justify-between rounded-lg border border-borda px-4 py-3 text-sm font-medium hover:bg-slate-50">
-            <span>Aditivos contratuais</span>
-            <span className="tabular font-semibold text-primario">{qtdAditivos?.n ?? 0}</span>
-          </Link>
+      <section id="aditivos" className="mt-6">
+        <Cartao titulo="Aditivos" acao={<Link href={`/contratos/${c.id}/aditivos${simulaReforma ? "?reforma=1" : ""}`} className="text-sm font-semibold text-primario hover:underline">Ver registros e minutas ({adits.length})</Link>}>
+          {novaVigencia && <p className="px-5 py-3 text-sm">Vigência até {formatarData(dataFimVigente)} pelo aditivo nº {novaVigencia.numero}.</p>}
+          {gerirAditivos && <NovoAditivo contratoId={c.id} limiteDecenalFim={natureza.continuo ? prorr?.novaDataFimMaxima : undefined} />}
+        </Cartao>
+      </section>
+
+      <Cartao titulo="Penalidades" className="mt-6">
+        <div className="px-5 py-4">
           <Link href={`/contratos/${c.id}/penalidades`} className="flex items-center justify-between rounded-lg border border-borda px-4 py-3 text-sm font-medium hover:bg-slate-50">
             <span>Penalidades e contraditório</span>
             <span className="tabular font-semibold text-primario">{qtdPenalidades?.n ?? 0}</span>

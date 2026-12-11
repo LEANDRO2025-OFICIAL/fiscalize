@@ -75,14 +75,14 @@ describe("módulos de gestão", () => {
   const nbsp = (t: string) => t.replace(/\u00a0/g, " ");
   const celulas = (id: string) => etapa(id).tabelas.flatMap((t) => t.linhas.flat().map((x) => nbsp(x.texto)));
 
-  it("aditivos: o segundo aditivo leva a 27% e emite o alerta do art. 125", () => {
+  it("aditivos: o segundo aditivo leva a 27% e emite o alerta de limite excedido", () => {
     const e = etapa("aditivos");
     expect(nbsp(destaque("aditivos", "Acréscimos acumulados").valor)).toBe("R$ 71.442,00");
     expect(destaque("aditivos", "Percentual sobre o valor inicial").valor).toBe("27%");
     expect(destaque("aditivos", "Situação").valor).toBe("Limite excedido");
     expect(e.alertas).toHaveLength(1);
     expect(e.alertas[0]).toContain("27%");
-    expect(e.alertas[0]).toContain("art. 125 da Lei 14.133/2021");
+    expect(e.alertas[0]).toContain("limite de 25%");
     expect(celulas("aditivos")).toContain("Atenção: próximo do limite"); // 20% antes do segundo aditivo
     expect(celulas("aditivos")).toContain("Dentro do limite"); // 27% se fosse reforma (limite de 50%)
     expect(e.fundamento.join(" ")).toMatch(/art\. 125/);

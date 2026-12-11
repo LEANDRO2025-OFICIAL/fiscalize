@@ -6,12 +6,13 @@ import { buscarPrazosAgenda } from "@/lib/agenda";
 import { formatarData } from "@/lib/formatar";
 import { getSessao } from "@/lib/sessao";
 
-const situacoes = ["vencido", "hoje", "7dias", "30dias", "futuro"] as const;
-const rotuloSituacao: Record<string, string> = { vencido: "Vencidos", hoje: "Hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias" };
-const origens = ["contrato", "obrigacao", "determinacao", "pca", "ocorrencia", "penalidade", "garantia", "reajuste"] as const;
-const rotuloOrigem: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste" };
+const situacoes = ["vencido", "hoje", "7dias", "30dias", "futuro", "marco"] as const;
+const rotuloSituacao: Record<string, string> = { vencido: "Vencidos", hoje: "Hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias", marco: "Marcos" };
+const origens = ["contrato", "obrigacao", "determinacao", "pca", "ocorrencia", "penalidade", "garantia", "reajuste", "aditivo"] as const;
+const rotuloOrigem: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo" };
 
 function seloSituacao(s: string, dias: number) {
+  if (s === "marco") return <Selo tom="neutro">Marco</Selo>;
   if (s === "vencido") return <Selo tom="erro">{Math.abs(dias)} {Math.abs(dias) === 1 ? "dia" : "dias"} de atraso</Selo>;
   if (s === "hoje") return <Selo tom="alerta">Vence hoje</Selo>;
   if (s === "7dias") return <Selo tom="alerta">Em {dias} {dias === 1 ? "dia" : "dias"}</Selo>;

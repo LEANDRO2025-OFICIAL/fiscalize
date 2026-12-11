@@ -1,6 +1,8 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { type Tx, comOrganizacao } from "@contratacao/db/client";
 import { contrato, contratoReajuste, medicao } from "@contratacao/db/schema";
+import { aditivos } from "@contratacao/domain";
+import { listarAditivos } from "@/lib/aditivos";
 import { exigirFiscalDesignado } from "@/lib/designacao";
 import { uuidValido } from "@/lib/planejamento-controle";
 import { getSessao, type Sessao } from "@/lib/sessao";
@@ -22,7 +24,10 @@ export async function comContratoReajuste(
     const [registro] = await (gravar ? consulta.for("update") : consulta);
     if (!registro) return naoEncontrado();
     const negado = await exigirFiscalDesignado(db, sessao, id, true);
-    return negado ?? executar(db, sessao, registro);
+    if (negado) return negado;
+    const termos = await listarAditivos(db, sessao.organizacaoId, id);
+    const dataFim = aditivos.ultimaAlteracaoVigencia(termos)?.vigenciaFim ?? registro.dataFim;
+    return executar(db, sessao, { ...registro, dataFim });
   });
 }
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import {
   contrato,
@@ -15,6 +15,7 @@ import {
   execucao,
   organizacao,
 } from "@contratacao/db/schema";
+import { aditivos as dominioAditivos } from "@contratacao/domain";
 import { getSessao } from "@/lib/sessao";
 import { formatarMoeda, formatarData, formatarDataHora, formatarCnpj } from "@/lib/formatar";
 import { Cabecalho, Cartao, Indicador, Selo, Tabela, Vazio } from "@/components/ui";
@@ -67,9 +68,12 @@ export default async function PaginaEmpresaContrato({
     const fiscalAtual = fiscais.find((f) => f.id === c.fiscalId);
 
     const aditivos = await db
-      .select({ id: aditivo.id })
+      .select({
+        numero: aditivo.numero, situacao: aditivo.situacao,
+        dataAssinatura: aditivo.dataAssinatura, dataPublicacao: aditivo.dataPublicacao, vigenciaFim: aditivo.vigenciaFim,
+      })
       .from(aditivo)
-      .where(and(eq(aditivo.contratoId, id), eq(aditivo.organizacaoId, org)));
+      .where(and(eq(aditivo.contratoId, id), eq(aditivo.organizacaoId, org), or(eq(aditivo.situacao, "formalizado"), isNull(aditivo.situacao))));
     const penalidades = await db
       .select({ id: penalidade.id })
       .from(penalidade)
@@ -97,7 +101,7 @@ export default async function PaginaEmpresaContrato({
         <div className="grid gap-4 sm:grid-cols-3">
           <Indicador rotulo="Valor global" valor={formatarMoeda(c.valorGlobal)} tom="primario" />
           <Indicador rotulo="Medido e aprovado" valor={formatarMoeda(medido)} detalhe={`${pct.toFixed(1)}% do contrato`} tom="sucesso" />
-          <Indicador rotulo="Vigência" valor={formatarData(c.dataFim)} detalhe={`Assinado em ${formatarData(c.dataAssinatura)}`} />
+          <Indicador rotulo="Vigência" valor={formatarData(dominioAditivos.ultimaAlteracaoVigencia(aditivos)?.vigenciaFim ?? c.dataFim)} detalhe={`Assinado em ${formatarData(c.dataAssinatura)}`} />
         </div>
 
         <div className="mt-4" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Execução financeira">

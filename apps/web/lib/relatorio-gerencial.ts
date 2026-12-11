@@ -31,7 +31,7 @@ export async function carregarRelatorioGerencial(org: string, papel: string, com
 
   const concentracao = fornecedores.consolidarPorFornecedor(base.vigentes);
   const prazosProximos30 = agenda.consolidarPrazos(prazos, hoje)
-    .filter((p) => p.diasRestantes >= 0 && p.diasRestantes <= 30)
+    .filter((p) => p.situacao !== "marco" && p.diasRestantes >= 0 && p.diasRestantes <= 30)
     .map((p) => ({ data: p.data, titulo: p.titulo }));
 
   return gestao.gerarRelatorioGerencial({

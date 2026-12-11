@@ -18,8 +18,8 @@ const num = (v: string | number | null | undefined) => (v === null || v === unde
 
 const rotuloContrato = { vigente: "Vigente", suspenso: "Suspenso", encerrado: "Encerrado" } as const;
 const rotuloMedicao = { rascunho: "Rascunho", submetida: "Submetida", aprovada: "Aprovada", rejeitada: "Rejeitada" } as const;
-const rotuloOrigemPrazo: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste" };
-const rotuloSituacaoPrazo: Record<string, string> = { vencido: "Vencido", hoje: "Vence hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias" };
+const rotuloOrigemPrazo: Record<string, string> = { contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo" };
+const rotuloSituacaoPrazo: Record<string, string> = { vencido: "Vencido", hoje: "Vence hoje", "7dias": "Em 7 dias", "30dias": "Em 30 dias", futuro: "Depois de 30 dias", marco: "Marco" };
 const rotuloOrigemControle: Record<string, string> = { TCU: "TCU", TCE: "TCE", CGU: "CGU", auditoria_interna: "Auditoria interna" };
 const rotuloSituacaoControle: Record<string, string> = { aberta: "Aberta", em_tratativa: "Em tratativa", atendida: "Atendida", vencida: "Vencida" };
 const rotuloRisco: Record<string, string> = { alto: "Alto", medio: "Médio", baixo: "Baixo" };
@@ -36,7 +36,7 @@ async function montar(lista: Lista, org: string, busca: URLSearchParams): Promis
       { rotulo: "Origem", valor: (p) => rotuloOrigemPrazo[p.origem] ?? p.origem },
       { rotulo: "Prazo", valor: (p) => p.titulo },
       { rotulo: "Situação", valor: (p) => rotuloSituacaoPrazo[p.situacao] ?? p.situacao },
-      { rotulo: "Dias restantes", valor: (p) => p.diasRestantes },
+      { rotulo: "Dias restantes", valor: (p) => p.situacao === "marco" ? null : p.diasRestantes },
     ], prazos);
   }
 

@@ -1,20 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { aditivo, contrato, organizacao } from "@contratacao/db/schema";
 import { getSessao } from "@/lib/sessao";
 import { formatarData, formatarMoeda } from "@/lib/formatar";
 import { Cabecalho, Cartao, Selo, Tabela, Vazio } from "@/components/ui";
 
-const tipoRotulo: Record<string, string> = {
-  prorrogacao: "Prorrogação",
-  acrescimo: "Acréscimo",
-  reducao: "Redução",
-  reforma: "Reforma",
-  acerto: "Acerto",
-  outro: "Outro"
-};
+import { aditivos as dominioAditivos } from "@contratacao/domain";
 
 export default async function PaginaEmpresaAditivos({
   params,
@@ -36,7 +29,8 @@ export default async function PaginaEmpresaAditivos({
       .from(aditivo)
       .where(and(
         eq(aditivo.contratoId, contratoId),
-        eq(aditivo.organizacaoId, sessao.organizacaoId)
+        eq(aditivo.organizacaoId, sessao.organizacaoId),
+        or(eq(aditivo.situacao, "formalizado"), isNull(aditivo.situacao))
       ))
       .orderBy(aditivo.numero);
 
@@ -78,20 +72,19 @@ export default async function PaginaEmpresaAditivos({
               {aditivos.map((a) => (
                 <tr key={a.id} className="hover:bg-slate-50">
                   <td className="px-5 py-3.5 font-medium">{a.numero}</td>
-                  <td className="px-5 py-3.5">{tipoRotulo[a.tipo] ?? a.tipo}</td>
+                  <td className="px-5 py-3.5">{dominioAditivos.ROTULOS_TIPO_ADITIVO[a.tipo] ?? a.tipo}</td>
                   <td className="px-5 py-3.5 max-w-md truncate">{a.objeto}</td>
-                  <td className="px-5 py-3.5 tabular-nums">{formatarMoeda(a.valor)}</td>
+                  <td className="px-5 py-3.5 tabular-nums">{a.acrescimoCentavos === null ? formatarMoeda(a.valor) : (
+                    <>Acréscimo: {formatarMoeda(a.acrescimoCentavos / 100)}<br />Supressão: {formatarMoeda((a.supressaoCentavos ?? 0) / 100)}</>
+                  )}</td>
                   <td className="px-5 py-3.5 tabular-nums">{formatarData(a.dataAssinatura)}</td>
                   <td className="px-5 py-3.5">
-                    {a.vigenciaInicio && a.vigenciaFim ? (
-                      <>{formatarData(a.vigenciaInicio)} a {formatarData(a.vigenciaFim)}</>
-                    ) : (
-                      "-"
-                    )}
+                    {a.vigenciaInicio && a.vigenciaFim && <>{formatarData(a.vigenciaInicio)} a </>}
+                    {a.vigenciaFim ? formatarData(a.vigenciaFim) : "Sem alteração"}
                   </td>
                   <td className="px-5 py-3.5">
-                    <Selo tom={a.dataPublicacao ? "sucesso" : "alerta"}>
-                      {a.dataPublicacao ? "Publicado" : "Em rascunho"}
+                    <Selo tom={a.situacao === "formalizado" || a.dataPublicacao ? "sucesso" : "alerta"}>
+                      {a.situacao === "formalizado" ? "Formalizado" : a.dataPublicacao ? "Publicado" : "Em rascunho"}
                     </Selo>
                   </td>
                 </tr>
