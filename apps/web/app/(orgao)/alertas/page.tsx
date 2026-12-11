@@ -7,7 +7,7 @@ import { Cabecalho, Cartao, Selo, Vazio } from "@/components/ui";
 
 const origemRotulo: Record<string, string> = {
   contrato: "Vigência", obrigacao: "Obrigação", determinacao: "Determinação", pca: "Plano de contratações",
-  ocorrencia: "Ocorrência", penalidade: "Penalidade", medicao: "Medição", aditivo: "Aditivo", prorrogacao: "Prorrogação", cronograma: "Cronograma",
+  ocorrencia: "Ocorrência", penalidade: "Penalidade", medicao: "Medição", aditivo: "Aditivo", prorrogacao: "Prorrogação", cronograma: "Cronograma", reajuste: "Reajuste",
 };
 
 function Grupo({ titulo, tom, itens }: { titulo: string; tom: "erro" | "alerta"; itens: Alerta[] }) {

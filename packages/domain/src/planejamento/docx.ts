@@ -5,6 +5,7 @@ import { TITULO_MINUTA_NOTIFICACAO } from "../fiscalizacao/notificacao";
 import { TITULO_MINUTA_PORTARIA } from "../fiscalizacao/portaria";
 import { TITULO_TERMO_DEFINITIVO, TITULO_TERMO_PROVISORIO } from "../fiscalizacao/recebimento-termo";
 import { TITULO_RELATORIO_FISCALIZACAO } from "../fiscalizacao/relatorio";
+import { TITULO_MINUTA_APOSTILA } from "../reajuste/apostila";
 import { TITULO_MINUTA_CONTRATO } from "./contrato-minuta";
 import { TITULO_MINUTA_EDITAL } from "./edital";
 import { AVISO_REVISAO, type Documento, type SecaoDocumento } from "./tipos";
@@ -83,7 +84,9 @@ export function documentoParaDocx(documento: Documento): Buffer {
   const gerencial = documento.titulo === TITULO_RELATORIO_GERENCIAL;
   const relatorio = documento.titulo === TITULO_RELATORIO_FISCALIZACAO || gerencial || notificacao || portaria || termo;
   const contrato = documento.titulo === TITULO_MINUTA_CONTRATO;
-  const titulo = termoProvisorio ? "MINUTA DE TERMO DE RECEBIMENTO PROVISÓRIO"
+  const apostila = documento.titulo === TITULO_MINUTA_APOSTILA;
+  const titulo = apostila ? TITULO_MINUTA_APOSTILA.toLocaleUpperCase("pt-BR")
+    : termoProvisorio ? "MINUTA DE TERMO DE RECEBIMENTO PROVISÓRIO"
     : termoDefinitivo ? "MINUTA DE TERMO DE RECEBIMENTO DEFINITIVO"
     : notificacao ? "MINUTA DE NOTIFICAÇÃO AO CONTRATADO"
     : portaria ? "MINUTA DE PORTARIA DE DESIGNAÇÃO DE GESTOR E FISCAIS DO CONTRATO"
@@ -99,11 +102,11 @@ export function documentoParaDocx(documento: Documento): Buffer {
     : ["Local e data: ____", "Responsável: ____", "Cargo/matrícula: ____"].map((linha) => paragrafo(trecho(linha)));
   const corpo = [
     paragrafo(trecho(titulo, "<w:b/>"), "center"),
-    // O relatório traz o aviso no topo e a própria seção de assinatura do fiscal.
-    ...(relatorio ? [paragrafo(trecho(documento.aviso, "<w:i/>"))] : []),
-    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato || notificacao || portaria || termo)),
+    // Relatórios e apostilas trazem o aviso no topo.
+    ...(relatorio || apostila ? [paragrafo(trecho(documento.aviso, "<w:i/>"))] : []),
+    ...documento.secoes.map((secao) => conteudoSecao(secao, edital || contrato || notificacao || portaria || termo || apostila)),
     ...pendencias.map((p) => paragrafo(trecho(`${p.bloqueante ? "[BLOQUEANTE] " : ""}${p.mensagem}`, p.bloqueante ? "<w:b/>" : ""))),
-    ...(!relatorio ? [paragrafo(trecho(AVISO_REVISAO, "<w:i/>")), ...assinaturas] : []),
+    ...(!relatorio && !apostila ? [paragrafo(trecho(AVISO_REVISAO, "<w:i/>")), ...assinaturas] : []),
   ].join("");
 
   // Medidas da página e do parágrafo em twips (1/20 de ponto); fonte em meios pontos.

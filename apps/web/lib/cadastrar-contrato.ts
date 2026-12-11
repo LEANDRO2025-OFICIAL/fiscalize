@@ -9,7 +9,7 @@ import { validarNatureza } from "@/lib/natureza-contrato";
 import { carregarOrigemDoContrato } from "@/lib/origem-contrato";
 import { uuidValido } from "@/lib/planejamento-controle";
 import type { Sessao } from "@/lib/sessao";
-import { inferirNaturezaPncp } from "@contratacao/domain";
+import { hojeISO, inferirNaturezaPncp, reajuste } from "@contratacao/domain";
 import { consultarContratoPncp, ErroContratosPncp } from "@/lib/pncp-contratos";
 
 const PODE_CRIAR = ["administrador", "controlador", "fiscal"];
@@ -20,6 +20,12 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
 
   const natureza = validarNatureza(entrada);
   if (!natureza.ok) return NextResponse.json({ erro: natureza.erro }, { status: 422 });
+
+  const dataBaseOrcamento = entrada?.dataBaseOrcamento === "" ? null : entrada?.dataBaseOrcamento ?? null;
+  if (dataBaseOrcamento !== null && (typeof dataBaseOrcamento !== "string" || !reajuste.dataBaseValida(dataBaseOrcamento)
+    || dataBaseOrcamento < "0001-01-01" || dataBaseOrcamento > hojeISO())) {
+    return NextResponse.json({ erro: "Informe uma data-base do orçamento válida, até hoje." }, { status: 422 });
+  }
 
   try {
     if (entrada?.importarPncp === true && entrada.licitacaoId) {
@@ -72,7 +78,7 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
 
       const [c] = await db.insert(contrato).values({
         organizacaoId: org, numero, objeto, categoria, fornecedorNome, fornecedorCnpj: cnpj, valorGlobal: valor.toFixed(2),
-        dataAssinatura: assinatura, dataFim: fim, pncpNumeroControle: pncp, enderecoObra: categoria === "engenharia" ? endereco : null,
+        dataAssinatura: assinatura, dataFim: fim, dataBaseOrcamento, pncpNumeroControle: pncp, enderecoObra: categoria === "engenharia" ? endereco : null,
         continuo, reformaEdificioEquipamento: reforma,
         fiscalId: sessao.papel === "fiscal" ? sessao.usuarioId : null,
         licitacaoId: origem?.licitacao.id ?? null, processoPreparatorioId: origem?.processo?.id ?? null,
@@ -84,7 +90,7 @@ export async function cadastrarContrato(sessao: Sessao, entrada: Record<string, 
         await registrarEvento({
           organizacaoId: org, tipo: "criacao", entidade: "contrato", entidadeId: c!.id, atorId: sessao.usuarioId,
           payload: {
-            numero, valor, origem: pncp ? "pncp" : "manual", pncp, continuo, reformaEdificioEquipamento: reforma,
+            numero, valor, dataBaseOrcamento, origem: pncp ? "pncp" : "manual", pncp, continuo, reformaEdificioEquipamento: reforma,
             ...(inferida && { naturezaPncp: { continuoInferido, reformaInferida, motivo: inferida.motivo } }),
           },
         }, db);

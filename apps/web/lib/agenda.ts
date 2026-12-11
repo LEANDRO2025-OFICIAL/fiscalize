@@ -3,16 +3,16 @@ import { comOrganizacao } from "@contratacao/db/client";
 import {
   contrato, contratoGarantia, itensPlano, obrigacao, ocorrencia, penalidade, planosContratacao, recomendacoesControle,
 } from "@contratacao/db/schema";
-import type { agenda } from "@contratacao/domain";
+import { type agenda, hojeISO, reajuste } from "@contratacao/domain";
 
 type PrazoAgenda = agenda.PrazoAgenda;
 
 // Prazos do órgão da sessão (RLS por organização). Garantia entra só se vigente. Fora da agenda: determinações atendidas,
 // contratos encerrados, obrigações sem data, ocorrências resolvidas e penalidades encerradas.
-export async function buscarPrazosAgenda(organizacaoId: string): Promise<PrazoAgenda[]> {
+export async function buscarPrazosAgenda(organizacaoId: string, hoje = hojeISO()): Promise<PrazoAgenda[]> {
   return comOrganizacao(organizacaoId, async (db) => {
     const [contratos, obrigacoes, determinacoes, itens, ocorrencias, penalidades, garantias] = await Promise.all([
-      db.select({ id: contrato.id, numero: contrato.numero, objeto: contrato.objeto, dataFim: contrato.dataFim, situacao: contrato.situacao })
+      db.select({ id: contrato.id, numero: contrato.numero, objeto: contrato.objeto, dataFim: contrato.dataFim, situacao: contrato.situacao, dataBase: contrato.dataBaseOrcamento })
         .from(contrato).where(eq(contrato.organizacaoId, organizacaoId)),
       db.select({ id: obrigacao.id, contratoId: obrigacao.contratoId, descricao: obrigacao.descricao, dataLimite: obrigacao.dataLimite })
         .from(obrigacao).where(and(eq(obrigacao.organizacaoId, organizacaoId), isNotNull(obrigacao.dataLimite))),
@@ -38,6 +38,13 @@ export async function buscarPrazosAgenda(organizacaoId: string): Promise<PrazoAg
     for (const c of contratos) {
       if (c.situacao === "encerrado") continue;
       prazos.push({ origem: "contrato", id: c.id, titulo: `Fim da vigência do contrato ${c.numero}: ${curto(c.objeto)}`, data: c.dataFim, href: `/contratos/${c.id}`, contratoId: c.id });
+      if (c.situacao === "vigente" && c.dataBase && hoje <= c.dataFim) {
+        const data = reajuste.anualidadeCompletada(c.dataBase, hoje);
+        if (data) prazos.push({
+          origem: "reajuste", id: `${c.id}-${data}`, contratoId: c.id, data,
+          titulo: `Anualidade de reajuste completada no contrato ${c.numero}`, href: `/contratos/${c.id}#reajuste`,
+        });
+      }
     }
     const encerrados = new Set(contratos.filter((c) => c.situacao === "encerrado").map((c) => c.id));
     for (const o of obrigacoes) {
