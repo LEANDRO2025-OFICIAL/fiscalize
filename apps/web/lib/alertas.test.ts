@@ -31,6 +31,25 @@ describe("montarAlertas", () => {
     expect(com(100)).toEqual([]);
   });
 
+  it("mostra o termo como marco recente e a nova vigência como prazo do contrato", () => {
+    const href = "/contratos/c1/aditivos#aditivo-a1";
+    const r = montarAlertas({
+      ...vazio,
+      contratos: [contrato({ dataFim: "2026-06-10" })],
+      prazos: [
+        { origem: "aditivo", id: "a1", titulo: "Aditivo nº 1 formalizado", data: "2026-06-13", href },
+        { origem: "aditivo", id: "a0", titulo: "Aditivo anterior", data: "2026-06-01", href },
+        { origem: "contrato", id: "c1", titulo: "Fim da vigência pelo aditivo nº 1", data: "2026-06-22", href },
+      ],
+      garantias: [{ contratoId: "c1", vencimento: "2026-06-20" }],
+    }, HOJE);
+    expect(r).toMatchObject([
+      { origem: "aditivo", nivel: "atencao", titulo: "Aditivo nº 1 formalizado" },
+      { origem: "garantia_cobertura", nivel: "atencao" },
+      { origem: "contrato", nivel: "atencao", titulo: "Fim da vigência pelo aditivo nº 1. Vence em 7 dias" },
+    ]);
+  });
+
   it("contrato encerrado não gera alerta de aditivo nem de prorrogação", () => {
     const r = montarAlertas({ ...vazio, contratos: [contrato({ situacao: "encerrado", categoria: "servico", dataFim: "2026-07-01" })], aditivos: [{ contratoId: "c1", tipo: "acrescimo", valor: 900 }] }, HOJE);
     expect(r).toEqual([]);

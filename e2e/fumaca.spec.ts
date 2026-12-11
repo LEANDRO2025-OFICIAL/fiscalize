@@ -31,9 +31,17 @@ test("administrador entra, consulta o contrato e baixa a minuta Word", async ({ 
 
   await expect(page).toHaveURL(/\/contratos\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: `Contrato ${NUMERO_CONTRATO}`, exact: true })).toBeVisible();
-  for (const nome of ["Garantia contratual", "Riscos da execução", "Cronograma físico-financeiro", "Equipe de fiscalização"]) {
+  for (const nome of ["Garantia contratual", "Riscos da execução", "Cronograma físico-financeiro", "Equipe de fiscalização", "Aditivos"]) {
     await expect(page.getByRole("heading", { name: nome, exact: true })).toBeVisible();
   }
+
+  const aditivos = page.locator("#aditivos");
+  await aditivos.getByLabel("Tipo").selectOption("valor");
+  await aditivos.getByLabel("Justificativa").fill("Simulação de fumaça");
+  await aditivos.getByLabel("Acréscimo (R$)", { exact: true }).fill("123,45");
+  await aditivos.getByRole("button", { name: "Simular impacto" }).click();
+  await expect(aditivos.getByText(/Acréscimos acumulados:.*123,45/)).toBeVisible();
+  await expect(aditivos.getByRole("button", { name: "Registrar aditivo" })).toBeVisible();
 
   const linkWord = page.getByRole("link", { name: "Baixar Word", exact: true })
     .and(page.locator('a[href$="/minuta?formato=docx"]'));

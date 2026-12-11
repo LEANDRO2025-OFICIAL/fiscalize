@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularLimiteAlteracoes as calc, reformaEfetiva, textoAlertaExcedido } from "./index";
+import { calcularLimiteAlteracoes as calc, reformaEfetiva, textoAlertaExcedido, ultimaAlteracaoVigencia } from "./index";
 
 const base = 1_000_000;
 describe("calcularLimiteAlteracoes", () => {
@@ -54,7 +54,7 @@ describe("calcularLimiteAlteracoes", () => {
 describe("textoAlertaExcedido", () => {
   it("só devolve texto quando excedido", () => {
     expect(textoAlertaExcedido(calc({ valorInicial: base, aditivos: [], reforma: false }))).toBeNull();
-    expect(textoAlertaExcedido(calc({ valorInicial: base, aditivos: [{ tipo: "acrescimo", valor: 300_000 }], reforma: false }))).toContain("art. 125");
+    expect(textoAlertaExcedido(calc({ valorInicial: base, aditivos: [{ tipo: "acrescimo", valor: 300_000 }], reforma: false }))).toContain("limite de 25%");
   });
 });
 
@@ -70,4 +70,13 @@ describe("reformaEfetiva", () => {
     expect(calc({ valorInicial: base, aditivos, reforma: false }).situacaoAcrescimo).toBe("excedido");
     expect(calc({ valorInicial: base, aditivos, reforma: reformaEfetiva(true) }).situacaoAcrescimo).not.toBe("excedido");
   });
+});
+
+it("usa o último termo assinado na data de referência e preserva aditivos publicados do histórico", () => {
+  const publicado = { numero: 1, vigenciaFim: "2027-09-01", dataPublicacao: "2026-04-01" };
+  const formalizado = { numero: 2, vigenciaFim: "2027-06-01", situacao: "formalizado", dataAssinatura: "2026-07-01" } as const;
+  const proposto = { numero: 3, vigenciaFim: "2028-01-01", situacao: "proposto" } as const;
+  const registros = [proposto, publicado, formalizado];
+  expect(ultimaAlteracaoVigencia(registros, "2026-06-01")).toEqual(publicado);
+  expect(ultimaAlteracaoVigencia(registros, "2026-07-01")).toEqual(formalizado);
 });

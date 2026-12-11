@@ -1,7 +1,7 @@
 // Agenda de prazos unificada (motor puro): sem relógio, hoje/agora sempre por parâmetro.
 
-export type OrigemPrazo = "contrato" | "obrigacao" | "determinacao" | "pca" | "ocorrencia" | "penalidade" | "garantia" | "reajuste";
-export type SituacaoPrazo = "vencido" | "hoje" | "7dias" | "30dias" | "futuro";
+export type OrigemPrazo = "contrato" | "obrigacao" | "determinacao" | "pca" | "ocorrencia" | "penalidade" | "garantia" | "reajuste" | "aditivo";
+export type SituacaoPrazo = "vencido" | "hoje" | "7dias" | "30dias" | "futuro" | "marco";
 
 export interface PrazoAgenda {
   origem: OrigemPrazo;
@@ -38,7 +38,7 @@ export function consolidarPrazos(prazos: readonly PrazoAgenda[], hoje: string): 
   return prazos
     .map((p) => {
       const diasRestantes = diaNumero(p.data) - base;
-      return { ...p, diasRestantes, situacao: situacaoPorDias(diasRestantes) };
+      return { ...p, diasRestantes, situacao: p.origem === "aditivo" ? "marco" as const : situacaoPorDias(diasRestantes) };
     })
     .sort((a, b) => a.data.localeCompare(b.data) || a.origem.localeCompare(b.origem) || a.id.localeCompare(b.id));
 }
@@ -82,7 +82,7 @@ function diaSeguinte(data: string): string {
 
 const rotuloOrigem: Record<OrigemPrazo, string> = {
   contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação",
-  pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste",
+  pca: "PCA", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste", aditivo: "Aditivo",
 };
 
 export function gerarIcs(prazos: readonly PrazoAgenda[], agora: Date): string {

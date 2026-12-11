@@ -302,6 +302,7 @@ const ROTULO_JANELA: Record<prorrogacao.JanelaProrrogacao, { texto: string; tom:
   vencido: { texto: "Vencido", tom: "erro" },
 };
 const ROTULO_SITUACAO_PRAZO: Record<agenda.SituacaoPrazo, { texto: string; tom: Tom }> = {
+  marco: { texto: "Marco", tom: "neutro" },
   vencido: { texto: "Vencido", tom: "erro" },
   hoje: { texto: "Vence hoje", tom: "erro" },
   "7dias": { texto: "Em até 7 dias", tom: "alerta" },
@@ -309,6 +310,7 @@ const ROTULO_SITUACAO_PRAZO: Record<agenda.SituacaoPrazo, { texto: string; tom: 
   futuro: { texto: "Mais de 30 dias", tom: "neutro" },
 };
 const ROTULO_ORIGEM: Record<agenda.OrigemPrazo, string> = {
+  aditivo: "Aditivo",
   contrato: "Contrato", obrigacao: "Obrigação", determinacao: "Determinação", pca: "Plano anual", ocorrencia: "Ocorrência", penalidade: "Penalidade", garantia: "Garantia", reajuste: "Reajuste",
 };
 const ROTULO_HHI: Record<fornecedores.FaixaHHI, { texto: string; tom: Tom }> = {

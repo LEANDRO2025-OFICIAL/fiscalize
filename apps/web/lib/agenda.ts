@@ -1,9 +1,11 @@
 import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import {
-  contrato, contratoGarantia, itensPlano, obrigacao, ocorrencia, penalidade, planosContratacao, recomendacoesControle,
+  aditivo, contrato, contratoGarantia, itensPlano, obrigacao, ocorrencia, penalidade, planosContratacao, recomendacoesControle,
 } from "@contratacao/db/schema";
-import { type agenda, hojeISO, reajuste } from "@contratacao/domain";
+import { aditivos, type agenda, hojeISO, reajuste } from "@contratacao/domain";
+
+import { formatarData } from "@/lib/formatar";
 
 type PrazoAgenda = agenda.PrazoAgenda;
 
@@ -11,7 +13,7 @@ type PrazoAgenda = agenda.PrazoAgenda;
 // contratos encerrados, obrigações sem data, ocorrências resolvidas e penalidades encerradas.
 export async function buscarPrazosAgenda(organizacaoId: string, hoje = hojeISO()): Promise<PrazoAgenda[]> {
   return comOrganizacao(organizacaoId, async (db) => {
-    const [contratos, obrigacoes, determinacoes, itens, ocorrencias, penalidades, garantias] = await Promise.all([
+    const [contratos, obrigacoes, determinacoes, itens, ocorrencias, penalidades, garantias, termos] = await Promise.all([
       db.select({ id: contrato.id, numero: contrato.numero, objeto: contrato.objeto, dataFim: contrato.dataFim, situacao: contrato.situacao, dataBase: contrato.dataBaseOrcamento })
         .from(contrato).where(eq(contrato.organizacaoId, organizacaoId)),
       db.select({ id: obrigacao.id, contratoId: obrigacao.contratoId, descricao: obrigacao.descricao, dataLimite: obrigacao.dataLimite })
@@ -28,6 +30,10 @@ export async function buscarPrazosAgenda(organizacaoId: string, hoje = hojeISO()
         .from(penalidade).where(and(eq(penalidade.organizacaoId, organizacaoId), isNotNull(penalidade.prazoResposta), inArray(penalidade.situacao, ["sugerida", "aprovada"]))),
       db.select({ id: contratoGarantia.id, contratoId: contratoGarantia.contratoId, vencimento: contratoGarantia.vencimento })
         .from(contratoGarantia).where(and(eq(contratoGarantia.organizacaoId, organizacaoId), eq(contratoGarantia.situacao, "vigente"))),
+      db.select({
+        id: aditivo.id, contratoId: aditivo.contratoId, numero: aditivo.numero, situacao: aditivo.situacao,
+        dataAssinatura: aditivo.dataAssinatura, dataPublicacao: aditivo.dataPublicacao, vigenciaFim: aditivo.vigenciaFim, criadoEm: aditivo.criadoEm,
+      }).from(aditivo).where(eq(aditivo.organizacaoId, organizacaoId)).orderBy(aditivo.numero, aditivo.criadoEm, aditivo.id),
     ]);
 
     const numero = new Map(contratos.map((c) => [c.id, c.numero]));
@@ -35,10 +41,37 @@ export async function buscarPrazosAgenda(organizacaoId: string, hoje = hojeISO()
     const curto = (t: string) => (t.length > 80 ? `${t.slice(0, 77)}...` : t);
     const prazos: PrazoAgenda[] = [];
 
+    const termosPorContrato = new Map<string, typeof termos>();
+    for (const termo of termos) {
+      const grupo = termosPorContrato.get(termo.contratoId);
+      if (grupo) grupo.push(termo);
+      else termosPorContrato.set(termo.contratoId, [termo]);
+    }
     for (const c of contratos) {
       if (c.situacao === "encerrado") continue;
-      prazos.push({ origem: "contrato", id: c.id, titulo: `Fim da vigência do contrato ${c.numero}: ${curto(c.objeto)}`, data: c.dataFim, href: `/contratos/${c.id}`, contratoId: c.id });
-      if (c.situacao === "vigente" && c.dataBase && hoje <= c.dataFim) {
+      const termosDoContrato = termosPorContrato.get(c.id) ?? [];
+      const alteracao = aditivos.ultimaAlteracaoVigencia(termosDoContrato, hoje);
+      const dataFim = alteracao?.vigenciaFim ?? c.dataFim;
+      const base = `/contratos/${c.id}`;
+      const titulo = `Fim da vigência do contrato ${c.numero}`;
+      prazos.push({
+        origem: "contrato", id: c.id, contratoId: c.id, data: dataFim,
+        titulo: alteracao ? `${titulo} (aditivo nº ${alteracao.numero}): ${curto(c.objeto)}` : `${titulo}: ${curto(c.objeto)}`,
+        href: alteracao ? `${base}/aditivos#aditivo-${alteracao.id}` : base,
+      });
+      for (const termo of termosDoContrato) {
+        const data = termo.situacao === null
+          ? termo.dataAssinatura ?? hojeISO(termo.criadoEm)
+          : hojeISO(termo.criadoEm);
+        const situacao = termo.situacao === "proposto" ? "proposto" : termo.situacao === "formalizado" ? "formalizado" : "registrado";
+        const vigencia = termo.vigenciaFim ? `. Fim da vigência indicado no termo: ${formatarData(termo.vigenciaFim)}` : "";
+        prazos.push({
+          origem: "aditivo", id: termo.id, contratoId: c.id, data,
+          titulo: `Registro do aditivo nº ${termo.numero} ${situacao} no contrato ${c.numero}${vigencia}`,
+          href: `${base}/aditivos#aditivo-${termo.id}`,
+        });
+      }
+      if (c.situacao === "vigente" && c.dataBase && hoje <= dataFim) {
         const data = reajuste.anualidadeCompletada(c.dataBase, hoje);
         if (data) prazos.push({
           origem: "reajuste", id: `${c.id}-${data}`, contratoId: c.id, data,

@@ -1,14 +1,16 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
-import { aditivo, contrato, designacao, eventoAuditoria, medicao, ocorrencia, penalidade, recebimento, usuario } from "@contratacao/db/schema";
-import { linhaTempo, hojeISO } from "@contratacao/domain";
+import { contrato, designacao, eventoAuditoria, medicao, ocorrencia, penalidade, recebimento, usuario } from "@contratacao/db/schema";
+import { aditivos, linhaTempo, hojeISO } from "@contratacao/domain";
+
+import { formatarData } from "@/lib/formatar";
+import { listarAditivos } from "@/lib/aditivos";
 
 type EventoLinha = linhaTempo.EventoLinha;
 
 // Dia civil em São Paulo (AAAA-MM-DD), para que um registro noturno não caia no dia seguinte por causa do UTC.
 const dia = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
 
-const aditivoRotulo: Record<string, string> = { prorrogacao: "Prorrogação", acrescimo: "Acréscimo", reducao: "Redução", reforma: "Reforma", acerto: "Acerto", outro: "Outro" };
 const medicaoRotulo = { rascunho: "rascunho", submetida: "submetida", aprovada: "aprovada", rejeitada: "rejeitada" } as const;
 const recebimentoRotulo = { pendente: "pendente", conforme: "conforme", divergente: "divergente" } as const;
 
@@ -25,7 +27,7 @@ export async function carregarLinhaTempo(organizacaoId: string, contratoId: stri
     if (!c) return null;
     const por = <T extends { organizacaoId: unknown; contratoId: unknown }>(t: T) => and(eq(t.contratoId as never, contratoId), eq(t.organizacaoId as never, organizacaoId));
     const [adits, meds, recs, ocs, pens, desigs] = await Promise.all([
-      db.select().from(aditivo).where(por(aditivo)),
+      listarAditivos(db, organizacaoId, contratoId, true),
       db.select().from(medicao).where(por(medicao)),
       db.select().from(recebimento).where(por(recebimento)),
       db.select().from(ocorrencia).where(por(ocorrencia)),
@@ -33,12 +35,20 @@ export async function carregarLinhaTempo(organizacaoId: string, contratoId: stri
       db.select({ d: designacao, nome: usuario.nome }).from(designacao).leftJoin(usuario, eq(usuario.id, designacao.fiscalId)).where(por(designacao)),
     ]);
     const base = `/contratos/${c.id}`;
+    const alteracao = aditivos.ultimaAlteracaoVigencia(adits);
     const ev: EventoLinha[] = [
       { tipo: "assinatura", data: c.dataAssinatura, titulo: "Assinatura do contrato", detalhe: `Contrato ${c.numero}` },
-      { tipo: "vigencia", data: c.dataFim, titulo: "Fim da vigência" },
+      { tipo: "vigencia", data: alteracao?.vigenciaFim ?? c.dataFim, titulo: "Fim da vigência",
+        ...(alteracao ? { detalhe: `Vigência alterada pelo aditivo nº ${alteracao.numero}`, href: `${base}/aditivos#aditivo-${alteracao.id}` } : {}) },
     ];
     for (const a of adits) {
-      ev.push({ tipo: "aditivo", data: a.dataAssinatura, titulo: `Aditivo ${a.numero}: ${aditivoRotulo[a.tipo] ?? a.tipo}`, href: `${base}/aditivos` });
+      const situacao = a.situacao === "proposto" ? "Proposto" : a.situacao === "formalizado" ? "Formalizado" : a.dataPublicacao ? "Publicado" : "Registrado";
+      ev.push({
+        tipo: "aditivo", data: a.dataAssinatura ?? dia(a.criadoEm),
+        titulo: `Aditivo ${a.numero}: ${aditivos.ROTULOS_TIPO_ADITIVO[a.tipo] ?? a.tipo}`,
+        detalhe: a.vigenciaFim ? `${situacao}. Fim da vigência indicado no termo: ${formatarData(a.vigenciaFim)}.` : situacao,
+        href: `${base}/aditivos#aditivo-${a.id}`,
+      });
     }
     for (const m of meds) {
       ev.push({ tipo: "medicao", data: dia(m.criadoEm), titulo: `Medição ${m.numero} registrada`, detalhe: `Competência ${m.competencia.slice(0, 7)}; situação atual: ${medicaoRotulo[m.situacao]}`, href: `/medicoes/${m.id}` });
