@@ -61,10 +61,13 @@ test("administrador entra, consulta o contrato e baixa a minuta Word", async ({ 
   expect(minuta.anexo).toMatch(/^attachment; filename="minuta-contrato-[0-9a-f]{8}\.docx"$/);
   expect(minuta.assinatura).toEqual([0x50, 0x4b, 0x03, 0x04]);
 
+  await expect(page.getByRole("link", { name: "Pagamentos", exact: true })).toBeVisible();
+
   for (const [caminho, titulo] of [
     ["/minhas-tarefas", "Minhas tarefas"],
     ["/alertas", "Alertas"],
     ["/agenda", "Agenda de prazos"],
+    ["/pagamentos", "Ordem cronológica de pagamentos"],
     ["/atas", "Atas de registro de preços"],
   ]) {
     await test.step(`Consultar ${titulo}`, async () => {
@@ -101,6 +104,7 @@ test("fornecedor autenticado recebe 403 na consulta de riscos do contrato", asyn
     await fornecedor.goto("/empresa/inicio");
     await expect(fornecedor.getByRole("heading", { name: "Painel da Empresa", exact: true })).toBeVisible();
     expect(await statusRiscos(fornecedor)).toBe(403);
+    expect((await fornecedor.request.get("/api/pagamentos")).status()).toBe(403);
   } finally {
     await fornecedor.close();
   }

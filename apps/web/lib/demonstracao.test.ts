@@ -235,6 +235,14 @@ describe("superfície pública", () => {
 it("exibe duas atas fictícias com consumo e vigência calculados", () => {
   const { atasRegistro } = montarDemonstracao();
   expect(atasRegistro).toHaveLength(2);
+  expect(atasRegistro[0]?.situacao).toBe("cancelada");
+  expect(atasRegistro[1]?.prorrogadaAte).toBe("2027-06-09");
   expect(atasRegistro[0]?.indicadores).toMatchObject({ consumoPercentual: 45, valorSaldoCentavos: "137500" });
   expect(atasRegistro[1]?.vigencia).toMatchObject({ situacao: "a_vencer", diasRestantes: 30 });
+});
+
+it("mostra a primeira nota fictícia da fila e seu alerta", () => {
+  const { pagamentos } = montarDemonstracao();
+  expect(pagamentos.exemplo).toContain("NF-101 é a primeira de 2");
+  expect(pagamentos.detalhe).toContain("mais de 30 dias sem pagamento");
 });

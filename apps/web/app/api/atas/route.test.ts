@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { comOrganizacao, type Tx } from "@contratacao/db/client";
-import { ataConsumo, ataItem, ataRegistroPreco, contrato, itemContratado } from "@contratacao/db/schema";
+import { ataConsumo, ataEvento, ataItem, ataRegistroPreco, contrato, itemContratado } from "@contratacao/db/schema";
 import { getSessao, type Sessao } from "@/lib/sessao";
 import { GET, POST } from "./route";
 import { GET as detalhar } from "./[id]/route";
 import { POST as incluirItens } from "./[id]/itens/route";
 import { POST as consumir } from "./[id]/consumos/route";
+import { POST as evento } from "./[id]/eventos/route";
 import { POST as gerarContrato } from "./[id]/contrato/route";
 import { GET as exportar } from "../exportar/[lista]/route";
 
@@ -68,6 +69,7 @@ function req(caminho: string, corpo?: unknown, origemPost = origem) {
     body: JSON.stringify(corpo),
   });
 }
+const postEvento = (corpo: object, origemPost?: string) => evento(req(`/api/atas/${id}/eventos`, corpo, origemPost), contexto);
 const detalhe = (ataId = id) => detalhar(req(`/api/atas/${ataId}`), { params: Promise.resolve({ id: ataId }) });
 const postConsumo = (corpo = baixa) => consumir(req(`/api/atas/${id}/consumos`, corpo), contexto);
 const postContrato = (corpo = geracao) => gerarContrato(req(`/api/atas/${id}/contrato`, corpo), contexto);
@@ -180,4 +182,40 @@ describe("rotas de atas", () => {
     expect(registrarEvento).toHaveBeenCalledWith(expect.objectContaining({ entidade: "contrato", payload: expect.objectContaining({ origem: "ata", ataId: id }) }), db);
     expect(comOrganizacao).toHaveBeenCalledTimes(1);
   });
+  it("registra eventos com motivo, audita e reflete a vigência efetiva na lista e no detalhe", async () => {
+    const prorrogacao = { tipo: "prorrogacao", prorrogadaAte: "2027-07-30", motivo: "Termo de prorrogação fictício" };
+    const cancelamento = { tipo: "cancelamento", motivo: "Cancelamento fictício" };
+    expect((await postEvento(prorrogacao, "https://externo.example")).status).toBe(403);
+    vi.mocked(getSessao).mockResolvedValueOnce({ ...sessao, papel: "fiscal" });
+    expect((await postEvento(prorrogacao)).status).toBe(403);
+    expect((await postEvento({ ...prorrogacao, motivo: " " })).status).toBe(422);
+    expect((await postEvento({ ...prorrogacao, prorrogadaAte: "2027-02-29" })).status).toBe(422);
+    expect((await postEvento({ ...prorrogacao, prorrogadaAte: ata.prorrogadaAte })).status).toBe(409);
+
+    vi.mocked(getSessao).mockResolvedValue({ ...sessao, papel: "controlador" });
+    expect((await postEvento(prorrogacao)).status).toBe(201);
+    expect(inserir).toHaveBeenLastCalledWith(ataEvento, {
+      ...prorrogacao, ataId: id, organizacaoId: sessao.organizacaoId, criadoPor: sessao.usuarioId,
+    });
+    expect((await postEvento(cancelamento)).status).toBe(201);
+    expect(registrarEvento).toHaveBeenLastCalledWith(expect.objectContaining({
+      entidade: "ata_evento", payload: { ...cancelamento, ataId: id, prorrogadaAte: null },
+    }), db);
+
+    const padrao = select.getMockImplementation()!;
+    select.mockImplementation((tabela, campos) => tabela === ataEvento ? [
+      { ...prorrogacao, ataId: id }, { ...cancelamento, ataId: id },
+    ] : padrao(tabela, campos));
+    expect((await postEvento(prorrogacao)).status).toBe(409);
+    expect((await postContrato()).status).toBe(409);
+    expect(await (await detalhe()).json()).toMatchObject({
+      ata: { situacao: "cancelada", vigencia: { fim: prorrogacao.prorrogadaAte } },
+    });
+    expect(await (await GET(req("/api/atas?situacao=cancelada"))).json()).toMatchObject({
+      atas: [{ id, estado: "cancelada", prorrogadaAte: prorrogacao.prorrogadaAte }],
+    });
+    select.mockReturnValue([]);
+    expect((await postEvento(cancelamento)).status).toBe(404);
+  });
+
 });

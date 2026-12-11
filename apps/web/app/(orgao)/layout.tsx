@@ -8,6 +8,7 @@ import { MarcaCicloGov } from "@/components/marca";
 import { BuscaGlobal } from "@/components/busca-global";
 import { buscarTarefas } from "@/lib/tarefas";
 import { tarefas as dominioTarefas } from "@contratacao/domain";
+import { podeGerirPagamentos } from "@/lib/pagamentos";
 import { SinoServidor } from "@/components/sino-servidor";
 
 const papeis: Record<string, string> = {
@@ -24,6 +25,7 @@ export default async function LayoutOrgao({ children }: { children: React.ReactN
     (await db.select({ nome: organizacao.nome }).from(organizacao).where(eq(organizacao.id, sessao.organizacaoId)).limit(1))[0],
     (await db.select({ nome: usuario.nome }).from(usuario).where(eq(usuario.id, sessao.usuarioId)).limit(1))[0],
   ] as const);
+  const gerirPagamentos = podeGerirPagamentos(sessao.papel);
   const nome = usr?.nome ?? "Usuário";
   let tarefasCriticas = 0;
   try {
@@ -44,7 +46,7 @@ export default async function LayoutOrgao({ children }: { children: React.ReactN
         <div className="mb-7 px-6">
           <MarcaCicloGov claro subtitulo="Gestão e fiscalização" />
         </div>
-        <Navegacao tarefasCriticas={tarefasCriticas} />
+        <Navegacao tarefasCriticas={tarefasCriticas} podeGerirPagamentos={gerirPagamentos} />
         <div className="mt-auto border-t border-white/10 px-6 pt-4 text-xs text-slate-400">
           <p className="font-medium text-slate-200">{org?.nome ?? "Órgão"}</p>
           <p className="mt-0.5 flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-[#3fbf87]" aria-hidden />Trilha de auditoria íntegra</p>
@@ -56,7 +58,7 @@ export default async function LayoutOrgao({ children }: { children: React.ReactN
           <p className="text-sm text-texto-suave">{org?.nome ?? "Órgão"}</p>
           <div className="flex items-center gap-3">
             {sessao.papel !== "fornecedor" && <BuscaGlobal />}
-            {sessao.papel !== "fornecedor" && <SinoServidor organizacaoId={sessao.organizacaoId} />}
+            {sessao.papel !== "fornecedor" && <SinoServidor organizacaoId={sessao.organizacaoId} incluirPagamentos={gerirPagamentos} />}
             <div className="text-right leading-tight">
               <p className="text-sm font-medium">{nome}</p>
               <p className="text-xs text-texto-suave">{papeis[sessao.papel] ?? sessao.papel}</p>

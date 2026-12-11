@@ -1,71 +1,20 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type ChangeEvent } from "react";
 import { lerNumero, lerPlanilhaCsv } from "@contratacao/domain/src/orcamento-obra";
 import { CampoControle, campoControle, linkControle } from "@/components/campos-controle";
 
-const botao = "rounded-lg bg-primario px-4 py-2 text-sm font-semibold text-white hover:bg-primario-escuro disabled:opacity-60";
+import { FormularioRegistro } from "@/components/formulario-registro";
+
 const campos = "grid gap-3 sm:grid-cols-2";
 const modelo = "código;descrição;unidade;quantidade;preço unitário\r\n1;Material fictício de demonstração;un;100;12,50\r\n";
-
-function Formulario({ endpoint, rotulo, children, preparar = (dados) => Object.fromEntries(dados), destino, aoSalvar }: {
-  endpoint: string;
-  rotulo: string;
-  children?: ReactNode;
-  preparar?: (dados: FormData) => unknown;
-  destino?: (id: string) => string;
-  aoSalvar?: () => void;
-}) {
-  const router = useRouter();
-  const [ocupado, setOcupado] = useState(false);
-  const [mensagem, setMensagem] = useState<{ texto: string; erro: boolean }>();
-  async function enviar(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (ocupado) return;
-    const form = e.currentTarget;
-    setMensagem(undefined);
-    setOcupado(true);
-    try {
-      const r = await fetch(endpoint, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(preparar(new FormData(form))),
-      });
-      const dados = await r.json().catch(() => null);
-      if (!r.ok) {
-        setMensagem({ erro: true, texto: dados?.erro ?? "O registro não pôde ser salvo." });
-        return;
-      }
-      if (destino && typeof dados?.id === "string") {
-        router.push(destino(dados.id));
-      } else {
-        form.reset();
-        aoSalvar?.();
-        setMensagem({ erro: false, texto: "Registro salvo." });
-      }
-      router.refresh();
-    } catch {
-      setMensagem({ erro: true, texto: "Falha de comunicação. Confira se o registro foi salvo antes de tentar novamente." });
-    } finally {
-      setOcupado(false);
-    }
-  }
-  return (
-    <form className="space-y-4" onSubmit={enviar}>
-      <fieldset disabled={ocupado} className="space-y-4">
-        {children}
-        <button className={botao} type="submit">{ocupado ? "Salvando…" : rotulo}</button>
-      </fieldset>
-      {mensagem && <p role={mensagem.erro ? "alert" : "status"} className={mensagem.erro ? "text-sm text-erro" : "text-sm text-sucesso"}>{mensagem.texto}</p>}
-    </form>
-  );
-}
 
 export function NovaAta({ hoje }: { hoje: string }) {
   return (
     <details id="nova-ata" className="rounded-card border border-borda bg-superficie p-5">
       <summary className="cursor-pointer font-semibold">Cadastrar ata</summary>
       <div className="mt-4">
-        <Formulario endpoint="/api/atas" rotulo="Salvar ata" destino={(id) => `/atas/${id}`}>
+        <FormularioRegistro endpoint="/api/atas" rotulo="Salvar ata" destino={(id) => `/atas/${id}`}>
           <div className={campos}>
             <CampoControle rotulo="Número"><input className={campoControle} name="numero" required maxLength={40} /></CampoControle>
             <CampoControle rotulo="Ano"><input className={campoControle} type="number" name="ano" min={1} max={9999} required defaultValue={hoje.slice(0, 4)} /></CampoControle>
@@ -77,7 +26,7 @@ export function NovaAta({ hoje }: { hoje: string }) {
             <CampoControle rotulo="Prorrogada até (opcional)"><input className={campoControle} name="prorrogadaAte" type="date" /></CampoControle>
             <CampoControle rotulo="Situação"><select className={campoControle} name="situacao"><option value="ativa">Ativa</option><option value="cancelada">Cancelada</option></select></CampoControle>
           </div>
-        </Formulario>
+        </FormularioRegistro>
       </div>
     </details>
   );
@@ -108,7 +57,7 @@ export function ItensAta({ id, proximo }: { id: string; proximo: number }) {
     <details className="rounded-card border border-borda bg-superficie p-5">
       <summary className="cursor-pointer font-semibold">Adicionar ou importar itens</summary>
       <div className="mt-4 space-y-5">
-        <Formulario endpoint={endpoint} rotulo="Salvar item" preparar={novoItem} key={proximo}>
+        <FormularioRegistro endpoint={endpoint} rotulo="Salvar item" preparar={novoItem} key={proximo}>
           <div className={campos}>
             <CampoControle rotulo="Número do item"><input className={campoControle} name="numeroItem" type="number" min={1} max={2147483647} defaultValue={proximo} required /></CampoControle>
             <CampoControle rotulo="Unidade"><input className={campoControle} name="unidade" maxLength={10} required /></CampoControle>
@@ -116,7 +65,7 @@ export function ItensAta({ id, proximo }: { id: string; proximo: number }) {
             <CampoControle rotulo="Quantidade registrada"><input className={campoControle} inputMode="decimal" name="quantidadeRegistrada" required /></CampoControle>
             <CampoControle rotulo="Preço unitário (R$)"><input className={campoControle} inputMode="decimal" name="valorUnitario" required /></CampoControle>
           </div>
-        </Formulario>
+        </FormularioRegistro>
         <div className="border-t border-borda pt-4">
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <label className={linkControle}>Importar planilha (CSV)
@@ -136,7 +85,7 @@ export function ItensAta({ id, proximo }: { id: string; proximo: number }) {
               <ol className="max-h-44 list-inside list-decimal overflow-auto text-sm text-texto-suave">
                 {previa.itens.map((i, n) => <li key={n}>{i.descricao} · {i.quantidade.toLocaleString("pt-BR")} {i.unidade} · {i.valorUnitario.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</li>)}
               </ol>
-              <Formulario endpoint={endpoint} rotulo="Confirmar importação" aoSalvar={() => setPrevia(undefined)} preparar={() => ({
+              <FormularioRegistro endpoint={endpoint} rotulo="Confirmar importação" aoSalvar={() => setPrevia(undefined)} preparar={() => ({
                 itens: previa.itens.map((i, n) => ({
                   numeroItem: proximo + n, descricao: i.descricao, unidade: i.unidade,
                   quantidadeRegistrada: i.quantidade, valorUnitarioCentavos: Math.round(i.valorUnitario * 100),
@@ -159,7 +108,7 @@ export function ConsumoAta({ id, itens, contratos, hoje, inicio, fim }: {
     <details className="rounded-card border border-borda bg-superficie p-5">
       <summary className="cursor-pointer font-semibold">Registrar consumo</summary>
       <div className="mt-4">
-        <Formulario endpoint={`/api/atas/${id}/consumos`} rotulo="Salvar consumo">
+        <FormularioRegistro endpoint={`/api/atas/${id}/consumos`} rotulo="Salvar consumo">
           <div className={campos}>
             <CampoControle rotulo="Item" amplo><select className={campoControle} name="ataItemId" required>
               {itens.map((i) => <option key={i.id} value={i.id}>{i.numeroItem}. {i.descricao} (saldo {Number(i.quantidadeSaldo).toLocaleString("pt-BR", { maximumFractionDigits: 4 })} {i.unidade})</option>)}
@@ -172,7 +121,7 @@ export function ConsumoAta({ id, itens, contratos, hoje, inicio, fim }: {
               {contratos.map((c) => <option key={c.id} value={c.id}>{c.numero}</option>)}
             </select></CampoControle>
           </div>
-        </Formulario>
+        </FormularioRegistro>
       </div>
     </details>
   );
@@ -183,7 +132,7 @@ export function GerarContratoAta({ id, itens, hoje, inicio }: { id: string; iten
     <details className="rounded-card border border-borda bg-superficie p-5">
       <summary className="cursor-pointer font-semibold">Gerar contrato</summary>
       <div className="mt-4">
-        <Formulario endpoint={`/api/atas/${id}/contrato`} rotulo="Gerar contrato" destino={(contrato) => `/contratos/${contrato}`}
+        <FormularioRegistro endpoint={`/api/atas/${id}/contrato`} rotulo="Gerar contrato" destino={(contrato) => `/contratos/${contrato}`}
           preparar={(dados) => ({
             numero: dados.get("numero"), categoria: dados.get("categoria"), dataAssinatura: dados.get("dataAssinatura"), dataFim: dados.get("dataFim"),
             itens: itens.flatMap((item) => {
@@ -204,8 +153,36 @@ export function GerarContratoAta({ id, itens, hoje, inicio }: { id: string; iten
               <input className={campoControle} name={i.id} inputMode="decimal" />
             </CampoControle>)}
           </div>
-        </Formulario>
+        </FormularioRegistro>
       </div>
     </details>
+  );
+}
+
+export function AlterarVigenciaAta({ id, fim }: { id: string; fim: string }) {
+  const endpoint = `/api/atas/${id}/eventos`;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <details className="rounded-card border border-borda bg-superficie p-5">
+        <summary className="cursor-pointer font-semibold">Prorrogar ata</summary>
+        <div className="mt-4">
+          <FormularioRegistro endpoint={endpoint} rotulo="Registrar prorrogação">
+            <input type="hidden" name="tipo" value="prorrogacao" />
+            <CampoControle rotulo="Novo fim da vigência"><input className={campoControle} name="prorrogadaAte" type="date" min={fim} required /></CampoControle>
+            <CampoControle rotulo="Motivo da prorrogação"><textarea className={campoControle} name="motivo" maxLength={2000} required /></CampoControle>
+          </FormularioRegistro>
+        </div>
+      </details>
+      <details className="rounded-card border border-borda bg-superficie p-5">
+        <summary className="cursor-pointer font-semibold">Cancelar ata</summary>
+        <div className="mt-4">
+          <FormularioRegistro endpoint={endpoint} rotulo="Confirmar cancelamento">
+            <input type="hidden" name="tipo" value="cancelamento" />
+            <p className="text-sm text-texto-suave">O cancelamento impede novos consumos e a geração de contratos a partir da ata.</p>
+            <CampoControle rotulo="Motivo do cancelamento"><textarea className={campoControle} name="motivo" maxLength={2000} required /></CampoControle>
+          </FormularioRegistro>
+        </div>
+      </details>
+    </div>
   );
 }

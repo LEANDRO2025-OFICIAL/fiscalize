@@ -5,11 +5,11 @@ import { comOrganizacao } from "@contratacao/db/client";
 import { contrato } from "@contratacao/db/schema";
 import { hojeISO } from "@contratacao/domain";
 import { linkControle } from "@/components/campos-controle";
-import { ConsumoAta, GerarContratoAta, ItensAta } from "@/components/formularios-ata";
+import { AlterarVigenciaAta, ConsumoAta, GerarContratoAta, ItensAta } from "@/components/formularios-ata";
 import { BarraConsumoAta, celulaAta, moedaAta, quantidadeExibida, VigenciaAta } from "@/components/painel-atas";
 import { Cabecalho, Cartao, Tabela, Vazio } from "@/components/ui";
 import { buscarAta, detalharAta, podeCadastrarAta, podeConsumirAta, referenciasAta } from "@/lib/atas";
-import { formatarCnpj, formatarData } from "@/lib/formatar";
+import { formatarCnpj, formatarData, formatarDataHora } from "@/lib/formatar";
 import { getSessao } from "@/lib/sessao";
 
 export default async function PaginaAta({ params }: { params: Promise<{ id: string }> }) {
@@ -46,6 +46,17 @@ export default async function PaginaAta({ params }: { params: Promise<{ id: stri
             <div><dt className="text-texto-suave">Saldo em valor</dt><dd>{moedaAta(ata.valorSaldoCentavos)}</dd></div>
           </dl>
         </Cartao>
+        {podeCadastrar && ata.situacao === "ativa" && <AlterarVigenciaAta id={id} fim={ata.vigencia.fim} />}
+        {ata.eventos.length > 0 && <Cartao titulo="Histórico de vigência">
+          <Tabela colunas={["Registro", "Operação", "Novo fim", "Motivo"].map((rotulo) => ({ rotulo }))}>
+            {ata.eventos.map((evento) => <tr key={evento.id}>
+              <td className={celulaAta}>{formatarDataHora(evento.criadoEm)}</td>
+              <td className={celulaAta}>{evento.tipo === "prorrogacao" ? "Prorrogação" : "Cancelamento"}</td>
+              <td className={celulaAta}>{evento.prorrogadaAte ? formatarData(evento.prorrogadaAte) : ""}</td>
+              <td className={celulaAta}>{evento.motivo}</td>
+            </tr>)}
+          </Tabela>
+        </Cartao>}
         <Cartao titulo="Itens e saldo" id="itens">
           {ata.itens.length === 0 ? <Vazio titulo="Nenhum item cadastrado" texto="Os itens cadastrados e seus saldos aparecem aqui." /> :
             <Tabela colunas={["Item", "Registrado", "Consumido", "Saldo", "Valor unitário", "Saldo em valor", "Consumo"].map((rotulo) => ({ rotulo }))}>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { podeGerirPagamentos } from "@/lib/pagamentos";
 import { getSessao } from "@/lib/sessao";
 import { buscarAlertas, type Alerta } from "@/lib/alertas";
 import { formatarData } from "@/lib/formatar";
@@ -7,7 +8,7 @@ import { Cabecalho, Cartao, Selo, Vazio } from "@/components/ui";
 
 const origemRotulo: Record<string, string> = {
   contrato: "Vigência", obrigacao: "Obrigação", determinacao: "Determinação", pca: "Plano de contratações",
-  ocorrencia: "Ocorrência", penalidade: "Penalidade", medicao: "Medição", aditivo: "Aditivo", ata_vigencia: "Vigência de ata", ata_consumo: "Consumo de ata", prorrogacao: "Prorrogação", cronograma: "Cronograma", reajuste: "Reajuste",
+  ocorrencia: "Ocorrência", penalidade: "Penalidade", medicao: "Medição", aditivo: "Aditivo", ata_vigencia: "Vigência de ata", ata_consumo: "Consumo de ata", prorrogacao: "Prorrogação", cronograma: "Cronograma", reajuste: "Reajuste", pagamento: "Pagamento",
 };
 
 function Grupo({ titulo, tom, itens }: { titulo: string; tom: "erro" | "alerta"; itens: Alerta[] }) {
@@ -32,7 +33,7 @@ function Grupo({ titulo, tom, itens }: { titulo: string; tom: "erro" | "alerta";
 export default async function PaginaAlertas() {
   const sessao = await getSessao();
   if (sessao.papel === "fornecedor") redirect("/");
-  const alertas = await buscarAlertas(sessao.organizacaoId);
+  const alertas = await buscarAlertas(sessao.organizacaoId, undefined, podeGerirPagamentos(sessao.papel));
   return (
     <>
       <Cabecalho titulo="Alertas" descricao="Prazos, atas, medições, limites de aditivos e prorrogações que pedem ação, calculados agora." />

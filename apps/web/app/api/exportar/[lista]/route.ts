@@ -3,15 +3,16 @@ import { asc, desc, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { registrarEvento } from "@contratacao/db/auditoria";
 import { contrato, exercicios, itensPlano, medicao, planosContratacao, recomendacoesControle } from "@contratacao/db/schema";
-import { agenda, atas, exportacao, hojeISO } from "@contratacao/domain";
+import { agenda, atas, exportacao, hojeISO, pagamentos } from "@contratacao/domain";
 import { filtrarAtas, listarAtas, rotuloVigenciaAta } from "@/lib/atas";
 import { buscarPrazosAgenda } from "@/lib/agenda";
 import { carregarDesempenhoFornecedores, detalharPenalidades, filtrosFornecedores } from "@/lib/fornecedores";
 import { formatarCnpj } from "@/lib/formatar";
+import { carregarFilaPagamentos, fonteNaoInformada, momentoPagamento, podeGerirPagamentos } from "@/lib/pagamentos";
 import { getSessao } from "@/lib/sessao";
 
 const LIMITE = 5000;
-const listas = ["contratos", "medicoes", "agenda", "determinacoes", "pca", "fornecedores", "atas"] as const;
+const listas = ["contratos", "medicoes", "agenda", "determinacoes", "pca", "fornecedores", "atas", "pagamentos"] as const;
 type Lista = (typeof listas)[number];
 
 const { formatarDataCsv: dt } = exportacao;
@@ -42,6 +43,23 @@ async function montar(lista: Lista, org: string, busca: URLSearchParams): Promis
   }
 
   return comOrganizacao(org, async (db) => {
+    if (lista === "pagamentos") {
+      const fila = (await carregarFilaPagamentos(db, org)).flatMap((grupo) => grupo.itens).slice(0, LIMITE);
+      return gerarCsv([
+        { rotulo: "Fonte de recurso", valor: (p) => p.fonteRecurso ?? fonteNaoInformada },
+        { rotulo: "Categoria", valor: (p) => pagamentos.categorias[p.categoria] },
+        { rotulo: "Posição na fila", valor: (p) => p.posicao },
+        { rotulo: "Contrato", valor: (p) => p.numeroContrato },
+        { rotulo: "Credor", valor: (p) => p.fornecedor },
+        { rotulo: "Medição", valor: (p) => p.numeroMedicao },
+        { rotulo: "Nota fiscal", valor: (p) => p.notaFiscal },
+        { rotulo: "Exigível desde", valor: (p) => momentoPagamento(p.exigivelEm) },
+        { rotulo: "Valor líquido (R$)", valor: (p) => p.valorLiquido.replace(".", ",") },
+        { rotulo: "Pago em", valor: (p) => p.pagoEm ? momentoPagamento(p.pagoEm) : null },
+        { rotulo: "Quebra de ordem", valor: (p) => p.quebraOrdem ? "Sim" : "Não" },
+        { rotulo: "Justificativa", valor: (p) => p.justificativaQuebra },
+      ], fila);
+    }
     if (lista === "atas") {
       const registros = filtrarAtas(await listarAtas(db, org, hoje), busca.get("q"), busca.get("situacao")).slice(0, LIMITE);
       return gerarCsv([
@@ -141,7 +159,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ lista: s
   const { lista } = await params;
   if (!(listas as readonly string[]).includes(lista)) return NextResponse.json({ erro: "Lista inexistente." }, { status: 404 });
   const sessao = await getSessao();
-  if (sessao.papel === "fornecedor") return NextResponse.json({ erro: "Sem permissão." }, { status: 403 });
+  if (sessao.papel === "fornecedor" || (lista === "pagamentos" && !podeGerirPagamentos(sessao.papel))) return NextResponse.json({ erro: "Sem permissão." }, { status: 403 });
 
   const csv = await montar(lista as Lista, sessao.organizacaoId, new URL(req.url).searchParams);
   const linhas = Math.max(0, csv.split("\r\n").length - 2);

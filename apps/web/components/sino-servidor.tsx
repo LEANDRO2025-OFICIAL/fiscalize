@@ -2,10 +2,10 @@ import { buscarAlertas } from "@/lib/alertas";
 import { SinoAlertas } from "@/components/sino-alertas";
 
 // Server component do topo: calcula na hora (cache por requisição) e passa só o necessário ao cliente.
-export async function SinoServidor({ organizacaoId }: { organizacaoId: string }) {
+export async function SinoServidor({ organizacaoId, incluirPagamentos }: { organizacaoId: string; incluirPagamentos: boolean }) {
   let alertas: Awaited<ReturnType<typeof buscarAlertas>> = [];
   try {
-    alertas = await buscarAlertas(organizacaoId);
+    alertas = await buscarAlertas(organizacaoId, undefined, incluirPagamentos);
   } catch {
     // O sino nunca derruba a página.
   }

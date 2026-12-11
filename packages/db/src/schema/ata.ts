@@ -59,3 +59,14 @@ export const ataConsumo = pgTable("ata_consumo", {
   check("ata_consumo_quantidade_check", sql`${t.quantidade} > 0 AND ${t.quantidade} <> 'NaN'::numeric`),
   check("ata_consumo_documento_check", sql`btrim(${t.documento}) <> ''`),
 ]);
+
+export const ataEvento = pgTable("ata_evento", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizacaoId: uuid("organizacao_id").notNull().references(() => organizacao.id),
+  ataId: uuid("ata_id").notNull().references(() => ataRegistroPreco.id),
+  tipo: text("tipo", { enum: ["prorrogacao", "cancelamento"] }).notNull(),
+  prorrogadaAte: date("prorrogada_ate"),
+  motivo: text("motivo").notNull(),
+  criadoPor: uuid("criado_por").notNull().references(() => usuario.id),
+  criadoEm: timestamp("criado_em", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("ata_evento_ata_idx").on(t.organizacaoId, t.ataId)]);
