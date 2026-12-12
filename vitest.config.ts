@@ -9,6 +9,7 @@ export default defineConfig({
       "packages/**/*.{test,spec}.?(c|m)[jt]s?(x)",
       "apps/web/lib/**/*.{test,spec}.?(c|m)[jt]s?(x)",
       "apps/web/app/api/**/route.test.ts",
+      "apps/web/app/transparencia/**/route.test.ts",
     ],
     exclude: ["**/node_modules/**", "e2e"],
     setupFiles: ["./vitest.setup.ts"],

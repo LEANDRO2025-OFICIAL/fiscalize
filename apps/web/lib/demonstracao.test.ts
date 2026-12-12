@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AVISO_DEMONSTRACAO, montarDemonstracao } from "./demonstracao";
@@ -217,17 +217,18 @@ describe("cartões de gestão do contrato fictício de obra", () => {
 describe("superfície pública", () => {
   const app = join(dirname(fileURLToPath(import.meta.url)), "..", "app");
 
-  it("não há middleware/proxy: a guarda de sessão continua nos layouts autenticados", () => {
-    for (const nome of ["middleware.ts", "proxy.ts"]) expect(existsSync(join(app, "..", nome)), nome).toBe(false);
+  it("limita o proxy à transparência e mantém a guarda nos layouts autenticados", () => {
+    expect(existsSync(join(app, "..", "middleware.ts"))).toBe(false);
+    expect(readFileSync(join(app, "..", "proxy.ts"), "utf8")).toMatch(/matcher: "\/transparencia\/:path\*"/);
     for (const grupo of ["(orgao)", "empresa"]) expect(existsSync(join(app, grupo, "layout.tsx")), grupo).toBe(true);
   });
 
-  it("fora dos grupos autenticados só existem a raiz, /login e /demonstracao", () => {
+  it("fora dos grupos autenticados só existem a raiz, login, demonstração e transparência", () => {
     const publicas = readdirSync(app, { withFileTypes: true })
       .filter((d) => d.isDirectory() && !["(orgao)", "empresa", "api"].includes(d.name))
       .map((d) => d.name)
       .sort();
-    expect(publicas).toEqual(["demonstracao", "login"]);
+    expect(publicas).toEqual(["demonstracao", "login", "transparencia"]);
     expect(readdirSync(join(app, "demonstracao"))).toEqual(["page.tsx"]);
   });
 });

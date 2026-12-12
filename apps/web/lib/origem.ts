@@ -19,3 +19,7 @@ export function exigirMesmaOrigem(request: Request): Response | null {
   if (origemPermitida(request)) return null;
   return Response.json({ erro: "Requisição não permitida." }, { status: 403 });
 }
+
+export function ipDaRequisicao(h: Headers): string | null {
+  return (h.get("x-forwarded-for") ?? h.get("x-real-ip") ?? "").split(",")[0]!.trim().slice(0, 100) || null;
+}

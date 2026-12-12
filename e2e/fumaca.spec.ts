@@ -109,3 +109,34 @@ test("fornecedor autenticado recebe 403 na consulta de riscos do contrato", asyn
     await fornecedor.close();
   }
 });
+
+test("portal do órgão e portal fictício abrem sem sessão", async ({ page }) => {
+  const portal = "/transparencia/municipio-exemplo";
+  const resposta = await page.goto(portal);
+  expect(resposta?.status()).toBe(200);
+  expect(resposta?.headers()["cache-control"]).toContain("max-age=30");
+  expect(resposta?.headers()["content-security-policy"]).toContain("frame-ancestors");
+  await expect(page.getByRole("link", { name: "CicloGov · Portal de transparência" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Contratos", exact: true }).click();
+  await expect(page).toHaveURL(`${portal}/contratos`);
+  await expect(page.getByRole("cell", { name: NUMERO_CONTRATO, exact: true })).toBeVisible();
+  await page.getByRole("searchbox").fill(NUMERO_CONTRATO);
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(page.getByRole("row")).toHaveCount(2);
+
+  const csv = await page.request.get(`${portal}/contratos/exportar?q=${NUMERO_CONTRATO}`);
+  expect(csv.status()).toBe(200);
+  expect(csv.headers()["content-type"]).toMatch(/^text\/csv/);
+  expect(csv.headers()["cache-control"]).toContain("max-age=30");
+  expect(await csv.text()).toContain(NUMERO_CONTRATO);
+
+  for (const secao of ["atas", "pagamentos"]) {
+    expect((await page.goto(`${portal}/${secao}`))?.status()).toBe(200);
+  }
+  expect((await page.goto("/transparencia/municipio-inexistente/contratos"))?.status()).toBe(404);
+  await page.goto("/demonstracao");
+  await page.getByRole("link", { name: "Abrir portal de transparência fictício" }).click();
+  await expect(page).toHaveURL("/transparencia/demonstracao");
+  await expect(page.getByText("Demonstração com dados fictícios", { exact: true })).toBeVisible();
+});

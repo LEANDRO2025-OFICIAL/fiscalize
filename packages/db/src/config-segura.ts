@@ -39,6 +39,7 @@ export function senhaDemoForte(s: string): boolean {
 
 // Identidade do órgão e da empresa de demonstração (fictícios) criados pelo seed.
 export const ORGAO_DEMO = { nome: "Secretaria Municipal de Obras", cnpj: "00.000.000/0001-01" } as const;
+export const SLUG_ORGAO_DEMO = "municipio-exemplo";
 export const EMPRESA_DEMO = { nome: "Construtora Exemplo Ltda", cnpj: "00.000.000/0002-02" } as const;
 
 /**

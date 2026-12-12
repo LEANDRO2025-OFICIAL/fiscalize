@@ -278,6 +278,9 @@ export default function PaginaDemonstracao() {
           <p className="mt-1.5 text-sm text-texto-suave">{gestaoContrato.objeto}. Data-base de {formatarData(gestaoContrato.dataBase)}.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <CartaoGestao cartao={demo.pagamentos} />
+            <Link href="/transparencia/demonstracao" className="font-semibold text-primario underline underline-offset-4">
+              Abrir portal de transparência fictício
+            </Link>
             {gestaoContrato.cartoes.map((cartao) => <CartaoGestao key={cartao.id} cartao={cartao} />)}
           </div>
         </section>

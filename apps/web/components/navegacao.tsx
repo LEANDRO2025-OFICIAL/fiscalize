@@ -27,6 +27,7 @@ const itens = [
   { href: "/mapa-obras", rotulo: "Mapa de obras", icone: "M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-1.343 3-3m-3 3c0 1.657-1.343 3-3 3" },
   { href: "/pncp", rotulo: "PNCP", icone: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" },
   { href: "/fornecedores", rotulo: "Concentração por fornecedor", icone: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
+  { href: "/configuracoes", rotulo: "Portal de transparência", icone: "M4 5h16v14H4zM4 9h16M8 13h8M8 16h4" },
   { href: "/configuracoes/feriados", rotulo: "Feriados do órgão", icone: "M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM9 16l2 2 4-4" },
   { href: "/vinculos-fornecedores", rotulo: "Vínculos de fornecedor", icone: "M13 10V13M4 4l11.115 11.115M4 16l11.115-11.115M14 9V4l5 5m0 0v5m-5 5H4" },
 ];
@@ -40,7 +41,7 @@ const GRUPOS: { titulo: string | null; hrefs: string[] }[] = [
   },
   { titulo: "Determinações", hrefs: ["/determinacoes", "/checklists", "/auditoria", "/sentinela"] },
   { titulo: "PNCP", hrefs: ["/pncp"] },
-  { titulo: "Configurações", hrefs: ["/configuracoes/feriados"] },
+  { titulo: "Configurações", hrefs: ["/configuracoes", "/configuracoes/feriados"] },
 ];
 
 export function Navegacao({ tarefasCriticas = 0, podeGerirPagamentos = false }: { tarefasCriticas?: number; podeGerirPagamentos?: boolean }) {
@@ -55,7 +56,7 @@ export function Navegacao({ tarefasCriticas = 0, podeGerirPagamentos = false }: 
             {g.hrefs.map((href) => {
               const i = porHref.get(href);
               if (!i || (href === "/pagamentos" && !podeGerirPagamentos)) return null;
-              const ativo = caminho === i.href || caminho.startsWith(i.href + "/");
+              const ativo = caminho === i.href || (i.href !== "/configuracoes" && caminho.startsWith(i.href + "/"));
               return (
                 <li key={i.href}>
                   <Link
