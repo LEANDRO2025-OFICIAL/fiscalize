@@ -32,3 +32,5 @@ export * as reajuste from "./reajuste";
 export * as atas from "./atas";
 
 export * as pagamentos from "./pagamentos";
+
+export * as transparencia from "./transparencia";

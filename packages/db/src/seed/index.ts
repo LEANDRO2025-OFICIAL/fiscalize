@@ -5,7 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, pool } from "../client";
 import { registrarEvento } from "../auditoria";
 import { hashSenha } from "../senha";
-import { validarSeed, validarAlvoSeed, validarOrganizacaoDemo, ambienteLocal, ORGAO_DEMO, EMPRESA_DEMO } from "../config-segura";
+import { validarSeed, validarAlvoSeed, validarOrganizacaoDemo, ambienteLocal, ORGAO_DEMO, EMPRESA_DEMO, SLUG_ORGAO_DEMO } from "../config-segura";
 import { semearCiclo } from "./ciclo";
 import { organizacao, unidade, usuario, contrato, itemContratado, designacao, obrigacao, medicao, recebimento, evidencia } from "../schema";
 
@@ -189,7 +189,7 @@ async function main() {
     return db.select().from(organizacao).where(prod ? and(eq(organizacao.tipo, tipo), eq(organizacao.cnpj, d.cnpj), eq(organizacao.nome, d.nome)) : eq(organizacao.tipo, tipo)).limit(1);
   };
   let [orgao] = await achar("orgao", ORGAO_DEMO);
-  if (!orgao) [orgao] = await db.insert(organizacao).values({ ...ORGAO_DEMO, tipo: "orgao" }).returning();
+  if (!orgao) [orgao] = await db.insert(organizacao).values({ ...ORGAO_DEMO, tipo: "orgao", slugPublico: prod ? null : SLUG_ORGAO_DEMO }).returning();
   let [empresa] = await achar("empresa", EMPRESA_DEMO);
   if (!empresa) [empresa] = await db.insert(organizacao).values({ ...EMPRESA_DEMO, tipo: "empresa" }).returning();
   const org = orgao!.id;

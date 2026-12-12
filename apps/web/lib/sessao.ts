@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { comOrganizacao } from "@contratacao/db/client";
 import { segredoDeSessao } from "@contratacao/db/config-segura";
 import { sessaoAtiva, usuario } from "@contratacao/db/schema";
+import { ipDaRequisicao } from "@/lib/origem";
 import { emitirToken, lerToken } from "@/lib/sessao-token";
 
 export interface Sessao {
@@ -20,7 +21,7 @@ const DURACAO_S = 8 * 60 * 60;
 // IP e user-agent confiáveis: lidos dos cabeçalhos da requisição no servidor, nunca do corpo.
 export async function origemDaRequisicao() {
   const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? h.get("x-real-ip") ?? "").split(",")[0]!.trim().slice(0, 100) || null;
+  const ip = ipDaRequisicao(h);
   const userAgent = (h.get("user-agent") ?? "").slice(0, 500) || null;
   return { ip, userAgent };
 }
