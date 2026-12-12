@@ -59,17 +59,23 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
   SELECT public.transparencia_texto(c.numero, o.id), public.transparencia_texto(c.objeto, o.id),
     CASE WHEN doc.cnpj ~ '^[0-9]{14}$' THEN public.transparencia_texto(c.fornecedor_nome, o.id) END,
     CASE WHEN doc.cnpj ~ '^[0-9]{14}$' THEN doc.cnpj END,
-    c.valor_global, c.data_assinatura, c.data_fim, c.situacao::text,
-    coalesce((SELECT jsonb_agg(jsonb_build_object(
-      'numero', a.numero, 'tipo', a.tipo, 'assinatura', a.data_assinatura,
-      'vigenciaFim', a.vigencia_fim, 'acrescimo', a.acrescimo_centavos::text,
-      'supressao', a.supressao_centavos::text
-    ) ORDER BY a.numero, a.data_assinatura, a.id)
-      FROM public.aditivo a WHERE a.contrato_id = c.id AND a.organizacao_id = o.id AND a.situacao = 'formalizado'
-    ), '[]'::jsonb)
+    c.valor_global, c.data_assinatura, coalesce(termos.vigencia_fim, c.data_fim), c.situacao::text,
+    coalesce(termos.aditivos, '[]'::jsonb)
   FROM public.organizacao o
   JOIN public.contrato c ON c.organizacao_id = o.id
   CROSS JOIN LATERAL (SELECT translate(c.fornecedor_cnpj, './- ', '') AS cnpj) doc
+  CROSS JOIN LATERAL (
+    SELECT jsonb_agg(jsonb_build_object(
+      'numero', a.numero, 'tipo', a.tipo, 'assinatura', coalesce(a.data_assinatura, a.data_publicacao),
+      'vigenciaFim', a.vigencia_fim, 'acrescimo', a.acrescimo_centavos::text,
+      'supressao', a.supressao_centavos::text, 'valor', CASE WHEN a.situacao IS NULL THEN a.valor::text END
+    ) ORDER BY a.numero, a.data_assinatura, a.id) AS aditivos,
+      (array_agg(a.vigencia_fim ORDER BY coalesce(a.data_assinatura, a.data_publicacao) DESC, a.numero DESC, a.criado_em, a.id)
+        FILTER (WHERE a.vigencia_fim IS NOT NULL))[1] AS vigencia_fim
+    FROM public.aditivo a
+    WHERE a.contrato_id = c.id AND a.organizacao_id = o.id
+      AND (a.situacao = 'formalizado' OR (a.situacao IS NULL AND a.data_publicacao IS NOT NULL))
+  ) termos
   WHERE o.slug_publico = p_slug AND o.tipo = 'orgao'
   ORDER BY c.numero, c.id
 $$;

@@ -17,7 +17,7 @@ export const registrosDemo: { [S in transparencia.Secao]: transparencia.Registro
   contratos: [{
     ...vigencia, numero: "CT-DEMO-01", objeto: "Fornecimento de materiais escolares",
     fornecedor: "Editora Modelo Fictícia LTDA", cnpj: "00000000000000", valor_global: "52500.00", situacao: "vigente",
-    aditivos: [{ numero: 1, tipo: "valor", assinatura: "2027-04-05", vigenciaFim: null, acrescimo: "250000", supressao: "0" }],
+    aditivos: [{ numero: 1, tipo: "valor", assinatura: "2027-04-05", vigenciaFim: null, acrescimo: "250000", supressao: "0", valor: null }],
   }],
   atas: [{
     ...vigencia, numero: "ARP-DEMO-01", ano: 2027, objeto: "Materiais pedagógicos", fornecedor: "Editora Modelo Fictícia LTDA",

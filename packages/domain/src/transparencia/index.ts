@@ -1,3 +1,4 @@
+import { ROTULOS_TIPO_ADITIVO } from "../aditivos";
 import { formatarDataCsv, gerarCsv, neutralizarFormula, type ValorCelula } from "../exportacao/csv";
 
 export const SLUG_DEMONSTRACAO = "demonstracao";
@@ -44,8 +45,9 @@ interface AditivoPublico {
   tipo: string;
   assinatura: string;
   vigenciaFim: string | null;
-  acrescimo: string;
-  supressao: string;
+  acrescimo: string | null;
+  supressao: string | null;
+  valor: string | null;
 }
 export interface ContratoPublico extends Vigencia {
   numero: string;
@@ -95,9 +97,6 @@ const reais = (centavos: string) => {
   return `${digitos.slice(0, -2)}.${digitos.slice(-2)}`;
 };
 
-const tiposAditivo: Record<string, string> = {
-  prazo: "Prazo", valor: "Valor", prazo_e_valor: "Prazo e valor", qualitativo: "Qualitativo",
-};
 const situacoes: Record<string, string> = { vigente: "Vigente", suspenso: "Suspenso", encerrado: "Encerrado" };
 
 export interface TabelaPublica {
@@ -120,10 +119,11 @@ const colunas: { [S in Secao]: Coluna<RegistrosPublicos[S]>[] } = {
     ...vigencia,
     ["Situação", (r) => situacoes[r.situacao] ?? r.situacao],
     ["Aditivos formalizados", (r) => r.aditivos.map((a) => [
-      `Nº ${a.numero}`, tiposAditivo[a.tipo] ?? a.tipo, formatarDataCsv(a.assinatura),
+      `Nº ${a.numero}`, ROTULOS_TIPO_ADITIVO[a.tipo] ?? a.tipo, formatarDataCsv(a.assinatura),
       a.vigenciaFim && `Novo fim ${formatarDataCsv(a.vigenciaFim)}`,
-      a.acrescimo !== "0" && `Acréscimo ${valorMoeda(reais(a.acrescimo), false)}`,
-      a.supressao !== "0" && `Supressão ${valorMoeda(reais(a.supressao), false)}`,
+      a.acrescimo && a.acrescimo !== "0" && `Acréscimo ${valorMoeda(reais(a.acrescimo), false)}`,
+      a.supressao && a.supressao !== "0" && `Supressão ${valorMoeda(reais(a.supressao), false)}`,
+      a.valor && `Valor registrado ${valorMoeda(a.valor, false)}`,
     ].filter(Boolean).join(" · ")).join("\n")],
   ],
   atas: [

@@ -61,6 +61,9 @@ describe.skipIf(!url)("migração 0033 no PostgreSQL", () => {
         acrescimo_centavos, supressao_centavos, criado_por_id)
         values (${a.org}, ${a.contrato}, 1, 'valor', 'Proposta interna', 'proposto', null, 1200, 0, ${a.autor}),
         (${a.org}, ${a.contrato}, 2, 'valor', 'Descrição interna', 'formalizado', '2090-02-01', 1500, 0, ${a.autor})`;
+      await tx`insert into aditivo(organizacao_id, contrato_id, numero, tipo, objeto, data_assinatura, data_publicacao, vigencia_fim)
+        values (${a.org}, ${a.contrato}, 3, 'prorrogacao', 'Termo histórico publicado', '2090-03-01', '2090-03-02', '2091-12-31'),
+        (${a.org}, ${a.contrato}, 4, 'prorrogacao', 'Registro histórico sem publicação', '2090-04-01', null, '2092-12-31')`;
       await tx`insert into ata_item(ata_id, numero_item, descricao, unidade, quantidade_registrada,
         valor_unitario_centavos, quantidade_consumida) values (${a.ata}, 1, 'Item fictício', 'un', 10.005, 101, 1.005)`;
       await tx`insert into ata_evento(organizacao_id, ata_id, tipo, prorrogada_ate, motivo, criado_por)
@@ -81,7 +84,11 @@ describe.skipIf(!url)("migração 0033 no PostgreSQL", () => {
       expect(contratos[0]).toMatchObject({
         numero: "Órgão A CT-1", fornecedor: "Fornecedor fictício", cnpj: "00000000000000",
         objeto: "Material escolar. CPF [dado suprimido]. Contato [dado suprimido].",
-        aditivos: [{ numero: 2, tipo: "valor", assinatura: "2090-02-01", vigenciaFim: null, acrescimo: "1500", supressao: "0" }],
+        vigencia_fim: new Date("2091-12-31T00:00:00Z"),
+        aditivos: [
+          { numero: 2, tipo: "valor", assinatura: "2090-02-01", vigenciaFim: null, acrescimo: "1500", supressao: "0", valor: null },
+          { numero: 3, tipo: "prorrogacao", assinatura: "2090-03-01", vigenciaFim: "2091-12-31", acrescimo: null, supressao: null, valor: "0.00" },
+        ],
       });
       expect(Object.keys(contratos[0]!).sort()).toEqual(["aditivos", "cnpj", "fornecedor", "numero", "objeto", "situacao", "valor_global", "vigencia_fim", "vigencia_inicio"]);
       expect(await tx`select numero, cnpj, fornecedor from public.transparencia_contratos(${slug + "-b"})`)
