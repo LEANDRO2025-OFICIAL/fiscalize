@@ -8,9 +8,6 @@
   var raiz = document.documentElement;
   var secao = document.getElementById('modulos');
   var fases = Array.from(secao.querySelectorAll('.fase'));
-  var preferencia = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var animacao;
-  var gatilho;
 
   function navegacao() {
     var links = Array.from(document.querySelectorAll('#topo nav a[href^="#"]'));
@@ -43,67 +40,41 @@
     atualizar();
   }
 
-  function desligar() {
-    raiz.classList.remove('mov');
-    if (gatilho) gatilho.kill();
-    if (animacao) animacao.kill();
-    fases.forEach(function (fase) {
-      fase.classList.remove('ativa');
-      var trecho = fase.querySelector('.trecho');
-      if (!trecho) return;
-      trecho.classList.remove('desenhado');
-      trecho.querySelector('.trecho-horizontal').setAttribute('x2', 100);
-      trecho.querySelector('.trecho-vertical').setAttribute('y2', 100);
-    });
-  }
-
-  function ligar() {
-    if (preferencia.matches || !window.gsap || !window.ScrollTrigger) return;
-    var gsap = window.gsap;
-    var ScrollTrigger = window.ScrollTrigger;
-    gsap.registerPlugin(ScrollTrigger);
-
-    animacao = gsap.timeline({ paused: true });
-    fases.forEach(function (fase) {
-      animacao.call(function () { fase.classList.add('ativa'); });
-
-      var trecho = fase.querySelector('.trecho');
-      if (!trecho) return;
-      var horizontal = trecho.querySelector('.trecho-horizontal');
-      var vertical = trecho.querySelector('.trecho-vertical');
-      var progresso = { fim: 0 };
-
-      animacao.to(progresso, {
-        fim: 100,
-        duration: 0.24,
-        ease: 'none',
-        onStart: function () {
-          horizontal.setAttribute('x2', 0);
-          vertical.setAttribute('y2', 0);
-          trecho.classList.add('desenhado');
-        },
-        onUpdate: function () {
-          horizontal.setAttribute('x2', progresso.fim);
-          vertical.setAttribute('y2', progresso.fim);
-        }
-      });
-    });
-
-    gatilho = ScrollTrigger.create({
-      trigger: secao,
-      start: 'top 76%',
-      once: true,
-      onEnter: function () { animacao.play(); }
-    });
-    raiz.classList.add('mov');
-  }
-
   navegacao();
-  ligar();
-  function atualizarPreferencia() {
-    if (preferencia.matches) desligar();
-    else ligar();
-  }
-  if (preferencia.addEventListener) preferencia.addEventListener('change', atualizarPreferencia);
-  else preferencia.addListener(atualizarPreferencia);
+  if (!window.gsap || !window.ScrollTrigger) return;
+  var gsap = window.gsap;
+  gsap.registerPlugin(window.ScrollTrigger);
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
+    var janela = document.querySelector('#percurso rect');
+    raiz.classList.add('mov');
+
+    // O recorte acompanha o arco sem modificar o tracejado das fases externas.
+    gsap.fromTo(janela, { attr: { width: 0 } }, {
+      attr: { width: 680 },
+      ease: 'sine.inOut',
+      duration: 1.6
+    });
+
+    var linha = gsap.timeline({
+      scrollTrigger: { trigger: '.linha-fases', start: 'top 80%', once: true }
+    });
+    fases.forEach(function (fase) {
+      linha.call(function () { fase.classList.add('ativa'); });
+      var trecho = fase.querySelector('.trecho line');
+      if (trecho) {
+        linha.fromTo(trecho, { attr: { y2: 0 } }, {
+          attr: { y2: 100 },
+          duration: 0.32,
+          ease: 'none'
+        });
+      }
+    });
+
+    // matchMedia reverte os atributos do SVG e descarta a animação e o gatilho.
+    return function () {
+      raiz.classList.remove('mov');
+      fases.forEach(function (fase) { fase.classList.remove('ativa'); });
+    };
+  });
 })();

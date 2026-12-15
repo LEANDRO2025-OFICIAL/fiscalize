@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 550" fill="none" stroke="#1e3a7b" stroke-linejoin="round">
+  <defs>
+    <pattern id="sombra" width="3" height="3" patternUnits="userSpaceOnUse">
+      <rect width="3" height="3" fill="#dbe3ee" stroke="none"/>
+      <path d="M0 1h3" stroke-width=".8"/>
+    </pattern>
+    <pattern id="friso" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M1 0v7h2V0" fill="#1e3a7b"/>
+    </pattern>
+    <pattern id="pedra" width="40" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 0h40M0 9h40M10 0v9m20 0v9" opacity=".55"/>
+    </pattern>
+    <g id="janela">
+      <path fill="#fff" d="M-15 0h30v-68a15 15 0 0 0-30 0Z"/>
+      <path fill="#1e3a7b" d="M-11-3h22v-65a11 11 0 0 0-22 0Z"/>
+      <path d="M-8-4v-59H9v59M0-4v-75M-10-46h20m-20 21h20M-10-67h20M-8-75l8 8 8-8" stroke="#dde6f4" stroke-width="1.6"/>
+      <path d="M-18 0h36v4h-36zM-17-66h34M-4-86h8L2-78h-4Z" fill="white"/>
+    </g>
+    <g id="ala">
+      <path fill="white" d="M80 454V297h120v157Z"/>
+      <path fill="url(#pedra)" d="M80 454V297h120v157Z"/>
+      <path fill="url(#sombra)" d="M80 318h120v12H80zM80 435h120v6H80zM77 298l18-21h105v21Z"/>
+      <path d="M74 295h126v6H74zm3 8h123v5H77zm0 12h123v5H77zm0 116h123v4H77zM76 450h124v7H76z" fill="white"/>
+      <path fill="url(#friso)" d="M80 308h120v7H80z"/>
+      <use href="#janela" x="110" y="419"/>
+      <use href="#janela" x="158" y="419"/>
+    </g>
+    <g id="coluna" fill="white" stroke-width="1.35">
+      <path d="M-13 422l3-153h20l3 153Z"/>
+      <path d="M-9 422l2-150m2 150 1-150m3 150 1-150m3 150-1-150m5 150-2-150m5 150-2-150" stroke-width="1.5"/>
+      <path d="M6 270h4l3 152H7Z" fill="url(#sombra)"/>
+      <path d="M-13 422h26l4 5h-34zM-19 428h38v5h-38zM-19 258h38v5h-38zM-17 263h34l-6 8h-22zM-12 274h24M-13 418h26"/>
+      <circle cx="-13" cy="267" r="4"/><circle cx="13" cy="267" r="4"/>
+      <path d="M-15 267h4m22 0h4" stroke-width="2"/>
+    </g>
+    <g id="degrau" fill="white">
+      <path d="M-153 0h306v6h-306zM-160 6h320v6h-320zM-167 12h334v6h-334zM-174 18h348v6h-348zM-181 24h362v6h-362zM-188 30h376v6h-376zM-195 36h390v6h-390z"/>
+      <path d="M-174 24l34-24h12l-29 24m331 0L140 0h-12l29 24" fill="url(#sombra)"/>
+    </g>
+    <g id="guia" stroke-width=".8">
+      <path d="M0 130v376m-6-325H6m-6-6v12m-6 288H6m-6-6v12"/>
+    </g>
+  </defs>
+  <!-- Linhas de construção e hachura radial -->
+  <g opacity=".48">
+    <clipPath id="ceu"><rect width="680" height="341"/></clipPath>
+    <g clip-path="url(#ceu)">
+    <circle cx="340" cy="341" r="303" stroke-width=".7"/>
+    <circle cx="340" cy="341" r="294" stroke-dasharray="1 5.414" stroke-width="7"/>
+    <circle cx="340" cy="341" r="256" stroke-width=".8"/>
+    <circle cx="340" cy="341" r="231" stroke-width="34" stroke-dasharray=".8 3.232"/>
+    </g>
+    <path d="M340 6v523M8 341h664M20 475h640M115 232h450M28 295h624M22 493h636M69 218l360-114M611 218 251 104" stroke-width=".8"/>
+    <use href="#guia" x="185"/><use href="#guia" x="495"/>
+    <path d="M80 262v220m520 0V262M330 38h20M330 493h20"/>
+  </g>
+  <g stroke-width="1.5">
+    <use href="#ala"/><use href="#ala" transform="translate(680) scale(-1 1)"/>
+    <path fill="url(#sombra)" d="M194 258h292v175H194Z"/>
+    <path fill="#1e3a7b" d="M194 258h292v11H194Z"/>
+    <use href="#janela" x="226" y="403"/><use href="#janela" x="282" y="403"/>
+    <use href="#janela" x="398" y="403"/><use href="#janela" x="454" y="403"/>
+    <path fill="#fff" d="M318 433V313h44v120zM315 307h50v8h-50z"/>
+    <path fill="#1e3a7b" d="M323 433V320h34v113z"/>
+    <path stroke="#f6f9ff" d="M340 433V320m-13 5h26v28h-26zm0 33h26v46h-26zm0 52h26v18h-26z"/>
+    <use href="#coluna" x="198"/><use href="#coluna" x="254"/><use href="#coluna" x="310"/>
+    <use href="#coluna" x="370"/><use href="#coluna" x="426"/><use href="#coluna" x="482"/>
+    <use href="#degrau" x="340" y="433"/>
+    <g fill="white">
+      <path d="M179 217h322v41H179z"/>
+      <path d="M175 218h330v6H175zM179 225h322v7H179z" fill="url(#friso)"/>
+      <path d="M176 232h328v5H176zm0 18h328v6H176Z"/>
+      <path d="M165 211l175-76 175 76v7H165Z" stroke-width="2"/>
+      <path d="M165 211l175-70 175 70ZM181 211l159-64 159 64Z" fill="url(#sombra)"/>
+      <path d="M201 205l139-53 139 53Z"/>
+      <path d="M217 202l123-46 123 46Z" fill="url(#sombra)"/>
+      <circle cx="340" cy="182" r="17"/>
+      <circle cx="340" cy="182" r="12" stroke-dasharray="1 2.14" stroke-width="6"/>
+      <circle cx="340" cy="182" r="7"/>
+    </g>
+    <path d="M64 457h106m340 0h106M95 462h57m376 0h57M50 475h580m-514 5h448m-370 5h292" stroke-width="1.2"/>
+  </g>
+</svg>
