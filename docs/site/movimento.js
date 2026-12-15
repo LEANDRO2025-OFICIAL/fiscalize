@@ -1,16 +1,7 @@
-/*
- * O desenho do trilho usa GSAP e ScrollTrigger locais.
- * O andamento altera só atributos do SVG e classes, para manter a CSP.
- */
 (function () {
   'use strict';
 
   var raiz = document.documentElement;
-  var secao = document.getElementById('modulos');
-  var fases = Array.from(secao.querySelectorAll('.fase'));
-  var preferencia = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var animacao;
-  var gatilho;
 
   function navegacao() {
     var links = Array.from(document.querySelectorAll('#topo nav a[href^="#"]'));
@@ -43,67 +34,38 @@
     atualizar();
   }
 
-  function desligar() {
-    raiz.classList.remove('mov');
-    if (gatilho) gatilho.kill();
-    if (animacao) animacao.kill();
-    fases.forEach(function (fase) {
-      fase.classList.remove('ativa');
-      var trecho = fase.querySelector('.trecho');
-      if (!trecho) return;
-      trecho.classList.remove('desenhado');
-      trecho.querySelector('.trecho-horizontal').setAttribute('x2', 100);
-      trecho.querySelector('.trecho-vertical').setAttribute('y2', 100);
-    });
-  }
-
-  function ligar() {
-    if (preferencia.matches || !window.gsap || !window.ScrollTrigger) return;
-    var gsap = window.gsap;
-    var ScrollTrigger = window.ScrollTrigger;
-    gsap.registerPlugin(ScrollTrigger);
-
-    animacao = gsap.timeline({ paused: true });
-    fases.forEach(function (fase) {
-      animacao.call(function () { fase.classList.add('ativa'); });
-
-      var trecho = fase.querySelector('.trecho');
-      if (!trecho) return;
-      var horizontal = trecho.querySelector('.trecho-horizontal');
-      var vertical = trecho.querySelector('.trecho-vertical');
-      var progresso = { fim: 0 };
-
-      animacao.to(progresso, {
-        fim: 100,
-        duration: 0.24,
-        ease: 'none',
-        onStart: function () {
-          horizontal.setAttribute('x2', 0);
-          vertical.setAttribute('y2', 0);
-          trecho.classList.add('desenhado');
-        },
-        onUpdate: function () {
-          horizontal.setAttribute('x2', progresso.fim);
-          vertical.setAttribute('y2', progresso.fim);
-        }
-      });
-    });
-
-    gatilho = ScrollTrigger.create({
-      trigger: secao,
-      start: 'top 76%',
-      once: true,
-      onEnter: function () { animacao.play(); }
-    });
-    raiz.classList.add('mov');
-  }
-
   navegacao();
-  ligar();
-  function atualizarPreferencia() {
-    if (preferencia.matches) desligar();
-    else ligar();
-  }
-  if (preferencia.addEventListener) preferencia.addEventListener('change', atualizarPreferencia);
-  else preferencia.addListener(atualizarPreferencia);
+  var gsap = window.gsap;
+  var lacres = document.querySelectorAll('.gravura .lacre');
+  var fios = document.querySelectorAll('.gravura .fio');
+  if (!gsap || !lacres.length) return;
+
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
+    // Sem .mov a gravura está completa, inclusive se o JS não carregar.
+    raiz.classList.add('mov');
+    var ciclo = gsap.timeline({ onComplete: mostrarTudo });
+
+    function mostrarTudo() {
+      raiz.classList.remove('mov');
+    }
+
+    // Cada lacre fecha o ato antes que o traço siga até o próximo.
+    lacres.forEach(function (lacre, i) {
+      ciclo.fromTo(lacre, {
+        attr: { transform: 'scale(1.42)', opacity: 0 }
+      }, {
+        attr: { transform: 'scale(1)', opacity: 1 },
+        duration: 0.22,
+        ease: 'back.out(1.5)'
+      });
+      if (fios[i]) {
+        ciclo.fromTo(fios[i], { attr: { 'stroke-dashoffset': 1 } }, {
+          attr: { 'stroke-dashoffset': 0 },
+          duration: i === fios.length - 1 ? 0.66 : 0.4,
+          ease: 'sine.inOut'
+        }, '-=0.06');
+      }
+    });
+    return mostrarTudo;
+  });
 })();
