@@ -105,9 +105,15 @@ h3, dt, .numeros strong { font-size: clamp(1.35rem, 1.7vw, 1.68rem); }
 .hero .lead { max-width: 62ch; line-height: 1.56; }
 .hero .acoes { margin-top: 2rem; }
 .gravura { width: 106%; margin-left: -3%; color: var(--azul); }
-html:not(.mov) .lacre { opacity: 1; transform: none; }
+html:not(.mov) :is(.lacre, .selo) { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: no-preference) {
-  html.mov .fio { stroke-dasharray: 1; }
+  html.mov :is(.fio, .tinta) { stroke-dasharray: 1; }
+  html.mov .revelar { transition: opacity .52s, transform .62s cubic-bezier(.22, .65, .25, 1); }
+  html.mov .revelar:not(.visivel):not(:focus-within) { opacity: 0; transform: translateY(18px); }
+  html.mov .contagem:has(span:not(:empty)) { color: transparent; }
+  html.mov .contagem span { position: absolute; right: 0; color: white; }
+  html.mov .final .contagem span { color: var(--texto); }
+  html.mov strong .contagem span { color: #9de5cb; }
 }
 .fatos {
   grid-column: 1 / -1;
@@ -219,10 +225,10 @@ html:not(.mov) .lacre { opacity: 1; transform: none; }
 
 #ciclo .int { display: grid; grid-template-columns: 1fr 1.65fr; column-gap: var(--gutter); }
 #ciclo h2, #ciclo .rot { grid-column: 1 / -1; }
-.medicoes .figura { background: #e1eaf7; padding: clamp(14px, 2.4vw, 42px); border: 0; }
+.medicoes .figura { background: #e1eaf7; padding: clamp(14px, 2.4vw, 42px); border: 0; border-radius: 0 0 9px 9px; }
 .medicoes img { border-radius: 5px; box-shadow: 0 8px 20px #0d1b2e22; }
 .ciclo, .medicoes { margin-top: clamp(32px, 4vw, 64px); }
-.medicoes { align-self: start; position: sticky; top: 124px; }
+.medicoes { align-self: start; }
 .ciclo { padding: 0; list-style: none; counter-reset: passo; }
 .ciclo li {
   counter-increment: passo;
@@ -239,6 +245,15 @@ html:not(.mov) .lacre { opacity: 1; transform: none; }
 }
 .ciclo li + li { border-top: 1px solid var(--linha); margin-top: 1.2rem; padding-top: 1.2rem; }
 .ciclo p { margin-top: .35rem; }
+.friso {
+  color: var(--azul);
+  border-radius: 9px 9px 0 0;
+  background: var(--marinho) url("filetes.svg") left center / 50% auto no-repeat;
+}
+.friso svg { display: block; width: 100%; margin: auto; max-width: 760px; }
+@media (min-width: 901px) and (min-height: 811px) {
+  .medicoes { position: sticky; top: 100px; }
+}
 .recursos div { border-top: 1px solid var(--linha); padding-top: 1.4rem; }
 .recursos dt { display: flex; align-items: center; gap: .8rem; }
 .recursos svg { width: 27px; color: var(--azul); }
@@ -276,6 +291,80 @@ html:not(.mov) .lacre { opacity: 1; transform: none; }
 .dado b { color: #b6d1ff; font-weight: 500; font-variant-numeric: tabular-nums; }
 .impressao { width: clamp(58px, 6vw, 90px); color: #b6d1ff; }
 
+/* Retrato com a dobra e a hachura da gravura de abertura. */
+.fundador {
+  overflow: clip;
+  background: var(--marinho);
+  color: white;
+}
+.fundador .int {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 2rem var(--gutter);
+  align-items: center;
+}
+.fundador .rot { color: #bbd1ff; }
+.perfil { align-self: end; }
+.perfil h2 { max-width: 24ch; }
+.perfil .lead, .trajetoria dd, .fonte { color: var(--claro); }
+.trajetoria { align-self: start; }
+.trajetoria dd { margin-top: .75rem; max-width: 72ch; }
+.retrato {
+  --dobra: clamp(36px, 4.5vw, 70px);
+  --folha: polygon(0 0, calc(100% - var(--dobra)) 0, 100% var(--dobra), 100% 100%, 0 100%);
+  grid-area: 1 / 1 / 3 / 2;
+  position: relative;
+  isolation: isolate;
+  width: 92%;
+  max-width: 464px;
+  margin: 1.5rem auto;
+}
+.retrato::before, .retrato::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+.retrato::before {
+  inset: 0 45% 0 -104%;
+  background: url("filetes.svg") right center / contain no-repeat;
+}
+.retrato::after {
+  inset: 0;
+  clip-path: var(--folha);
+  transform: rotate(-5deg);
+  background: repeating-linear-gradient(115deg, #6782ad 0 1px, #213957 1px 5px);
+}
+.foto { position: relative; background: white; padding: 6px; clip-path: var(--folha); }
+.foto::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--dobra);
+  height: var(--dobra);
+  background: #d0def2;
+  box-shadow: -4px 5px 10px #0d1b2e66;
+}
+.recorte { overflow: hidden; }
+.foto img { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; }
+.acervo {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #64799a;
+  color: white;
+}
+.acervo strong {
+  color: #9de5cb;
+  font: 600 clamp(2.15rem, 3.6vw, 3.65rem)/1.1 var(--serifa);
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+.contagem { position: relative; font-variant-numeric: lining-nums tabular-nums; }
+.fonte { margin-top: .85rem; font-size: .9rem; }
+
 /* Segurança e encerramento */
 #seguranca .int { grid-template-rows: auto auto 1fr; }
 .seg { grid-column: 2; grid-row: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 2rem; }
@@ -304,7 +393,7 @@ footer a:focus-visible { outline-color: white; box-shadow: none; }
   .gravura { width: 104%; margin-left: -2%; }
 }
 @media (max-height: 680px) {
-  .cabecalho-fases, .medicoes { position: static; }
+  .cabecalho-fases { position: static; }
 }
 @media (max-width: 900px) {
   :root { --margem: 6vw; }
@@ -321,19 +410,29 @@ footer a:focus-visible { outline-color: white; box-shadow: none; }
   .gravura { width: min(100%, 540px); margin: 2rem auto 0; }
   .fatos { gap: 16px; margin-top: 2rem; }
   .fatos span { flex-direction: column; text-align: center; }
-  .cabecalho-fases, .medicoes { position: static; }
+  .cabecalho-fases { position: static; }
   .fase dd { font-size: 1rem; }
+  .fundador .int { grid-template-columns: 1fr; }
+  .retrato { grid-area: auto; max-width: 400px; margin-block: 1rem; }
+  .medicoes { display: contents; }
+  .friso { grid-row: 3; margin-top: 2rem; border-radius: 9px; }
+  .friso svg { max-width: 560px; }
+  .medicoes .figura { border-radius: 9px; margin-top: 2rem; }
   .seg { grid-area: auto; }
   .problema::after { top: -10%; opacity: .2; }
   .numeros, .recursos, .seg, .linha-fases, .duas > div + div { margin-top: 2.5rem; }
-  .ciclo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+  .ciclo { display: grid; gap: 1.6rem; }
   .ciclo li, .ciclo li + li { margin: 0; border-top: 1px solid var(--linha); padding-top: 1rem; align-content: start; }
   .ciclo li { column-gap: .25rem; }
   .caixa { max-width: 76%; }
   .final::before { left: -30%; }
   .final::after { right: -30%; }
 }
+@media (max-width: 900px) and (min-height: 600px) {
+  html.mov .friso { position: sticky; top: 0; z-index: 2; box-shadow: 0 0 0 8px white; }
+}
 @media (max-width: 600px) {
+  .acervo { flex-direction: column; align-items: start; gap: .6rem; }
   .topo .int { padding-top: 18px; }
   .marca { font-size: 1.72rem; }
   .topo .btn { top: 13px; padding: 6px 12px; font-size: .85rem; min-height: 38px; }

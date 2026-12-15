@@ -67,6 +67,19 @@
             <circle r="18" fill="#09654e" stroke="none"/>
             <path d="M-9 0l6 6L10-7" stroke="white" stroke-width="4" stroke-linecap="round"/>
           </g>
+          <g id="dossie">
+            <rect x="-88" y="-94" width="186" height="222" rx="6" fill="#0d1b2e"/>
+            <path d="M-78-103H96V120H-78Q-91 120-91 108V-91Z" fill="white"/>
+            <path d="M-77 115H96M-77 110H96M-77 105H96M92 100L96 120" stroke-width="1"/>
+            <path d="M-91 108V-110Q-91-121-78-121H86V97H-78Q-91 97-91 108Z" fill="url(#capa)" stroke="#0d1b2e"/>
+            <path d="M-69-120V97M-64-120V97M-90-89H-69M-90-84H-69M-90 61H-69M-90 66H-69M-53-110H75V86H-53Z" stroke="#91acd7" stroke-width="1.5"/>
+            <path d="M-34-81H56M-19-68H41M-26 57H48" stroke="white" stroke-width="4"/>
+            <g transform="translate(11 -5)" stroke="white">
+              <circle r="48" stroke-width="1"/>
+              <circle r="40" stroke-dasharray="1.5 2.07" stroke-width="11"/>
+              <circle r="33" stroke-width="1"/>
+            </g>
+          </g>
         </defs>
         <image href="site/gravura.svg" width="700" height="660"/>
         <g stroke="#0d1b2e" stroke-width="5">
@@ -102,7 +115,7 @@
           <use href="#folha"/>
           <path d="M-40-27H40V51H-40Z" stroke-width="1"/>
           <path d="M-31-16H31M-31-7H31M-31 2H16M-31 41H17"/>
-          <path d="M-33 33Q-6-4-17 25T-4 22Q-7 37 3 26T10 30L25 22" stroke-width="2.7"/>
+          <path d="M-31 15H31M-31 24H9" stroke-width="2.7"/>
         </g>
         <g transform="translate(627 381)"><use class="lacre" href="#lacre"/></g>
         <!-- Medições -->
@@ -115,16 +128,8 @@
         <g transform="translate(456 594)"><use class="lacre" href="#lacre"/></g>
         <!-- Dossiê de prestação de contas -->
         <g transform="translate(333 319) rotate(-10)">
-          <rect x="-88" y="-94" width="186" height="222" rx="6" fill="#0d1b2e"/>
-          <path d="M-78-103H96V120H-78Q-91 120-91 108V-91Z" fill="white"/>
-          <path d="M-77 115H96M-77 110H96M-77 105H96M92 100L96 120" stroke-width="1"/>
-          <path d="M-91 108V-110Q-91-121-78-121H86V97H-78Q-91 97-91 108Z" fill="url(#capa)" stroke="#0d1b2e"/>
-          <path d="M-69-120V97M-64-120V97M-90-89H-69M-90-84H-69M-90 61H-69M-90 66H-69M-53-110H75V86H-53Z" stroke="#91acd7" stroke-width="1.5"/>
-          <path d="M-34-81H56M-19-68H41M-26 57H48" stroke="white" stroke-width="4"/>
+          <use href="#dossie"/>
           <g transform="translate(11 -5)" stroke="white">
-            <circle r="48" stroke-width="1"/>
-            <circle r="40" stroke-dasharray="1.5 2.07" stroke-width="11"/>
-            <circle r="33" stroke-width="1"/>
             <g transform="scale(1.16)"><use class="lacre" href="#lacre" stroke="#1e3a7b"/></g>
           </g>
         </g>
@@ -221,6 +226,50 @@
         <li><h3>Dossiê</h3><p>PDF para o Tribunal de Contas, com evidências e trilha.</p></li>
       </ol>
       <div class="medicoes">
+        <div class="friso" aria-hidden="true">
+          <svg viewBox="0 0 760 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" focusable="false">
+            <defs>
+              <path id="percurso" pathLength="1" d="M66 120 Q122 25 187 78 T307 117 T427 78 T547 117 Q610 157 683 98"/>
+            </defs>
+            <use href="#percurso" stroke="#adc5ea" stroke-dasharray=".006 .009"/>
+            <use class="tinta" href="#percurso" stroke="#9de5cb" stroke-width="5"/>
+            <g transform="translate(66 120) rotate(-10) scale(.66)">
+              <use href="#folha"/>
+              <path d="M-40-24H40M-40-10H40M-40 4H14M-40 32H4"/>
+              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
+            </g>
+            <g transform="translate(187 78) rotate(7) scale(.66)">
+              <use href="#folha"/>
+              <circle cy="-12" r="13"/>
+              <path d="M-25 27Q-25-6 0 4Q25-6 25 27ZM-36 43H36"/>
+              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
+            </g>
+            <g transform="translate(307 117) rotate(-6) scale(.66)">
+              <use href="#folha"/>
+              <path d="M-40 37V14H-22V37ZM-9 37V-8H9V37ZM22 37V-28H40V37Z" fill="#aac1e4"/>
+              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
+            </g>
+            <g transform="translate(427 78) rotate(9) scale(.66)">
+              <use href="#folha"/>
+              <path d="M-40-22H40M-40-9H20M-40 5H40M-40 32H-9"/>
+              <path d="M9 32H34" stroke-width="7"/>
+              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
+            </g>
+            <g transform="translate(547 117) rotate(-8) scale(.66)">
+              <use href="#folha"/>
+              <path d="M-29-3L-9 17L30-22" stroke="#09654e" stroke-width="8"/>
+              <path d="M-32 36H32"/>
+              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
+            </g>
+            <g transform="translate(683 98)">
+              <g class="capa-final" transform="rotate(0) scale(.64)">
+                <use href="#dossie"/>
+                <g transform="translate(11 -5) scale(1.16)"><use class="selo" href="#lacre"/></g>
+              </g>
+              <circle class="onda" cx="7" cy="-3" r="0" stroke="#9de5cb"/>
+            </g>
+          </svg>
+        </div>
         <div class="figura">
           <img src="site/medicoes.webp" width="1400" height="744" alt="Lista de medições com competência, valor bruto, glosa, valor líquido e situação" loading="lazy">
         </div>
@@ -296,11 +345,39 @@
     </div>
   </section>
 
+  <section class="bloco fundador" id="fundador" aria-labelledby="titulo-fundador">
+    <div class="int">
+      <div class="perfil">
+        <p class="rot" id="titulo-fundador">Quem está por trás</p>
+        <h2>Feito por quem vive licitação dos dois lados</h2>
+        <p class="lead">A LS AGI Brasil foi fundada por Leandro Santos, especialista em contratação pública, com nove anos de atuação na área.</p>
+      </div>
+      <figure class="retrato">
+        <div class="foto">
+          <div class="recorte">
+            <img src="assets/img/fundador-400.webp" srcset="assets/img/fundador-400.webp 400w, assets/img/fundador-800.webp 800w" sizes="(max-width: 600px) 82vw, (max-width: 900px) 400px, (max-width: 1360px) 34vw, 464px" alt="Leandro Santos, fundador da LS AGI Brasil, de terno azul-marinho e braços cruzados em um escritório" width="400" height="600" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </figure>
+      <div class="trajetoria">
+        <dl>
+          <dt>Na administração pública</dt>
+          <dd>Funções de pregoeiro, agente de contratação, presidente de comissão de licitação e coordenador de compras e cotações. Contratações e suprimento na esfera federal, em unidade militar de suprimento, e depois em prefeituras e consórcios intermunicipais, com certames consorciados de grande porte, como gestão de frota e usina de asfalto. Elaboração de estudos técnicos preliminares, termos de referência e editais.</dd>
+        </dl>
+        <p class="acervo">
+          <strong>R$ <span class="contagem">69,1</span> mi</strong>
+          <span>de relevância na área pública, em <span class="contagem">39</span> processos licitatórios do acervo</span>
+        </p>
+        <p class="fonte">Valores levantados pelo fundador. O detalhamento é apresentado em reunião.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="bloco final">
     <div class="int caixa">
       <div>
         <h2>Conheça o CicloGov com os contratos do seu órgão.</h2>
-        <p class="lead">Uma demonstração de <span>30</span> minutos, com importação direta do PNCP pelo CNPJ do órgão.</p>
+        <p class="lead">Uma demonstração de <span class="contagem">30</span> minutos, com importação direta do PNCP pelo CNPJ do órgão.</p>
       </div>
       <div class="acoes">
         <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2M8 17h2"/></svg>Pedir demonstração</a>
@@ -317,7 +394,8 @@
   </div>
 </footer>
 
-<script src="site/vendor/gsap.min.js" defer></script>
+<script src="assets/vendor/gsap.min.js" defer></script>
+<script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="site/movimento.js" defer></script>
 </body>
 </html>
