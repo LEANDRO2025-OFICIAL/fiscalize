@@ -1,13 +1,7 @@
-/*
- * O desenho do trilho usa GSAP e ScrollTrigger locais.
- * O andamento altera só atributos do SVG e classes, para manter a CSP.
- */
 (function () {
   'use strict';
 
   var raiz = document.documentElement;
-  var secao = document.getElementById('modulos');
-  var fases = Array.from(secao.querySelectorAll('.fase'));
 
   function navegacao() {
     var links = Array.from(document.querySelectorAll('#topo nav a[href^="#"]'));
@@ -41,40 +35,37 @@
   }
 
   navegacao();
-  if (!window.gsap || !window.ScrollTrigger) return;
   var gsap = window.gsap;
-  gsap.registerPlugin(window.ScrollTrigger);
+  var lacres = document.querySelectorAll('.gravura .lacre');
+  var fios = document.querySelectorAll('.gravura .fio');
+  if (!gsap || !lacres.length) return;
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
-    var janela = document.querySelector('#percurso rect');
+    // Sem .mov a gravura está completa, inclusive se o JS não carregar.
     raiz.classList.add('mov');
+    var ciclo = gsap.timeline({ onComplete: mostrarTudo });
 
-    // O recorte acompanha o arco sem modificar o tracejado das fases externas.
-    gsap.fromTo(janela, { attr: { width: 0 } }, {
-      attr: { width: 680 },
-      ease: 'sine.inOut',
-      duration: 1.6
-    });
+    function mostrarTudo() {
+      raiz.classList.remove('mov');
+    }
 
-    var linha = gsap.timeline({
-      scrollTrigger: { trigger: '.linha-fases', start: 'top 80%', once: true }
-    });
-    fases.forEach(function (fase) {
-      linha.call(function () { fase.classList.add('ativa'); });
-      var trecho = fase.querySelector('.trecho line');
-      if (trecho) {
-        linha.fromTo(trecho, { attr: { y2: 0 } }, {
-          attr: { y2: 100 },
-          duration: 0.32,
-          ease: 'none'
-        });
+    // Cada lacre fecha o ato antes que o traço siga até o próximo.
+    lacres.forEach(function (lacre, i) {
+      ciclo.fromTo(lacre, {
+        attr: { transform: 'scale(1.42)', opacity: 0 }
+      }, {
+        attr: { transform: 'scale(1)', opacity: 1 },
+        duration: 0.22,
+        ease: 'back.out(1.5)'
+      });
+      if (fios[i]) {
+        ciclo.fromTo(fios[i], { attr: { 'stroke-dashoffset': 1 } }, {
+          attr: { 'stroke-dashoffset': 0 },
+          duration: i === fios.length - 1 ? 0.66 : 0.4,
+          ease: 'sine.inOut'
+        }, '-=0.06');
       }
     });
-
-    // matchMedia reverte os atributos do SVG e descarta a animação e o gatilho.
-    return function () {
-      raiz.classList.remove('mov');
-      fases.forEach(function (fase) { fase.classList.remove('ativa'); });
-    };
+    return mostrarTudo;
   });
 })();

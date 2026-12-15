@@ -42,44 +42,102 @@
           <a class="btn btn-sec" href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/ciclogov.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h9l3 3v15H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Ver a página do produto</a>
         </div>
       </div>
-      <svg class="gravura" viewBox="0 0 680 550" aria-hidden="true" focusable="false">
-        <image href="site/gravura.svg" width="680" height="550"/>
-        <clipPath id="percurso">
-          <rect width="680" height="550"/>
-        </clipPath>
-        <g clip-path="url(#percurso)">
-          <g class="arco" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M60 341a280 280 0 0 1 16.89-95.77"/>
-            <path d="M76.89 245.23A280 280 0 0 1 554.49 161.02" stroke-dasharray="7 6"/>
-            <path d="M554.49 161.02A280 280 0 0 1 620 341"/>
+      <svg class="gravura" viewBox="0 0 700 660" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <defs>
+          <pattern id="hachura" width="5" height="5" patternUnits="userSpaceOnUse">
+            <path d="M0 1H5" stroke="#acc1e1" stroke-width="1"/>
+          </pattern>
+          <pattern id="grade" width="18" height="16" x="3" y="11" patternUnits="userSpaceOnUse">
+            <path d="M0 0h13v11H0z" fill="#d9e5f5" stroke-width="1"/>
+          </pattern>
+          <linearGradient id="capa" x2="1" y2=".45">
+            <stop stop-color="#294d91"/>
+            <stop offset="1" stop-color="#0d1b2e"/>
+          </linearGradient>
+          <g id="folha">
+            <path d="M-55-65H35L55-45V65H-55Z" transform="translate(7 8)" fill="#bdd0ee"/>
+            <path d="M-55-65H35L55-45V65H-55Z" transform="translate(4 4)" fill="white"/>
+            <path d="M-55-65H35L55-45V65H-55Z" fill="white"/>
+            <path d="M35-65V-45H55Z" fill="#d0def2"/>
+            <path d="M-41-46h33" stroke-width="6"/>
           </g>
-          <g fill="currentColor" stroke="currentColor" stroke-width="2">
-            <circle cx="60" cy="341" r="7"/>
-            <circle cx="76.89" cy="245.23" r="7"/>
-            <g class="externos">
-              <circle cx="125.51" cy="161.02" r="6"/>
-              <circle cx="200" cy="98.51" r="6"/>
-              <circle cx="291.38" cy="65.25" r="6"/>
-              <circle cx="388.62" cy="65.25" r="6"/>
-              <circle cx="480" cy="98.51" r="6"/>
-            </g>
-            <circle cx="554.49" cy="161.02" r="7"/>
-            <circle cx="603.11" cy="245.23" r="7"/>
-            <circle cx="620" cy="341" r="7"/>
-            <circle cx="60" cy="341" r="13" fill="none"/>
-            <circle cx="620" cy="341" r="13" fill="none"/>
+          <g id="lacre">
+            <circle r="26" fill="white"/>
+            <circle r="22" stroke-dasharray="1.4 2.0558" stroke-width="4"/>
+            <circle r="18" fill="#09654e" stroke="none"/>
+            <path d="M-9 0l6 6L10-7" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </defs>
+        <image href="site/gravura.svg" width="700" height="660"/>
+        <g stroke="#0d1b2e" stroke-width="5">
+          <path class="fio" pathLength="1" d="M131 190C257 63.5 259.5 49 400 100"/>
+          <path class="fio" pathLength="1" d="M400 100C547 135.5 593 233 588 322"/>
+          <path class="fio" pathLength="1" d="M588 322C598 459 563.5 569.5 402 560"/>
+          <path class="fio" pathLength="1" d="M402 560C205.5 549 42 495 129 357C172.5 288 247.5 307 317 321"/>
+        </g>
+        <!-- Plano anual -->
+        <g transform="translate(131 179) rotate(-12)">
+          <rect x="-66" y="-54" width="132" height="116" rx="6" fill="#b6c9e9"/>
+          <rect x="-66" y="-61" width="132" height="116" rx="6" fill="white"/>
+          <path d="M-66-34v-21q0-6 6-6H60q6 0 6 6v21Z" fill="currentColor"/>
+          <path d="M-42-69v18M0-69v18M42-69v18" stroke="white" stroke-width="10" stroke-linecap="round"/>
+          <path d="M-42-69v18M0-69v18M42-69v18" stroke-width="6" stroke-linecap="round"/>
+          <path d="M-51-21H52V39H-51Z" fill="url(#grade)" stroke="none"/>
+          <path d="M-33-5h13V6H-33ZM3 11h13v11H3Z" fill="currentColor"/>
+        </g>
+        <g transform="translate(183 222)"><use class="lacre" href="#lacre"/></g>
+        <!-- Minutas -->
+        <g transform="translate(395 105) rotate(10)">
+          <use href="#folha"/>
+          <path d="M-41-26H39M-41-16H39M-41-6H16M-41 13H21M-41 23H8M-41 33H0"/>
+          <g transform="translate(41 -4) rotate(25)">
+            <path fill="#d9e5f5" d="M-8-57H8V37L0 57-8 37Z"/>
+            <path d="M-8-40H8M-8-47H8M-8 37H8M0-40V36" stroke-width="3"/>
+            <path d="M0 55v-7" stroke-width="5"/>
+          </g>
+        </g>
+        <g transform="translate(438 171)"><use class="lacre" href="#lacre"/></g>
+        <!-- Contrato -->
+        <g transform="translate(585 317) rotate(7)">
+          <use href="#folha"/>
+          <path d="M-40-27H40V51H-40Z" stroke-width="1"/>
+          <path d="M-31-16H31M-31-7H31M-31 2H16M-31 41H17"/>
+          <path d="M-33 33Q-6-4-17 25T-4 22Q-7 37 3 26T10 30L25 22" stroke-width="2.7"/>
+        </g>
+        <g transform="translate(627 381)"><use class="lacre" href="#lacre"/></g>
+        <!-- Medições -->
+        <g transform="translate(396 549) rotate(-9)">
+          <use href="#folha"/>
+          <path d="M-40-26H39M-40-18H14M-41 42H39"/>
+          <path d="M-38 36V17H-26V36ZM-17 36V5H-5V36ZM4 36V-6H16V36ZM25 36V-13H37V36Z" fill="url(#hachura)"/>
+          <path d="M-17 36V5H-5V36ZM25 36V-13H37V36Z" fill="currentColor"/>
+        </g>
+        <g transform="translate(456 594)"><use class="lacre" href="#lacre"/></g>
+        <!-- Dossiê de prestação de contas -->
+        <g transform="translate(333 319) rotate(-10)">
+          <rect x="-88" y="-94" width="186" height="222" rx="6" fill="#0d1b2e"/>
+          <path d="M-78-103H96V120H-78Q-91 120-91 108V-91Z" fill="white"/>
+          <path d="M-77 115H96M-77 110H96M-77 105H96M92 100L96 120" stroke-width="1"/>
+          <path d="M-91 108V-110Q-91-121-78-121H86V97H-78Q-91 97-91 108Z" fill="url(#capa)" stroke="#0d1b2e"/>
+          <path d="M-69-120V97M-64-120V97M-90-89H-69M-90-84H-69M-90 61H-69M-90 66H-69M-53-110H75V86H-53Z" stroke="#91acd7" stroke-width="1.5"/>
+          <path d="M-34-81H56M-19-68H41M-26 57H48" stroke="white" stroke-width="4"/>
+          <g transform="translate(11 -5)" stroke="white">
+            <circle r="48" stroke-width="1"/>
+            <circle r="40" stroke-dasharray="1.5 2.07" stroke-width="11"/>
+            <circle r="33" stroke-width="1"/>
+            <g transform="scale(1.16)"><use class="lacre" href="#lacre" stroke="#1e3a7b"/></g>
           </g>
         </g>
       </svg>
       <div class="fatos">
         <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>Dados isolados por órgão no banco</span>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M3 6h18M6 6l-4 9a5 5 0 0 0 8 0L6 6Zm12 0-4 9a5 5 0 0 0 8 0L18 6ZM2 15h8m4 0h8M8 21h8"/></svg>Segregação de funções na aprovação</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h6v6H4zM14 15h6v6h-6zM7 9v9h4M17 15V6h-4"/></svg>Segregação de funções na aprovação</span>
         <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 6 0l4-4a4.25 4.25 0 0 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.25 4.25 0 0 0 6 6l2-2"/></svg>Trilha de auditoria encadeada por hash</span>
       </div>
     </div>
     <div class="palco">
       <div class="int janela">
-        <div class="barra"><span>Início do órgão, Secretaria Municipal de Obras</span></div>
+        <div class="barra"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4h20v16H2zM8 4v16M11 9h8m-8 4h5"/></svg><span>Início do órgão, Secretaria Municipal de Obras</span></div>
         <img src="site/painel.webp" width="1800" height="1000" alt="Painel do CicloGov com contratos vigentes, valor sob fiscalização, medições aprovadas, alertas de vencimento e gráfico de valor medido por mês">
       </div>
     </div>
@@ -95,9 +153,6 @@
         <div class="fase">
           <dt>
             <span class="marco" aria-hidden="true"></span>
-            <svg class="trecho" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <line class="trecho-vertical" x1="50" y1="0" x2="50" y2="100"/>
-            </svg>
             Antes da licitação: plano anual
           </dt>
           <dd>Plano de contratações anual por exercício (art. 12, VII), com importação do plano já publicado no PNCP, classe de risco por item e relatório de risco versionado.</dd>
@@ -105,9 +160,6 @@
         <div class="fase">
           <dt>
             <span class="marco" aria-hidden="true"></span>
-            <svg class="trecho trecho-externo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <line class="trecho-vertical" x1="50" y1="0" x2="50" y2="100"/>
-            </svg>
             1. Fase preparatória
           </dt>
           <dd>Em sequência obrigatória: documento de formalização da demanda, pesquisa de preços, estudo técnico preliminar e termo de referência, e minuta de edital, em Word (ABNT) e Markdown. É o conteúdo que o art. 18 pede: necessidade fundamentada em estudo técnico, definição do objeto, orçamento estimado e edital.</dd>
@@ -115,9 +167,6 @@
         <div class="fase fase-externa">
           <dt>
             <span class="marco" aria-hidden="true"></span>
-            <svg class="trecho trecho-externo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <line class="trecho-vertical" x1="50" y1="0" x2="50" y2="100"/>
-            </svg>
             2 a 6. Da divulgação do edital à fase recursal
           </dt>
           <dd>A publicação e a sessão pública acontecem no portal de compras que o órgão já usa, de preferência na forma eletrônica (art. 17, § 2º). O CicloGov não conduz a sessão: registra a licitação e o resultado e confere com o PNCP os contratos que o órgão publicou.</dd>
@@ -125,9 +174,6 @@
         <div class="fase">
           <dt>
             <span class="marco" aria-hidden="true"></span>
-            <svg class="trecho" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <line class="trecho-vertical" x1="50" y1="0" x2="50" y2="100"/>
-            </svg>
             7. Homologação e contrato
           </dt>
           <dd>Contrato gerado a partir da licitação homologada (art. 71, IV), ligado ao item do plano, ao processo e às medições. O RadarCompras aponta sinais de risco, como preço acima da média de itens iguais no órgão, para revisão humana.</dd>
@@ -135,9 +181,6 @@
         <div class="fase">
           <dt>
             <span class="marco" aria-hidden="true"></span>
-            <svg class="trecho" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <line class="trecho-vertical" x1="50" y1="0" x2="50" y2="100"/>
-            </svg>
             Execução e fiscalização
           </dt>
           <dd>Medições com saldo por item, glosas, termos de recebimento provisório e definitivo, relatório de fiscalização, notificação ao contratado, equipe de fiscalização com minuta de portaria, garantia com alerta de vencimento, IMR com sugestão de glosa, cronograma físico-financeiro com curva S, diário de obra e checklist de encerramento. Confere o limite de aditivos (art. 125), apoia a prorrogação de contratos contínuos (art. 107) e verifica sanções (arts. 156 e 157).</dd>
@@ -153,7 +196,7 @@
     </div>
   </section>
 
-  <section class="bloco borda problema">
+  <section class="bloco problema">
     <div class="int">
       <p class="rot">O problema</p>
       <h2>A fiscalização ainda vive em planilha, e o tribunal pede prova.</h2>
@@ -165,7 +208,7 @@
     </div>
   </section>
 
-  <section class="bloco borda" id="ciclo">
+  <section class="bloco" id="ciclo">
     <div class="int">
       <p class="rot">Fiscalize · Contratos e medições</p>
       <h2>O ciclo inteiro do contrato, num lugar só.</h2>
@@ -186,22 +229,22 @@
     </div>
   </section>
 
-  <section class="bloco borda" id="recursos">
+  <section class="bloco" id="recursos">
     <div class="int">
       <p class="rot">Recursos</p>
       <h2>O que o fiscal usa no dia a dia.</h2>
       <dl class="recursos">
-        <div><dt>Importação do PNCP</dt><dd>Busca os contratos do órgão pelo CNPJ e traz os dados públicos sem redigitação.</dd></div>
-        <div><dt>Saldo por item</dt><dd>Cada medição abate do item contratado. O sistema recusa medir além do saldo.</dd></div>
-        <div><dt>Evidências com hash</dt><dd>PDF, Word, TXT, PNG e JPG recebem SHA-256 no envio. Qualquer troca muda o hash.</dd></div>
-        <div><dt>Ocorrências em campo</dt><dd>Registro com foto e geolocalização, ligado ao contrato e ao item.</dd></div>
-        <div><dt>Mapa de obras</dt><dd>As obras do órgão no mapa, com situação e medições de cada uma.</dd></div>
-        <div><dt>Portal do fornecedor</dt><dd>A empresa contratada acompanha os próprios contratos pelo CNPJ, só para leitura.</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15v5h16v-5M12 2v13m-5-5 5 5 5-5"/></svg>Importação do PNCP</dt><dd>Busca os contratos do órgão pelo CNPJ e traz os dados públicos sem redigitação.</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v16H3zM3 10h18M9 10v10m4-5h4"/></svg>Saldo por item</dt><dd>Cada medição abate do item contratado. O sistema recusa medir além do saldo.</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h8l3 3h6v13H3V4zm8 7-2 6m6-6-2 6m-5-4h8m-9 2h8"/></svg>Evidências com hash</dt><dd>PDF, Word, TXT, PNG e JPG recebem SHA-256 no envio. Qualquer troca muda o hash.</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>Ocorrências em campo</dt><dd>Registro com foto e geolocalização, ligado ao contrato e ao item.</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></svg>Mapa de obras</dt><dd>As obras do órgão no mapa, com situação e medições de cada uma.</dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4h20v16H2ZM2 9h20m-15 0v11m4-7h7m-7 3h4"/></svg>Portal do fornecedor</dt><dd>A empresa contratada acompanha os próprios contratos pelo CNPJ, só para leitura.</dd></div>
       </dl>
     </div>
   </section>
 
-  <section class="bloco borda" id="prova">
+  <section class="bloco" id="prova">
     <div class="int duas">
       <div>
         <p class="rot">Prova</p>
@@ -239,7 +282,7 @@
     </div>
   </section>
 
-  <section class="bloco escuro" id="seguranca">
+  <section class="bloco" id="seguranca">
     <div class="int">
       <p class="rot">Segurança</p>
       <h2>Cada órgão enxerga só o que é seu, por regra do banco.</h2>
@@ -269,13 +312,12 @@
 
 <footer>
   <div class="int">
-    <span>CicloGov, da LS AGI Brasil.</span>
+    <span><span class="assinatura">CicloGov</span>, da LS AGI Brasil.</span>
     <span>Contato: <a href="mailto:lslicitacoes22@gmail.com">lslicitacoes22@gmail.com</a></span>
   </div>
 </footer>
 
 <script src="site/vendor/gsap.min.js" defer></script>
-<script src="site/vendor/ScrollTrigger.min.js" defer></script>
 <script src="site/movimento.js" defer></script>
 </body>
 </html>
