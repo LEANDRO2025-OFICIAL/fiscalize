@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar trilha de auditoria | CicloGov</title>
+<meta name="description" content="Confira, no seu navegador e sem enviar nada, se a trilha de auditoria exportada do CicloGov foi alterada.">
+<meta name="theme-color" content="#0d1b2e">
+<link rel="stylesheet" href="../site/site.css">
+<link rel="stylesheet" href="verificar.css">
+</head>
+<body>
+<header class="topo">
+  <div class="int">
+    <a class="marca" href="../">CicloGov</a>
+    <nav aria-label="Principal"><a class="lk" href="../#seguranca">Segurança</a></nav>
+  </div>
+</header>
+<main class="int verificar">
+  <p class="rot">Prova de integridade sem confiar no fornecedor</p>
+  <h1>Verificar a trilha de auditoria</h1>
+  <p class="lead">Escolha o arquivo exportado em <strong>Auditoria &gt; Exportar trilha (.jsonl)</strong>. A conferência roda inteira neste navegador, em WebAssembly compilado de Rust: o arquivo não é enviado a lugar nenhum. Cada evento tem o hash do anterior; se um único caractere mudar, a verificação aponta o evento.</p>
+
+  <form id="form" class="painel">
+    <label>Arquivo da trilha (.jsonl)<input type="file" id="arquivo" accept=".jsonl,.json,.txt" required></label>
+    <label>Âncora (opcional): o "Hash do último evento do órgão" impresso num dossiê antigo
+      <input type="text" id="ancora" inputmode="latin" autocomplete="off" spellcheck="false" pattern="[0-9a-fA-F]{64}" placeholder="64 caracteres hexadecimais"></label>
+    <button class="btn btn-pri" type="submit">Verificar</button>
+    <p class="exemplos">Sem arquivo? Use um exemplo fictício: <button type="button" class="link" data-exemplo="exemplo-integra.jsonl">trilha íntegra</button> ou <button type="button" class="link" data-exemplo="exemplo-adulterada.jsonl">trilha com a glosa da 1ª medição apagada</button>.</p>
+  </form>
+
+  <output id="resultado" class="resultado" aria-live="polite"></output>
+
+  <section class="notas">
+    <h2>O que a verificação prova</h2>
+    <p><strong>Sem âncora</strong>, prova que a trilha é coerente: nenhum evento alterado, apagado, repetido ou fora de ordem em relação aos vizinhos.</p>
+    <p><strong>Com âncora</strong>, prova também que nada anterior ao dossiê foi reescrito, mesmo por quem controla o banco de dados. Guarde o hash do dossiê fora do sistema (no processo, no controle interno ou no TCE).</p>
+    <p>Para conferir sem navegador, há o mesmo verificador como programa para Windows e Linux. Pergunte na demonstração.</p>
+  </section>
+</main>
+<script src="verificar.js"></script>
+</body>
+</html>
