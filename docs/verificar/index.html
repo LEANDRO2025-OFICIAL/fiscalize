@@ -26,8 +26,10 @@
     <label>Arquivo da trilha (.jsonl)<input type="file" id="arquivo" accept=".jsonl,.json,.txt" required></label>
     <label>Âncora (opcional): o "Hash do último evento do órgão" impresso num dossiê antigo
       <input type="text" id="ancora" inputmode="latin" autocomplete="off" spellcheck="false" pattern="[0-9a-fA-F]{64}" placeholder="64 caracteres hexadecimais"></label>
+    <label>Evidências (opcional): fotos, laudos e anexos para conferir se são os mesmos registrados na trilha
+      <input type="file" id="evidencias" multiple></label>
     <button class="btn btn-pri" type="submit">Verificar</button>
-    <p class="exemplos">Sem arquivo? Use um exemplo fictício: <button type="button" class="link" data-exemplo="exemplo-integra.jsonl">trilha íntegra</button> ou <button type="button" class="link" data-exemplo="exemplo-adulterada.jsonl">trilha com a glosa da 1ª medição apagada</button>.</p>
+    <p class="exemplos">Sem arquivo? Use um exemplo fictício: <button type="button" class="link" data-exemplo="exemplo-integra.jsonl" data-evidencia="evidencia-exemplo.txt">trilha íntegra com o laudo anexado</button> ou <button type="button" class="link" data-exemplo="exemplo-adulterada.jsonl">trilha com a glosa da 1ª medição apagada</button>.</p>
   </form>
 
   <output id="resultado" class="resultado" aria-live="polite"></output>
@@ -36,6 +38,7 @@
     <h2>O que a verificação prova</h2>
     <p><strong>Sem âncora</strong>, prova que a trilha é coerente: nenhum evento alterado, apagado, repetido ou fora de ordem em relação aos vizinhos.</p>
     <p><strong>Com âncora</strong>, prova também que nada anterior ao dossiê foi reescrito, mesmo por quem controla o banco de dados. Guarde o hash do dossiê fora do sistema (no processo, no controle interno ou no TCE).</p>
+    <p><strong>Com evidências</strong>, prova que cada foto ou laudo é o mesmo arquivo registrado no sistema: basta um byte diferente para aparecer como "não consta". Baixe o <a href="evidencia-exemplo.txt" download>laudo fictício</a>, altere uma letra e confira de novo.</p>
     <p>Para conferir sem navegador, há o mesmo verificador como programa para Windows e Linux. Pergunte na demonstração.</p>
   </section>
 </main>

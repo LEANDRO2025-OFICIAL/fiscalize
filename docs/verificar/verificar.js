@@ -5,15 +5,31 @@
   const rotulo = ["Íntegra", "Quebrada", "Não foi possível verificar"];
   const motor = WebAssembly.instantiateStreaming(fetch("verificar-trilha.wasm"), {}).then((r) => r.instance.exports);
 
-  async function verificar(texto) {
-    const w = await motor;
-    const b = new TextEncoder().encode(texto + "\0" + document.getElementById("ancora").value.trim());
+  const chamar = (w, fn, texto) => {
+    const b = new TextEncoder().encode(texto);
     const p = w.alocar(b.length);
     new Uint8Array(w.memory.buffer, p, b.length).set(b);
-    const c = w.verificar(p, b.length);
-    const msg = new TextDecoder().decode(new Uint8Array(w.memory.buffer, w.saida_ptr(), w.saida_tam()));
+    const c = w[fn](p, b.length);
+    return [c, new TextDecoder().decode(new Uint8Array(w.memory.buffer, w.saida_ptr(), w.saida_tam()))];
+  };
+  const hex = (buf) => Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, "0")).join("");
+
+  // Evidências só são conferidas se a cadeia estiver íntegra; o SHA-256 é calculado aqui, nada é enviado.
+  async function verificar(texto, evidencias = []) {
+    const w = await motor;
+    let titulo, [c, msg] = chamar(w, "verificar", texto + "\0" + document.getElementById("ancora").value.trim());
+    if (c === 0 && evidencias.length) {
+      const reg = new Map(chamar(w, "arquivos", texto)[1].split("\n").filter(Boolean).map((l) => l.split(" ")));
+      const linhas = await Promise.all(evidencias.map(async (f) => {
+        const n = reg.get(hex(await crypto.subtle.digest("SHA-256", await f.arrayBuffer())));
+        return n ? `CONFERE  ${f.name} (evento nº ${n})` : `NÃO CONSTA  ${f.name}`;
+      }));
+      const faltam = linhas.filter((l) => l.startsWith("NÃO")).length;
+      if (faltam) [c, titulo] = [1, "Trilha íntegra, mas há evidência que não consta"];
+      msg += `\n\nEvidências: ${evidencias.length - faltam} de ${evidencias.length} constam na trilha.\n${linhas.join("\n")}`;
+    }
     saida.dataset.codigo = String(c);
-    saida.textContent = `${rotulo[c] ?? "Erro"}\n${msg}`;
+    saida.textContent = `${titulo ?? rotulo[c] ?? "Erro"}\n${msg}`;
   }
 
   const falhar = () => { saida.dataset.codigo = "2"; saida.textContent = "Não foi possível carregar o verificador neste navegador."; };
@@ -23,9 +39,16 @@
     const f = document.getElementById("arquivo").files[0];
     if (!f) return;
     if (f.size > 200 * 1024 * 1024) { saida.dataset.codigo = "2"; saida.textContent = "Arquivo grande demais para o navegador; use o programa."; return; }
-    verificar(await f.text()).catch(falhar);
+    const anexos = [...document.getElementById("evidencias").files];
+    if (anexos.some((x) => x.size > 200 * 1024 * 1024)) { saida.dataset.codigo = "2"; saida.textContent = "Evidência grande demais para o navegador; use o programa."; return; }
+    verificar(await f.text(), anexos).catch(falhar);
   });
   for (const b of document.querySelectorAll("[data-exemplo]")) {
-    b.addEventListener("click", () => fetch(b.dataset.exemplo).then((r) => r.text()).then(verificar).catch(falhar));
+    b.addEventListener("click", async () => {
+      try {
+        const ev = b.dataset.evidencia ? [new File([await (await fetch(b.dataset.evidencia)).blob()], b.dataset.evidencia)] : [];
+        await verificar(await (await fetch(b.dataset.exemplo)).text(), ev);
+      } catch { falhar(); }
+    });
   }
 })();
