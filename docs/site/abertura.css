@@ -22,7 +22,7 @@
 .cena-acoes a:hover { transform: translateY(-2px); background: var(--cena-acento); border-color: var(--cena-acento); color: var(--cena-fundo); }
 .palco3d :focus-visible { outline: 3px solid var(--cena-acento); outline-offset: 4px; }
 
-html.cena-mov .palco3d { height: calc(var(--passos, 4) * 135vh); }
+html.cena-mov .palco3d { height: calc(var(--passos, 4) * 100vh); }
 html.cena-mov .palco3d-fixo { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: clip; }
 html.cena-mov .fala { position: absolute; inset: var(--cena-topo, 80px) 0 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 0; padding-block: 20px 40px; will-change: transform, opacity; }
 html.cena-mov .fala:not(.fala-abre) { opacity: 0; }
