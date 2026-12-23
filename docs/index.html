@@ -13,6 +13,7 @@
 <link rel="icon" href="site/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="site/fontes/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/menu.css">
 <link rel="stylesheet" href="site/abertura.css">
 <script src="site/endereco.js" defer></script>
 <script src="site/cena3d.js" defer></script>
@@ -24,7 +25,8 @@
 <header class="topo" id="topo">
   <div class="int">
     <a class="marca" href="#">CicloGov</a>
-    <nav aria-label="Principal">
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="menu" aria-label="Principal">
       <a class="lk" href="#minuto">O que é</a>
       <a class="lk" href="#etapas">Etapas</a>
       <a class="lk" href="#produtos">Qual escolher</a>
@@ -334,6 +336,7 @@
 
 <script src="assets/vendor/gsap.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="site/menu.js" defer></script>
 <script src="site/movimento.js" defer></script>
 </body>
 </html>
