@@ -1,0 +1,57 @@
+:root { --sobe: var(--papel); --cena-fundo: #07152b; --cena-texto: #c9d8ef; --cena-acento: #9fc0ff; --cena-topo: 81px; --passos: 5; }
+
+/* Abertura em cena presa, com os textos trocando no ritmo da rolagem. Cores vêm das variáveis --cena-*. */
+.palco3d { position: relative; background: var(--cena-fundo); color: #f3f6f8; }
+.palco3d-fixo { position: relative; }
+.palco3d-tela { position: absolute; inset: 0; width: 100%; height: 100vh; height: 100lvh; display: block; opacity: 0; transition: opacity 1.1s; }
+.palco3d-tela[hidden] { display: none; }
+.cena-pronta .palco3d-tela { opacity: 1; }
+/* Véu só onde o texto fica */
+.palco3d-fixo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--cena-fundo) 24%, color-mix(in srgb, var(--cena-fundo) 78%, transparent) 42%, transparent 60%), linear-gradient(0deg, var(--cena-fundo), transparent 26%); }
+.fala { position: relative; z-index: 1; width: min(100% - 2 * clamp(20px, 5vw, 80px), 1360px); margin-inline: auto; padding-block: 48px; }
+.fala-abre { min-height: calc(100vh - 80px); display: flex; flex-direction: column; justify-content: center; }
+.palco3d .fala :is(h1, h2) { margin: 0; color: #fff; font-family: var(--serifa); font-weight: 600; text-wrap: balance; }
+.palco3d .fala h1 { font-size: clamp(36px, 4.3vw, 76px); line-height: 1.02; letter-spacing: -.035em; max-width: min(11.2em, 47vw); }
+.palco3d .fala h2 { font-size: clamp(36px, 4.4vw, 76px); line-height: 1.02; letter-spacing: -.035em; max-width: min(9.6em, 42vw); }
+.palco3d .fala p { margin: 24px 0 0; max-width: min(33em, 38vw); color: var(--cena-texto); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; }
+.palco3d .fala .cena-publico { margin: 0 0 20px; color: var(--cena-acento); font-weight: 600; font-size: 16px; }
+.palco3d code { color: inherit; background: none; }
+.cena-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.cena-acoes a { display: inline-flex; align-items: center; min-height: 50px; padding: 10px 24px; border-radius: 99px; border: 1.5px solid #ffffffb0; color: #fff; font-weight: 600; text-decoration: none; transition: transform .25s, background-color .25s, color .25s; }
+.cena-acoes a:first-child { background: #fff; border-color: #fff; color: var(--cena-fundo); }
+.cena-acoes a:hover { transform: translateY(-2px); background: var(--cena-acento); border-color: var(--cena-acento); color: var(--cena-fundo); }
+.palco3d :focus-visible { outline: 3px solid var(--cena-acento); outline-offset: 4px; }
+
+html.cena-mov .palco3d { height: calc(var(--passos, 4) * 100vh); }
+html.cena-mov .palco3d-fixo { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: clip; }
+html.cena-mov .fala { position: absolute; inset: var(--cena-topo, 80px) 0 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 0; padding-block: 20px 40px; will-change: transform, opacity; }
+html.cena-mov .fala:not(.fala-abre) { opacity: 0; }
+
+/* O cabeçalho flutua sobre a cena e volta à cor do site quando ela passa */
+html.cena-mov .palco3d { margin-top: calc(var(--cena-topo, 80px) * -1); }
+html.sobre-cena :is(header.barra, header.topo) { background: linear-gradient(var(--cena-fundo) 35%, transparent) border-box no-repeat; border-color: transparent; backdrop-filter: none; }
+html.sobre-cena :is(header.barra, header.topo) :is(.marca, .marca span, nav > a:not(.menu-cta, .btn), ul a, .lk, .tema-botao, .menu-botao) { color: #fff; border-color: #ffffff40; }
+html.sobre-cena .tema-botao::before { border-color: #fff; background: linear-gradient(90deg, #fff 50%, transparent 50%); }
+html.sobre-cena :is(header.barra, header.topo) :is(.btn, .menu-cta) { background: #fff; border-color: #fff; color: var(--cena-fundo); }
+/* A primeira seção sobe como uma folha por cima da cena */
+html.cena-mov .sobe { position: relative; z-index: 2; margin-top: -40px; border-radius: 40px 40px 0 0; background-color: var(--sobe); }
+
+/* Entradas das seções e painéis que assentam com a rolagem */
+html.cena-mov .surge { opacity: 0; transform: translate3d(0, 46px, 0); transition: opacity .8s ease-out, transform 1s cubic-bezier(.16, .8, .24, 1); }
+html.cena-mov .surge.visto { opacity: 1; transform: none; }
+html.cena-mov .assenta { transform: perspective(1500px) rotateX(calc((1 - var(--p, 0)) * 24deg)) scale(calc(.88 + var(--p, 0) * .12)); transform-origin: 50% 100%; }
+
+@media (max-width: 759px), (max-aspect-ratio: 1) {
+  .palco3d-fixo::after { background: linear-gradient(0deg, var(--cena-fundo) 36%, color-mix(in srgb, var(--cena-fundo) 82%, transparent) 52%, transparent 72%); }
+  html.cena-mov .fala { justify-content: flex-end; padding-bottom: 28px; }
+  html.cena-mov .fala:last-child { padding-bottom: 64px; }
+  .palco3d .fala :is(h1, h2, p) { max-width: 36em; }
+  .palco3d .fala h1 { font-size: clamp(32px, 8.8vw, 60px); }
+  .palco3d .fala h2 { font-size: clamp(32px, 9vw, 60px); }
+  .palco3d .fala p { margin-top: 14px; font-size: 16px; line-height: 1.45; }
+  .palco3d .fala .cena-publico { margin-bottom: 12px; font-size: 15px; }
+  .cena-acoes { margin-top: 20px; gap: 10px; }
+  .cena-acoes a { min-height: 46px; padding: 8px 18px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .palco3d-tela { transition: none; } .cena-acoes a { transition: none; } }
+.hero.sobe { padding-top: 18px; }

@@ -40,27 +40,6 @@
   if (!gsap || !ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
 
-  function abertura() {
-    var fios = document.querySelectorAll('.gravura .fio');
-    var cena = gsap.timeline();
-    document.querySelectorAll('.gravura .lacre').forEach(function (lacre, i) {
-      cena.fromTo(lacre, {
-        attr: { transform: 'scale(1.42)', opacity: 0 }
-      }, {
-        attr: { transform: 'scale(1)', opacity: 1 },
-        duration: 0.22,
-        ease: 'back.out(1.5)'
-      });
-      if (fios[i]) {
-        cena.fromTo(fios[i], { attr: { 'stroke-dashoffset': 1 } }, {
-          attr: { 'stroke-dashoffset': 0 },
-          duration: i === fios.length - 1 ? 0.66 : 0.4,
-          ease: 'sine.inOut'
-        }, '-=0.06');
-      }
-    });
-  }
-
   function revelar(elemento) {
     elemento.classList.add('revelar');
     ScrollTrigger.create({
@@ -71,37 +50,51 @@
     });
   }
 
-  function selarAtos() {
-    var selos = document.querySelectorAll('.friso .selo');
-    var ultimo = selos.length - 1;
-    var estreito = window.matchMedia('(max-width: 900px) and (min-height: 600px)');
-    // No celular a gravura acompanha a lista. Nas demais telas ela se
-    // completa na entrada do painel, antes que o cabeçalho possa encobri-la.
-    var cena = gsap.timeline({
-      scrollTrigger: {
-        trigger: '.ciclo',
-        start: 'top 85%',
-        end: function () { return estreito.matches ? 'bottom 60%' : 'top 38%'; },
-        scrub: 0.25
-      }
+  // A rolagem enche a roda e troca a etapa; clicar numa etapa rola até ela.
+  function girarEtapas() {
+    var secao = document.getElementById('etapas');
+    var palco = secao.querySelector('.etapas-palco');
+    var arco = secao.querySelector('.roda-arco');
+    var centro = secao.querySelector('.roda-centro');
+    var links = Array.from(secao.querySelectorAll('.roda a'));
+    var textos = Array.from(secao.querySelectorAll('.etapa'));
+    var fim = links.length - 1;
+    var estado = { passo: 0 };
+    var atual = -1;
+
+    function desenhar() {
+      arco.style.strokeDashoffset = 8 - estado.passo;
+      var i = Math.round(estado.passo);
+      if (i === atual) return;
+      atual = i;
+      centro.textContent = i + 1;
+      links.forEach(function (link, k) {
+        link.toggleAttribute('aria-current', k === i);
+        if (k === i) link.setAttribute('aria-current', 'step');
+        link.parentNode.classList.toggle('feita', k < i);
+        textos[k].classList.toggle('ativa', k === i);
+        textos[k].classList.toggle('passou', k < i);
+      });
+    }
+
+    secao.classList.add('etapas-mov');
+    var cena = gsap.to(estado, {
+      passo: fim,
+      ease: 'none',
+      onUpdate: desenhar,
+      scrollTrigger: { trigger: palco, start: 'top 80px', end: 'bottom bottom', scrub: 0.4 }
     });
-    cena.fromTo('.tinta', { attr: { 'stroke-dashoffset': 1 } }, {
-      attr: { 'stroke-dashoffset': 0 }, duration: ultimo, ease: 'none'
-    });
-    selos.forEach(function (selo, i) {
-      cena.fromTo(selo, { attr: { opacity: 0, transform: 'scale(1.7)' } }, {
-        attr: { opacity: 1, transform: 'scale(1)' },
-        duration: i === ultimo ? 0.85 : 0.48,
-        ease: 'back.out(1.6)'
-      }, i);
-    });
-    cena.fromTo('.capa-final', { attr: { transform: 'rotate(9) scale(.48)' } }, {
-      attr: { transform: 'rotate(0) scale(.64)' },
-      duration: 1.2, ease: 'back.out(1.4)'
-    }, ultimo - 0.55);
-    cena.fromTo('.onda', { attr: { r: 0, opacity: 1 } }, {
-      attr: { r: 99, opacity: 0 }, duration: 0.8, ease: 'power1.out'
-    }, ultimo + 0.35);
+    function ir(evento) {
+      var faixa = cena.scrollTrigger;
+      evento.preventDefault();
+      window.scrollTo({ top: faixa.start + (faixa.end - faixa.start) * links.indexOf(evento.currentTarget) / fim, behavior: 'smooth' });
+    }
+    links.forEach(function (link) { link.addEventListener('click', ir); });
+    desenhar();
+    return function () {
+      secao.classList.remove('etapas-mov');
+      links.forEach(function (link) { link.removeEventListener('click', ir); link.removeAttribute('aria-current'); });
+    };
   }
 
   function contar(numero) {
@@ -124,12 +117,11 @@
     });
   }
 
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 660px)', girarEtapas);
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
     raiz.classList.add('mov');
-    abertura();
-    selarAtos();
     var blocos = document.querySelectorAll(
-      '.fatos span, .fase, .numeros div, .recursos div, .elo, .seg div, .perfil, .retrato, .trajetoria dl'
+      '.respostas > div, .tela-dupla > div, .produtos tbody tr, .elo, .seg div, .perfil, .retrato, .trajetoria dl'
     );
     blocos.forEach(revelar);
     document.querySelectorAll('.contagem').forEach(contar);
