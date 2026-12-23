@@ -1,0 +1,54 @@
+/* Menu do site: o mesmo comportamento em todos os sites da LS AGI Brasil; aqui mudam só as cores. */
+:root { --menu-fundo: white; --menu-tinta: var(--marinho); --menu-linha: var(--linha); --menu-traco: var(--azul); }
+
+.menu-botao { display: none; align-items: center; gap: 9px; font: inherit; font-size: 15px; font-weight: 500; background: none; border: 1px solid var(--menu-linha); color: var(--menu-tinta); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.menu-botao::before { content: ""; width: 15px; height: 9px; background: linear-gradient(currentColor, currentColor) 0 0 / 100% 1.6px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 1.6px no-repeat; }
+.menu-botao[aria-expanded="true"]::before { height: 1.6px; }
+.menu-botao:hover { border-color: currentColor; }
+@media (min-width: 901px) {
+  nav.menu { position: relative; isolation: isolate; }
+  nav.menu a:not(.btn) { padding: 8px 10px; margin-inline: -10px; border-radius: 8px; }
+  nav.menu a:active { scale: .96; }
+  /* A marca desliza da seção atual até o item apontado. Sem âncora em CSS, ficam a cor e o traço de sempre. */
+  @supports (anchor-name: --x) {
+    nav.menu:not(:has(a:not(.btn):is(:hover, :focus-visible))) a[aria-current]:not(.btn), nav.menu a:not(.btn):is(:hover, :focus-visible) { anchor-name: --item; }
+    nav.menu::before { content: ""; position: absolute; z-index: -1; opacity: 0; border-radius: 8px; background: color-mix(in srgb, var(--menu-tinta) 10%, transparent); }
+    nav.menu:has(a:not(.btn):is(:hover, :focus-visible, [aria-current]))::before { position-anchor: --item; inset: anchor(top) anchor(right) anchor(bottom) anchor(left); opacity: 1; }
+  }
+}
+@media (max-width: 900px) {
+  .menu-botao { display: inline-flex; }
+  nav.menu { display: none; position: absolute; top: var(--menu-topo); left: 0; right: 0; max-height: calc(100dvh - var(--menu-topo)); overflow-y: auto; overscroll-behavior: contain; flex-direction: column; align-items: stretch; gap: 0; background: var(--menu-fundo); border-bottom: 1px solid var(--menu-linha); padding: 8px 20px 18px; box-shadow: 0 18px 40px rgb(4 10 20 / .18); }
+  nav.menu.aberto { display: flex; }
+  nav.menu a { padding: 14px 10px; border-bottom: 1px solid var(--menu-linha); font-size: 16px; }
+  nav.menu a:not(.btn):is(:hover, :active) { background: color-mix(in srgb, var(--menu-tinta) 8%, transparent); }
+  nav.menu .btn { margin-top: 14px; text-align: center; border-bottom: 0; }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 19; background: rgb(4 10 20 / .55); opacity: 0; pointer-events: none; }
+  .menu-aberto body::after { opacity: 1; pointer-events: auto; }
+  .menu-aberto { overflow: hidden; }
+}
+@media (max-width: 359px) { .menu-botao::before { display: none; } }
+@media (scripting: none) { .menu-botao { display: none; } nav.menu { display: flex; flex-wrap: wrap; } }
+@media (prefers-reduced-motion: no-preference) {
+  nav.menu::before { transition: inset .24s cubic-bezier(.2, .7, .2, 1), opacity .2s; }
+  nav.menu a { transition: color .2s, background-color .2s, scale .12s; }
+  .menu-botao, .menu-botao::before { transition: border-color .2s, height .2s; }
+  body::after { transition: opacity .22s; }
+  @media (max-width: 900px) {
+    nav.menu { opacity: 0; translate: 0 -10px; transition: opacity .2s, translate .24s cubic-bezier(.2, .7, .2, 1), display .24s allow-discrete; }
+    nav.menu.aberto { opacity: 1; translate: 0 0; }
+    @starting-style { nav.menu.aberto { opacity: 0; translate: 0 -10px; } }
+  }
+}
+
+@media (max-width: 900px) {
+  :root { --menu-topo: 64px; }
+  html { scroll-padding-top: 76px; }
+  /* Sobre a cena da abertura o cabeçalho é branco; dentro do painel valem as cores do painel. */
+  nav.menu a:not(.btn) { color: var(--menu-tinta) !important; border-color: var(--menu-linha) !important; text-decoration: none; }
+  nav.menu a:not(.btn)::after { display: none; }
+  nav.menu a:not(.btn)[aria-current] { box-shadow: inset 3px 0 0 var(--menu-traco); }
+  nav.menu .btn { margin-left: 0; background: var(--menu-tinta) !important; color: var(--menu-fundo) !important; }
+}
+.topo { z-index: 20; }
+@media (max-width: 900px) { .topo .int { min-height: var(--menu-topo); } }

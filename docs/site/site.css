@@ -259,11 +259,6 @@ footer a:focus-visible { outline-color: white; box-shadow: none; }
 }
 @media (max-width: 900px) {
   :root { --margem: 6vw; }
-  html { scroll-padding-top: 16px; }
-  .topo { position: relative; }
-  .topo .int { display: block; padding-top: 20px; }
-  .topo nav { margin-top: 16px; border-top: 1px solid var(--linha); justify-content: space-between; gap: 0; }
-  .topo .btn { position: absolute; right: var(--margem); top: 15px; }
   h1 { font-size: clamp(2.1rem, 6.2vw, 3.4rem); }
   .fundador .int { grid-template-columns: 1fr; }
   .retrato { grid-area: auto; max-width: 400px; margin-block: 1rem; }
@@ -275,11 +270,7 @@ footer a:focus-visible { outline-color: white; box-shadow: none; }
 }
 @media (max-width: 600px) {
   .acervo { flex-direction: column; align-items: start; gap: .6rem; }
-  .topo .int { padding-top: 18px; }
   .marca { font-size: 1.72rem; }
-  .topo .btn { top: 13px; padding: 6px 12px; font-size: .85rem; min-height: 38px; }
-  .topo nav { margin-top: 14px; flex-wrap: wrap; column-gap: 5px; }
-  .lk { font-size: clamp(.78rem, 3.45vw, .92rem); padding-block: 10px; }
   .caixa { max-width: none; }
   h1 { font-size: clamp(1.8rem, 8.45vw, 2.8rem); }
   h2 { font-size: clamp(1.9rem, 7.6vw, 2.35rem); }
