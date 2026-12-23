@@ -32,6 +32,18 @@
     saida.textContent = `${titulo ?? rotulo[c] ?? "Erro"}\n${msg}`;
   }
 
+  // Mostra que está conferindo, trava os botões e leva a tela até o resultado.
+  const botoes = document.querySelectorAll("#form button");
+  async function conferir(tarefa) {
+    delete saida.dataset.codigo;
+    saida.textContent = "Verificando…";
+    for (const b of botoes) b.disabled = true;
+    try { await tarefa(); } catch { falhar(); }
+    for (const b of botoes) b.disabled = false;
+    saida.scrollIntoView({ block: "nearest" });
+  }
+  document.getElementById("form").addEventListener("input", () => { delete saida.dataset.codigo; saida.textContent = ""; });
+
   const falhar = () => { saida.dataset.codigo = "2"; saida.textContent = "Não foi possível carregar o verificador neste navegador."; };
 
   document.getElementById("form").addEventListener("submit", async (ev) => {
@@ -41,14 +53,12 @@
     if (f.size > 200 * 1024 * 1024) { saida.dataset.codigo = "2"; saida.textContent = "Arquivo grande demais para o navegador; use o programa."; return; }
     const anexos = [...document.getElementById("evidencias").files];
     if (anexos.some((x) => x.size > 200 * 1024 * 1024)) { saida.dataset.codigo = "2"; saida.textContent = "Evidência grande demais para o navegador; use o programa."; return; }
-    verificar(await f.text(), anexos).catch(falhar);
+    conferir(async () => verificar(await f.text(), anexos));
   });
   for (const b of document.querySelectorAll("[data-exemplo]")) {
-    b.addEventListener("click", async () => {
-      try {
-        const ev = b.dataset.evidencia ? [new File([await (await fetch(b.dataset.evidencia)).blob()], b.dataset.evidencia)] : [];
-        await verificar(await (await fetch(b.dataset.exemplo)).text(), ev);
-      } catch { falhar(); }
-    });
+    b.addEventListener("click", () => conferir(async () => {
+      const ev = b.dataset.evidencia ? [new File([await (await fetch(b.dataset.evidencia)).blob()], b.dataset.evidencia)] : [];
+      await verificar(await (await fetch(b.dataset.exemplo)).text(), ev);
+    }));
   }
 })();
