@@ -56,7 +56,7 @@
       // No modo leve, parado é parado: a cena só redesenha com a página andando e fecha com um quadro nítido.
       if (cena && (!cena.leve || andando || andava || sujo || !pintou)) {
         var fez = cena.quadro(p * (N - 1), relogio, dt, cena.leve && !andando);
-        if (fez && !pintou) { pintou = true; mexeu = t; h.classList.add('cena-pronta'); }
+        if (fez && !pintou) { pintou = true; mexeu = t; ritmo = 1; h.classList.add('cena-pronta'); }
       }
     }
     rolam.forEach(function (r) {
@@ -95,6 +95,8 @@
   window.addEventListener('scroll', mexer, { passive: true });
   d.addEventListener('visibilitychange', acordar);
   parado.addEventListener('change', modo);
+  // Placa de vídeo reiniciada: a cena volta em branco e precisa ser redesenhada mesmo com a página parada.
+  tela.addEventListener('webglcontextrestored', function () { pintou = false; requestAnimationFrame(modo); });
   new ResizeObserver(medir).observe(d.body);
   window.addEventListener('resize', medir);
   secao.addEventListener('pointermove', function (e) {
