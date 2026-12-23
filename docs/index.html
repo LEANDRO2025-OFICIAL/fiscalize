@@ -2,18 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CicloGov: a plataforma do órgão para o ciclo das contratações públicas</title>
-<meta name="description" content="CicloGov: plataforma para órgãos públicos sob a Lei 14.133/2021 da fase preparatória à fiscalização, com minutas em Word ABNT, agenda de prazos, contratos e medições no módulo Fiscalize, determinações do TCU/TCE/CGU e integração com o PNCP.">
+<title>CicloGov: a plataforma do órgão público, do planejamento da compra à prestação de contas</title>
+<meta name="description" content="O CicloGov reúne em uma plataforma o trabalho do órgão público com suas compras: planejar, elaborar documentos, pesquisar preços, licitar, contratar, fiscalizar, pagar e prestar contas. Pronto para piloto.">
 <meta property="og:title" content="CicloGov">
-<meta property="og:description" content="Planejamento, minutas, contratos, controle e integração com o PNCP em uma plataforma para órgãos públicos.">
+<meta property="og:description" content="A plataforma do órgão público para a compra inteira, do planejamento à prestação de contas.">
 <meta property="og:image" content="site/painel.webp">
-<meta name="theme-color" content="#0d1b2e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1b2e'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='700' fill='white' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#08162b">
+<link rel="icon" href="site/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="site/fontes/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/site.css">
 <link rel="stylesheet" href="site/abertura.css">
+<script src="site/endereco.js" defer></script>
 <script src="site/cena3d.js" defer></script>
 <script src="site/cena-tema.js" defer></script>
 <script src="site/abertura.js" defer></script>
@@ -24,11 +25,10 @@
   <div class="int">
     <a class="marca" href="#">CicloGov</a>
     <nav aria-label="Principal">
-      <a class="lk" href="#modulos">Fases</a>
-      <a class="lk" href="#ciclo">Como funciona</a>
-      <a class="lk" href="#prova">Prova</a>
+      <a class="lk" href="#minuto">O que é</a>
+      <a class="lk" href="#etapas">Etapas</a>
+      <a class="lk" href="#produtos">Qual escolher</a>
       <a class="lk" href="#seguranca">Segurança</a>
-      <a class="lk" href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/ciclogov.html">Produto</a>
       <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov">Pedir demonstração</a>
     </nav>
   </div>
@@ -39,197 +39,205 @@
   <div class="palco3d-fixo">
     <canvas class="palco3d-tela" aria-hidden="true"></canvas>
     <div class="fala fala-abre">
-      <p class="cena-publico">Para prefeituras, câmaras, autarquias e consórcios, sob a Lei nº 14.133/2021</p>
-      <h1>O ciclo da contratação do órgão público, com prova em cada ato.</h1>
-      <p>O CicloGov é a plataforma do órgão, do plano anual à prestação de contas: planeja as compras do ano, prepara as minutas, liga a licitação homologada ao contrato, fiscaliza a execução e responde aos órgãos de controle. Não é ferramenta para empresa licitante.</p>
-      <div class="cena-acoes"><a href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov">Pedir demonstração</a><a href="#modulos">Ver fase por fase</a></div>
+      <p class="cena-publico">Para prefeituras, câmaras, autarquias e consórcios públicos</p>
+      <h1>A compra do órgão público, do plano à prestação de contas.</h1>
+      <p>O CicloGov é a plataforma em que a equipe do órgão planeja, contrata, fiscaliza e guarda a prova de cada passo, tudo no mesmo lugar.</p>
+      <div class="cena-acoes"><a href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov">Pedir demonstração</a><a href="#minuto">Entender em um minuto</a></div>
     </div>
     <div class="fala">
-      <h2>Hoje, cada ato mora num lugar.</h2>
-      <p>A medição chega sem memória de cálculo, a foto da obra não prova nada sozinha e, no fim do contrato, alguém junta e-mails e pastas para montar o processo do tribunal.</p>
+      <h2>Hoje, cada papel mora num lugar.</h2>
+      <p>O plano está numa planilha, o edital num e-mail, a foto da obra num celular. No fim do contrato, alguém sai juntando tudo para responder ao tribunal.</p>
     </div>
     <div class="fala">
-      <h2>No CicloGov, o ciclo volta a girar.</h2>
-      <p>Plano, minutas, contrato, medição, glosa e recebimento ficam ligados. Tudo é minuta para revisão: a plataforma não assina nem protocola nada.</p>
+      <h2>No CicloGov, um passo puxa o outro.</h2>
+      <p>O pedido vira documento, a licitação vira contrato, a medição vira pagamento. Todo texto sai como minuta, para a equipe revisar e assinar.</p>
     </div>
     <div class="fala">
-      <h2>Cada registro se apoia no anterior.</h2>
-      <p>Cada evento guarda o hash do evento anterior. Se alguém alterar um registro antigo, a verificação aponta o ponto exato.</p>
+      <h2>Quem mexeu, quando e em quê.</h2>
+      <p>Cada registro fica preso ao anterior. Se alguém alterar um registro antigo, a verificação mostra o ponto exato.</p>
     </div>
     <div class="fala">
-      <h2>E o dossiê sai pronto para conferir.</h2>
-      <p>Um PDF para o Tribunal de Contas, com evidências e trilha.</p>
-      <div class="cena-acoes"><a href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov">Pedir demonstração</a><a href="#prova">Ver a trilha de auditoria</a></div>
+      <h2>E o dossiê do contrato já está montado.</h2>
+      <p>Um PDF com as medições, as evidências e o histórico, para a equipe conferir antes de enviar.</p>
+      <div class="cena-acoes"><a href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov">Pedir demonstração</a><a href="#etapas">Ver as oito etapas</a></div>
     </div>
   </div>
 </section>
-  <section class="hero sobe">
+  <section class="bloco minuto sobe" id="minuto">
     <div class="int">
-      <div class="fatos">
-        <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>Dados isolados por órgão no banco</span>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h6v6H4zM14 15h6v6h-6zM7 9v9h4M17 15V6h-4"/></svg>Segregação de funções na aprovação</span>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 6 0l4-4a4.25 4.25 0 0 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4.25 4.25 0 0 0 6 6l2-2"/></svg>Trilha de auditoria encadeada por hash</span>
-      </div>
-    </div>
-    <div class="palco">
-      <div class="int janela assenta" data-rola>
-        <div class="barra"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4h20v16H2zM8 4v16M11 9h8m-8 4h5"/></svg><span>Início do órgão, Secretaria Municipal de Obras</span></div>
-        <img src="site/painel.webp" width="1800" height="1000" alt="Painel do CicloGov com contratos vigentes, valor sob fiscalização, medições aprovadas, alertas de vencimento e gráfico de valor medido por mês">
-      </div>
-    </div>
-  </section>
-
-  <section class="bloco fases" id="modulos">
-    <div class="int">
-      <div class="cabecalho-fases">
-        <h2>Onde o CicloGov entra em cada fase</h2>
-        <p class="lead">A Lei 14.133/2021 divide a licitação em sete fases (art. 17): preparatória, divulgação do edital, apresentação de propostas e lances, julgamento, habilitação, recursal e homologação. Antes vem o plano anual; depois, o contrato. O CicloGov cobre o que é trabalho interno do órgão e diz com clareza o que acontece fora dele. Tudo é minuta: a plataforma redige para revisão e não assina nem protocola nada.</p>
-      </div>
-      <dl class="linha-fases">
-        <div class="fase">
-          <dt>
-            <span class="marco" aria-hidden="true"></span>
-            Antes da licitação: plano anual
-          </dt>
-          <dd>Plano de contratações anual por exercício (art. 12, VII), com importação do plano já publicado no PNCP, classe de risco por item e relatório de risco versionado.</dd>
+      <h2>O CicloGov em um minuto</h2>
+      <dl class="respostas">
+        <div>
+          <dt>O que é</dt>
+          <dd class="grande">Um sistema em que o órgão público acompanha cada compra do começo ao fim, sem trocar de planilha a cada etapa.</dd>
         </div>
-        <div class="fase">
-          <dt>
-            <span class="marco" aria-hidden="true"></span>
-            1. Fase preparatória
-          </dt>
-          <dd>Em sequência obrigatória: documento de formalização da demanda, pesquisa de preços, estudo técnico preliminar e termo de referência, e minuta de edital, em Word (ABNT) e Markdown. É o conteúdo que o art. 18 pede: necessidade fundamentada em estudo técnico, definição do objeto, orçamento estimado e edital.</dd>
+        <div>
+          <dt>Para quem</dt>
+          <dd>Prefeituras, câmaras, autarquias e consórcios. Usam o setor de compras, o agente de contratação, os gestores e fiscais de contrato e o controle interno.</dd>
         </div>
-        <div class="fase fase-externa">
-          <dt>
-            <span class="marco" aria-hidden="true"></span>
-            2 a 6. Da divulgação do edital à fase recursal
-          </dt>
-          <dd>A publicação e a sessão pública acontecem no portal de compras que o órgão já usa, de preferência na forma eletrônica (art. 17, § 2º). O CicloGov não conduz a sessão: registra a licitação e o resultado e confere com o PNCP os contratos que o órgão publicou.</dd>
+        <div>
+          <dt>O que muda na rotina</dt>
+          <dd>
+            <ul class="muda">
+              <li class="muda-topo"><span>Hoje</span><span>Com o CicloGov</span></li>
+              <li><span>Digitar o mesmo objeto em cada documento</span><strong>O dado entra uma vez e segue adiante</strong></li>
+              <li><span>Descobrir na última hora que o contrato venceu</span><strong>O aviso chega antes do vencimento</strong></li>
+              <li><span>Remontar o processo quando o tribunal pede</span><strong>O dossiê se forma durante o contrato</strong></li>
+            </ul>
+          </dd>
         </div>
-        <div class="fase">
-          <dt>
-            <span class="marco" aria-hidden="true"></span>
-            7. Homologação e contrato
-          </dt>
-          <dd>Contrato gerado a partir da licitação homologada (art. 71, IV), ligado ao item do plano, ao processo e às medições. O RadarCompras aponta sinais de risco, como preço acima da média de itens iguais no órgão, para revisão humana.</dd>
+        <div>
+          <dt>O que não faz</dt>
+          <dd>
+            <ul class="nao">
+              <li>Não assina, não publica e não protocola documentos. Tudo que gera é minuta para revisão.</li>
+              <li>Não conduz a sessão pública da licitação.</li>
+              <li>Não movimenta dinheiro nem substitui o sistema contábil.</li>
+              <li>Não decide pela equipe. Aponta, e uma pessoa resolve.</li>
+            </ul>
+          </dd>
         </div>
-        <div class="fase">
-          <dt>
-            <span class="marco" aria-hidden="true"></span>
-            Execução e fiscalização
-          </dt>
-          <dd>Medições com saldo por item, glosas, termos de recebimento provisório e definitivo, relatório de fiscalização, notificação ao contratado, equipe de fiscalização com minuta de portaria, garantia com alerta de vencimento, IMR com sugestão de glosa, cronograma físico-financeiro com curva S, diário de obra e checklist de encerramento. Confere o limite de aditivos (art. 125), apoia a prorrogação de contratos contínuos (art. 107) e verifica sanções (arts. 156 e 157).</dd>
-        </div>
-        <div class="fase">
-          <dt>
-            <span class="marco" aria-hidden="true"></span>
-            Controle e prestação de contas
-          </dt>
-          <dd>Determinações do TCU, do TCE, da CGU e da auditoria interna com responsável, prazo e evidências; painel do ciclo, alertas, agenda de prazos em .ics, relatório gerencial mensal, planilha orçamentária com curva ABC e dossiê do contrato para o Tribunal de Contas.</dd>
+        <div>
+          <dt>Em que ponto está</dt>
+          <dd>Pronto para piloto. Buscamos órgãos que queiram testar com os próprios contratos e dizer o que falta.</dd>
         </div>
       </dl>
     </div>
   </section>
 
-  <section class="bloco problema">
-    <div class="int">
-      <p class="rot">O problema</p>
-      <h2>A fiscalização ainda vive em planilha, e o tribunal pede prova.</h2>
-      <div class="numeros">
-        <div><strong>A medição chega sem memória de cálculo.</strong><p>O fiscal aprova um valor sem saldo por item e descobre o estouro só no aditivo.</p></div>
-        <div><strong>A foto da obra não prova nada sozinha.</strong><p>Sem data, local e hash, uma evidência pode ser trocada sem que ninguém perceba.</p></div>
-        <div><strong>A prestação de contas é reconstruída.</strong><p>No fim do contrato, alguém junta e-mails e pastas para montar o processo do tribunal.</p></div>
-      </div>
+  <section class="etapas" id="etapas">
+    <div class="int etapas-abre">
+      <h2>Oito etapas, uma compra só</h2>
+      <p class="lead">Escolha uma etapa para ver a dúvida que ela resolve, o que a plataforma faz e o que sai pronto.</p>
     </div>
-  </section>
-
-  <section class="bloco" id="ciclo">
-    <div class="int">
-      <p class="rot">Contratos e medições</p>
-      <h2>O ciclo inteiro do contrato, num lugar só.</h2>
-      <ol class="ciclo" id="lista-ciclo">
-        <li><h3>Contrato</h3><p>Cadastro manual ou importado do PNCP, com itens e quantidades.</p></li>
-        <li><h3>Designação</h3><p>Fiscal e gestor designados, com segregação de funções.</p></li>
-        <li><h3>Medição</h3><p>Valor por item, conferido contra o saldo contratado.</p></li>
-        <li><h3>Glosa</h3><p>Desconto com motivo registrado e valor líquido calculado.</p></li>
-        <li><h3>Recebimento</h3><p>Aprovação por quem não mediu e termo de recebimento.</p></li>
-        <li><h3>Dossiê</h3><p>PDF para o Tribunal de Contas, com evidências e trilha.</p></li>
-      </ol>
-      <div class="medicoes">
-        <div class="friso" aria-hidden="true">
-          <svg viewBox="0 0 760 200" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" focusable="false">
-            <defs>
-              <path id="percurso" pathLength="1" d="M66 120 Q122 25 187 78 T307 117 T427 78 T547 117 Q610 157 683 98"/>
-            </defs>
-            <use href="#percurso" stroke="#adc5ea" stroke-dasharray=".006 .009"/>
-            <use class="tinta" href="#percurso" stroke="#9de5cb" stroke-width="5"/>
-            <g transform="translate(66 120) rotate(-10) scale(.66)">
-              <use href="#folha"/>
-              <path d="M-40-24H40M-40-10H40M-40 4H14M-40 32H4"/>
-              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
-            </g>
-            <g transform="translate(187 78) rotate(7) scale(.66)">
-              <use href="#folha"/>
-              <circle cy="-12" r="13"/>
-              <path d="M-25 27Q-25-6 0 4Q25-6 25 27ZM-36 43H36"/>
-              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
-            </g>
-            <g transform="translate(307 117) rotate(-6) scale(.66)">
-              <use href="#folha"/>
-              <path d="M-40 37V14H-22V37ZM-9 37V-8H9V37ZM22 37V-28H40V37Z" fill="#aac1e4"/>
-              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
-            </g>
-            <g transform="translate(427 78) rotate(9) scale(.66)">
-              <use href="#folha"/>
-              <path d="M-40-22H40M-40-9H20M-40 5H40M-40 32H-9"/>
-              <path d="M9 32H34" stroke-width="7"/>
-              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
-            </g>
-            <g transform="translate(547 117) rotate(-8) scale(.66)">
-              <use href="#folha"/>
-              <path d="M-29-3L-9 17L30-22" stroke="#09654e" stroke-width="8"/>
-              <path d="M-32 36H32"/>
-              <g transform="translate(48 48)"><use class="selo" href="#lacre"/></g>
-            </g>
-            <g transform="translate(683 98)">
-              <g class="capa-final" transform="rotate(0) scale(.64)">
-                <use href="#dossie"/>
-                <g transform="translate(11 -5) scale(1.16)"><use class="selo" href="#lacre"/></g>
-              </g>
-              <circle class="onda" cx="7" cy="-3" r="0" stroke="#9de5cb"/>
-            </g>
+    <div class="etapas-palco">
+      <div class="int etapas-quadro">
+        <nav class="roda" aria-label="Etapas da contratação">
+          <svg viewBox="0 0 400 400" fill="none" aria-hidden="true" focusable="false">
+            <circle cx="200" cy="200" r="190" stroke="#2b4a78" stroke-width="2"/>
+            <g transform="rotate(-90 200 200)"><circle class="roda-arco" cx="200" cy="200" r="190" pathLength="8" stroke="#b2d1fb" stroke-width="7"/></g>
           </svg>
+          <p class="roda-centro" aria-hidden="true">1</p>
+          <ol>
+          <li><a href="#etapa-planejar">Planejar</a></li>
+          <li><a href="#etapa-documentos">Elaborar documentos</a></li>
+          <li><a href="#etapa-precos">Pesquisar preços</a></li>
+          <li><a href="#etapa-licitar">Licitar</a></li>
+          <li><a href="#etapa-contratar">Contratar</a></li>
+          <li><a href="#etapa-fiscalizar">Fiscalizar</a></li>
+          <li><a href="#etapa-pagar">Pagar</a></li>
+          <li><a href="#etapa-contas">Prestar contas</a></li>
+          </ol>
+        </nav>
+        <div class="etapas-textos">
+        <article class="etapa" id="etapa-planejar">
+          <h3><span>1 de 8</span> Planejar</h3>
+          <p class="duvida">O que vamos comprar este ano, e o que não pode atrasar?</p>
+          <h4>O que a plataforma faz</h4>
+          <p>Organiza o plano de contratações anual, aproveita o plano que o órgão já publicou no PNCP e classifica cada item pelo risco de atraso.</p>
+          <h4>O que sai pronto</h4>
+          <ul class="folhas"><li>Plano anual do exercício</li><li>Relatório de risco dos itens</li><li>Agenda de prazos</li></ul>
+        </article>
+        <article class="etapa" id="etapa-documentos">
+          <h3><span>2 de 8</span> Elaborar documentos</h3>
+          <p class="duvida">Como ir do pedido da secretaria ao edital sem digitar tudo de novo?</p>
+          <h4>O que a plataforma faz</h4>
+          <p>Recebe o objeto e monta os documentos em sequência: cada um aproveita os dados do anterior. O que falta aparece como pendência.</p>
+          <h4>O que sai pronto</h4>
+          <ul class="folhas"><li>Pedido formal da demanda</li><li>Estudo técnico preliminar</li><li>Termo de referência</li><li>Minuta de edital</li></ul>
+        </article>
+        <article class="etapa" id="etapa-precos">
+          <h3><span>3 de 8</span> Pesquisar preços</h3>
+          <p class="duvida">Este valor estimado se sustenta?</p>
+          <h4>O que a plataforma faz</h4>
+          <p>Analisa as cotações que a equipe reuniu, separa as vencidas e as muito fora da curva, e calcula por média, mediana ou menor preço.</p>
+          <h4>O que sai pronto</h4>
+          <ul class="folhas"><li>Análise com o valor estimado</li><li>Cotações excluídas, com o motivo</li><li>Plano de pesquisa</li></ul>
+        </article>
+        <article class="etapa" id="etapa-licitar">
+          <h3><span>4 de 8</span> Licitar</h3>
+          <p class="duvida">Em que pé está cada licitação?</p>
+          <h4>O que a plataforma faz</h4>
+          <p>Registra modalidade, fase, lances e vencedor. A sessão pública continua no portal de compras que o órgão já usa.</p>
+          <h4>O que sai pronto</h4>
+          <ul class="folhas"><li>Histórico da licitação</li><li>Minuta de ata de registro de preços</li><li>Dados do vencedor para o contrato</li></ul>
+        </article>
+        <article class="etapa" id="etapa-contratar">
+          <h3><span>5 de 8</span> Contratar</h3>
+          <p class="duvida">Quem cuida deste contrato, e quando ele vence?</p>
+          <h4>O que a plataforma faz</h4>
+          <p>Cria o contrato a partir da licitação, com itens, vigência, garantia e equipe de fiscalização, e avisa antes de vencer.</p>
+          <h4>O que sai pronto</h4>
+          <ul class="folhas"><li>Minuta de contrato</li><li>Minuta da portaria de gestor e fiscais</li><li>Alertas de vencimento</li></ul>
+        </article>
+        <article class="etapa" id="etapa-fiscalizar">
+          <h3><span>6 de 8</span> Fiscalizar</h3>
+          <p class="duvida">O que foi entregue é o que foi contratado?</p>
+          <h4>O que a plataforma faz</h4>
+          <p>Desconta cada medição do saldo do item e recusa o que passar do contratado. Guarda foto e local das ocorrências. Quem mede não aprova.</p>
+          <h4>O que sai pronto</h4>
+          <ul class="folhas"><li>Relatório de fiscalização</li><li>Minuta de notificação à empresa</li><li>Termos de recebimento</li></ul>
+        </article>
+        <article class="etapa" id="etapa-pagar">
+          <h3><span>7 de 8</span> Pagar</h3>
+          <p class="duvida">Quem deve receber primeiro?</p>
+          <h4>O que a plataforma faz</h4>
+          <p>Registra o ateste e a nota fiscal, organiza a fila em ordem cronológica e mostra o que passou de 30 dias. O dinheiro sai pelo sistema financeiro do órgão.</p>
+          <h4>O que sai pronto</h4>
+          <ul class="folhas"><li>Ateste da medição</li><li>Fila de pagamentos em planilha</li><li>Justificativa de mudança na ordem</li></ul>
+        </article>
+        <article class="etapa" id="etapa-contas">
+          <h3><span>8 de 8</span> Prestar contas</h3>
+          <p class="duvida">E se o tribunal pedir tudo amanhã?</p>
+          <h4>O que a plataforma faz</h4>
+          <p>Reúne documentos, evidências e histórico do contrato e acompanha as determinações dos órgãos de controle, com responsável e prazo.</p>
+          <h4>O que sai pronto</h4>
+          <ul class="folhas"><li>Dossiê do contrato em PDF</li><li>Pacote do processo</li><li>Relatório gerencial do mês</li></ul>
+        </article>
         </div>
-        <div class="figura">
-          <img src="site/medicoes.webp" width="1400" height="744" alt="Lista de medições com competência, valor bruto, glosa, valor líquido e situação" loading="lazy">
-        </div>
-        <p class="legenda">Tela de medições, com dados de demonstração.</p>
       </div>
     </div>
   </section>
 
-  <section class="bloco" id="recursos">
+  <section class="bloco telas" id="telas">
     <div class="int">
-      <p class="rot">Recursos</p>
-      <h2>O que o fiscal usa no dia a dia.</h2>
-      <dl class="recursos">
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 15v5h16v-5M12 2v13m-5-5 5 5 5-5"/></svg>Importação do PNCP</dt><dd>Busca os contratos do órgão pelo CNPJ e traz os dados públicos sem redigitação.</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18v16H3zM3 10h18M9 10v10m4-5h4"/></svg>Saldo por item</dt><dd>Cada medição abate do item contratado. A plataforma recusa medir além do saldo.</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h8l3 3h6v13H3V4zm8 7-2 6m6-6-2 6m-5-4h8m-9 2h8"/></svg>Evidências com hash</dt><dd>PDF, Word, TXT, PNG e JPG recebem SHA-256 no envio. Qualquer troca muda o hash.</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>Ocorrências em campo</dt><dd>Registro com foto e geolocalização, ligado ao contrato e ao item.</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></svg>Mapa de obras</dt><dd>As obras do órgão no mapa, com situação e medições de cada uma.</dd></div>
-        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4h20v16H2ZM2 9h20m-15 0v11m4-7h7m-7 3h4"/></svg>Portal do fornecedor</dt><dd>A empresa contratada acompanha os próprios contratos pelo CNPJ, só para leitura.</dd></div>
-      </dl>
+      <h2>É assim por dentro</h2>
+      <div class="janela assenta" data-rola>
+        <div class="barra"><span>Tela inicial, com dados fictícios</span></div>
+        <img src="site/painel.webp" width="1800" height="1000" alt="Painel do CicloGov com contratos vigentes, valor sob fiscalização, medições aprovadas, alertas de vencimento e gráfico de valor medido por mês" loading="lazy">
+      </div>
+      <div class="tela-dupla">
+        <div><h3>Cada medição mostra o que foi pedido, o que foi descontado e o que vai ser pago.</h3><p>Se a quantidade passar do saldo do contrato, a plataforma não deixa registrar.</p></div>
+        <div class="figura"><img src="site/medicoes.webp" width="1400" height="744" alt="Lista de medições com mês, valor bruto, desconto, valor líquido e situação, com dados fictícios" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco produtos" id="produtos">
+    <div class="int">
+      <h2>Qual produto é para mim?</h2>
+      <p class="lead">A LS AGI Brasil tem soluções separadas para quem compra e para quem vende. Comece pela linha que descreve você.</p>
+      <table>
+        <thead><tr><th scope="col">Se você</th><th scope="col">Escolha</th><th scope="col">O que ele faz</th></tr></thead>
+        <tbody class="do-orgao">
+          <tr class="grupo"><th colspan="3" scope="rowgroup">Trabalha no órgão público</th></tr>
+          <tr class="aqui"><td>quer cuidar da compra inteira, do plano à prestação de contas</td><th scope="row">CicloGov <small>você está aqui</small></th><td>É a plataforma do órgão, com o ciclo inteiro.</td></tr>
+          <tr><td>só precisa preparar os documentos da licitação</td><th scope="row"><a href="https://leandro2025-oficial.github.io/licitacao-14133/">CicloGov Documentos</a></th><td>É o módulo que elabora as minutas, do pedido ao edital.</td></tr>
+          <tr><td>precisa buscar recurso e orçar uma obra</td><th scope="row">ContrataGov</th><td>Cuida da captação de recurso, do orçamento de obra e do risco do plano. <a href="mailto:lslicitacoes22@gmail.com?subject=ContrataGov">Peça uma apresentação</a>.</td></tr>
+        </tbody>
+        <tbody class="da-empresa">
+          <tr class="grupo"><th colspan="3" scope="rowgroup">Tem uma empresa que vende ao governo</th></tr>
+          <tr><td>quer encontrar licitações e preparar a proposta</td><th scope="row"><a href="https://leandro2025-oficial.github.io/ls-busca/">LS Licitante</a></th><td>É outro produto, feito para a empresa. Não se mistura com os dados nem com a solução do órgão.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
   <section class="bloco" id="prova">
     <div class="int duas">
       <div>
-        <p class="rot">Prova</p>
-        <h2>Uma trilha de auditoria que não aceita retoque.</h2>
-        <p class="lead">Cada evento guarda o hash do evento anterior. Se alguém alterar um registro antigo, a corrente quebra a partir dali e a verificação aponta o ponto exato.</p>
+        <h2>Um histórico que não aceita retoque</h2>
+        <p class="lead">Cada registro carrega um código calculado a partir do anterior, como páginas numeradas de um livro costurado. Se alguém mudar uma página antiga, a costura se rompe ali e a verificação aponta onde. <a href="verificar/">Teste você mesmo no navegador</a>, com um exemplo fictício.</p>
         <div class="cadeia">
           <!-- Cada coluna da gravura representa os quatro bits de um dígito hexadecimal. -->
           <div class="elo">
@@ -257,21 +265,20 @@
       </div>
       <div>
         <div class="figura"><img src="site/trilha.webp" width="1400" height="746" alt="Trilha de auditoria com sequência, data, tipo de evento, entidade e hash de cada registro" loading="lazy"></div>
-        <p class="legenda">Trilha de auditoria, com dados de demonstração.</p>
+        <p class="legenda">Histórico de registros, com dados fictícios.</p>
       </div>
     </div>
   </section>
 
   <section class="bloco" id="seguranca">
     <div class="int">
-      <p class="rot">Segurança</p>
-      <h2>Cada órgão enxerga só o que é seu, por regra do banco.</h2>
-      <p class="lead">O isolamento não depende de um filtro no código: o próprio PostgreSQL recusa ler ou gravar linhas de outro órgão.</p>
+      <h2>Cada órgão vê só o que é seu</h2>
+      <p class="lead">A separação é feita no próprio banco de dados, que recusa ler ou gravar registros de outro órgão.</p>
       <div class="seg">
-        <div><h3>Isolamento no banco</h3><p>Row-Level Security do PostgreSQL em todas as tabelas de órgão, com testes automáticos de vazamento.</p></div>
-        <div><h3>Segregação de funções</h3><p>Quem lança a medição não a aprova. Perfis de fiscal, controle e administrador.</p></div>
-        <div><h3>Integridade</h3><p>SHA-256 em cada arquivo e em cada evento da trilha, com JSON canônico. <a href="verificar/">Verifique uma trilha no seu navegador</a>, sem enviar nada.</p></div>
-        <div><h3>LGPD</h3><p>Dados pessoais limitados ao necessário para a fiscalização, com acesso registrado.</p></div>
+        <div><h3>Dados separados</h3><p>A regra vale em todas as tabelas de órgão (Row-Level Security do PostgreSQL) e passa por testes automáticos de vazamento.</p></div>
+        <div><h3>Funções separadas</h3><p>Quem lança a medição não a aprova. Fiscal, controle e administrador têm perfis diferentes.</p></div>
+        <div><h3>Arquivos conferíveis</h3><p>Cada arquivo recebe um código único (SHA-256) no envio. Trocar a foto ou o laudo muda o código.</p></div>
+        <div><h3>Dados pessoais</h3><p>Só o necessário para a fiscalização, com acesso registrado, como pede a LGPD.</p></div>
       </div>
     </div>
   </section>
@@ -279,8 +286,8 @@
   <section class="bloco fundador" id="fundador" aria-labelledby="titulo-fundador">
     <div class="int">
       <div class="perfil">
-        <p class="rot" id="titulo-fundador">Quem está por trás</p>
-        <h2>Feito por quem vive licitação dos dois lados</h2>
+        <h2 id="titulo-fundador">Feito por quem já esteve dos dois lados da licitação</h2>
+        <p class="dois-lados">No órgão que compra e na empresa que vende.</p>
         <p class="lead">A LS AGI Brasil foi fundada por Leandro Santos, especialista em contratação pública, com nove anos de atuação na área.</p>
       </div>
       <figure class="retrato">
@@ -307,8 +314,8 @@
   <section class="bloco final">
     <div class="int caixa">
       <div>
-        <h2>Conheça o CicloGov com os contratos do seu órgão.</h2>
-        <p class="lead">Uma demonstração de <span class="contagem">30</span> minutos, com importação direta do PNCP pelo CNPJ do órgão.</p>
+        <h2>Veja o CicloGov com os contratos do seu órgão</h2>
+        <p class="lead">Uma demonstração de <span class="contagem">30</span> minutos, com os contratos que o órgão já publicou no PNCP.</p>
       </div>
       <div class="acoes">
         <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20CicloGov"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2M8 17h2"/></svg>Pedir demonstração</a>

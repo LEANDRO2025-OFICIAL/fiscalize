@@ -37,7 +37,7 @@
     objetos.push({ tipo: 'elo', cor: '#cfd8e4', tam: [2.7, 1, .09], atraso: .9, salto: 0, poses: [0, 0, 0, 0, 1].map(function (v) { return { p: [-2.02 * Math.cos(.55) + (v ? 0 : -9), k * 1.75, 2.02 * Math.sin(.55)], r: [1.5708, 0, 1.5708 - .55], e: v ? 1 : .001 }; }) });
   });
   window.LSTema = {
-    entradas: '.bloco h2',
+    entradas: '.bloco h2, .etapas-abre',
     fundo: '#07152b', brilho: '#204a90', nevoa: [16, 40], poses: 5, deriva: [.12, 1, .12, 0, 0], raio: 12, objetos: objetos,
     camera: [
       { o: [0, 4.6, 15.5], a: [0, 0, -.5], lado: .62 }, { o: [-1, .5, 14], a: [.5, 0, -3], lado: .3 }, { o: [1.5, 5.6, 15.5], a: [0, -.2, -.5], lado: .62 },
