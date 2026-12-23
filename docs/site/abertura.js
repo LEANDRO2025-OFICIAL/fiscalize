@@ -11,6 +11,9 @@
 
   var secao = d.querySelector('.palco3d'), tela = d.querySelector('.palco3d-tela'), passos = $$('.fala', secao), N = passos.length;
   var cena = null, topoCena = 0, curso = 1, alt = 1, alvo = 0, pos = 0, velho = 0, laco = 0, visivel = true, pintou = false, sujo = true, andava = false, noTopo = null;
+  // Parada a página, o movimento desacelera e para antes de 5 s (WCAG 2.2.2); rolar ou mover o mouse retoma.
+  var relogio = 8, mexeu = 0;
+  function mexer() { mexeu = performance.now(); acordar(); }
   var rolam = $$('[data-rola]').map(function (el) { return { el: el, y: 0, h: 1, v: -1 }; });
 
   // Blocos que entram com a rolagem, listados no tema de cada site.
@@ -44,6 +47,7 @@
     alvo = window.scrollY;
     pos += (alvo - pos) * (1 - Math.exp(-Math.min(dt, .1) * 7.5));
     if (Math.abs(alvo - pos) < .3) pos = alvo;
+    var ritmo = 1 - faixa(t - mexeu, 3200, 4800); relogio += Math.min(dt, .1) * ritmo;
     var andando = pos !== alvo, sobre = alvo < topoCena + curso + alt - 60;
     if (sobre !== noTopo) { noTopo = sobre; h.classList.toggle('sobre-cena', sobre); }
     if (visivel || sujo) {
@@ -51,8 +55,8 @@
       textos(p);
       // No modo leve, parado é parado: a cena só redesenha com a página andando e fecha com um quadro nítido.
       if (cena && (!cena.leve || andando || andava || sujo || !pintou)) {
-        var fez = cena.quadro(p * (N - 1), t / 1000 + 8, dt, cena.leve && !andando);
-        if (fez && !pintou) { pintou = true; h.classList.add('cena-pronta'); }
+        var fez = cena.quadro(p * (N - 1), relogio, dt, cena.leve && !andando);
+        if (fez && !pintou) { pintou = true; mexeu = t; ritmo = 1; h.classList.add('cena-pronta'); }
       }
     }
     rolam.forEach(function (r) {
@@ -61,7 +65,7 @@
       r.v = v; r.el.style.setProperty('--p', v.toFixed(4));
     });
     sujo = false; andava = andando;
-    if (andando || (visivel && cena && !(cena.leve && pintou))) acordar(); else velho = 0;
+    if (andando || (visivel && cena && (!pintou || (ritmo > 0 && !cena.leve)))) acordar(); else velho = 0;
   }
   function acordar() { if (!laco) laco = requestAnimationFrame(quadro); }
 
@@ -88,13 +92,15 @@
   $$('.surge').forEach(function (el) { olho.observe(el); });
 
   new IntersectionObserver(function (es) { visivel = es[es.length - 1].isIntersecting; if (visivel) acordar(); }).observe(secao);
-  window.addEventListener('scroll', acordar, { passive: true });
+  window.addEventListener('scroll', mexer, { passive: true });
   d.addEventListener('visibilitychange', acordar);
   parado.addEventListener('change', modo);
+  // Placa de vídeo reiniciada: a cena volta em branco e precisa ser redesenhada mesmo com a página parada.
+  tela.addEventListener('webglcontextrestored', function () { pintou = false; requestAnimationFrame(modo); });
   new ResizeObserver(medir).observe(d.body);
   window.addEventListener('resize', medir);
   secao.addEventListener('pointermove', function (e) {
-    if (cena && e.pointerType === 'mouse') cena.ponteiro(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / alt * 2);
+    if (cena && e.pointerType === 'mouse') { cena.ponteiro(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / alt * 2); if (!parado.matches) mexer(); }
   }, { passive: true });
   // Teclado: o foco num texto fora da vez leva a rolagem até ele.
   secao.addEventListener('focusin', function (e) {
