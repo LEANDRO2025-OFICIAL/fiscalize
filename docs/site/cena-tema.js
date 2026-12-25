@@ -14,7 +14,7 @@
         };
       }
       return {
-        tipo: cam === 0 ? 'prancheta' : cam === 1 ? 'pasta' : 'folha', cor: ['#2450a4', '#0f7a6a', '#36588c'][et % 3], folha: et, curva: .1, atraso: et / N,
+        tipo: cam === 0 ? 'prancheta' : cam === 1 ? 'pasta' : 'folha', cor: ['#2450a4', '#2f6fb8', '#36588c'][et % 3], folha: et, curva: .1, atraso: et / N,
         poses: [
           roda(R, .42),
           { p: [x, y, z], r: r },
@@ -45,8 +45,8 @@
     ],
     folhas: [
       { titulo: 'Plano anual', sub: 'Contratações do exercício', tipo: 'calendario', cor: '#1e3a7b' }, { titulo: 'Estudo técnico\npreliminar', cor: '#1e3a7b', selo: 'MINUTA' }, { titulo: 'Pesquisa\nde preços', tipo: 'tabela', cor: '#1e3a7b' },
-      { titulo: 'Edital', sub: 'Minuta para revisão', cor: '#1e3a7b', selo: 'MINUTA' }, { titulo: 'Contrato', sub: 'Vigência e garantias', cor: '#1e3a7b' }, { titulo: 'Medição', sub: 'Saldo por item', tipo: 'tabela', cor: '#09654e' },
-      { titulo: 'Glosa', sub: 'Motivo registrado', tipo: 'tabela', cor: '#9a4a1f' }, { titulo: 'Recebimento', tipo: 'lista', cor: '#09654e' }, { titulo: 'Prestação\nde contas', tipo: 'grafico', cor: '#1e3a7b', acento: '#09654e' },
+      { titulo: 'Edital', sub: 'Minuta para revisão', cor: '#1e3a7b', selo: 'MINUTA' }, { titulo: 'Contrato', sub: 'Vigência e garantias', cor: '#1e3a7b' }, { titulo: 'Medição', sub: 'Saldo por item', tipo: 'tabela', cor: '#114fae' },
+      { titulo: 'Glosa', sub: 'Motivo registrado', tipo: 'tabela', cor: '#9a4a1f' }, { titulo: 'Recebimento', tipo: 'lista', cor: '#114fae' }, { titulo: 'Prestação\nde contas', tipo: 'grafico', cor: '#1e3a7b', acento: '#114fae' },
       { titulo: 'Dossiê do\ncontrato', sub: 'Exemplo fictício', tipo: 'lista', cor: '#9fc0ff', fundo: '#173680', tinta: '#ffffff', traco: '#7f9fdc', regua: '#5f83c9' }
     ]
   };
