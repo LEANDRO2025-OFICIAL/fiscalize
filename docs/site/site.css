@@ -100,7 +100,7 @@ h3, dt { font-size: clamp(1.35rem, 1.7vw, 1.68rem); }
   html.mov .contagem:has(span:not(:empty)) { color: transparent; }
   html.mov .contagem span { position: absolute; right: 0; color: white; }
   html.mov .final .contagem span { color: var(--texto); }
-  html.mov strong .contagem span { color: #9de5cb; }
+  html.mov strong .contagem span { color: #b2d1fb; }
 }
 .janela {
   max-width: 1240px;
@@ -227,7 +227,7 @@ h3, dt { font-size: clamp(1.35rem, 1.7vw, 1.68rem); }
   color: white;
 }
 .acervo strong {
-  color: #9de5cb;
+  color: #b2d1fb;
   font: 600 clamp(2.15rem, 3.6vw, 3.65rem)/1.1 var(--serifa);
   letter-spacing: -.04em;
   white-space: nowrap;
@@ -298,7 +298,7 @@ footer a:focus-visible { outline-color: white; box-shadow: none; }
 /* Títulos no porte do site da LS AGI Brasil */
 main > .bloco h2, .etapas h2 { font-size: clamp(2.35rem, 4.9vw, 5rem); line-height: 1; letter-spacing: -.04em; }
 main > .fundador h2, main > .final h2, main > #prova h2, main > #seguranca h2 { font-size: clamp(2.2rem, 3.9vw, 4rem); }
-.dois-lados { margin-top: 1.2rem; color: #92e1ce; font: 600 clamp(1.25rem, 1.7vw, 1.6rem)/1.25 var(--serifa); }
+.dois-lados { margin-top: 1.2rem; color: #b2d1fb; font: 600 clamp(1.25rem, 1.7vw, 1.6rem)/1.25 var(--serifa); }
 .duas, #seguranca .int { display: grid; grid-template-columns: 4fr 6fr; column-gap: var(--gutter); align-items: start; }
 .duas { grid-template-columns: 5fr 6fr; align-items: center; }
 #prova, footer { color: white; background: var(--marinho); }
