@@ -148,8 +148,24 @@
     return { v: v, k: k };
   }
 
+  // Frente da caixa de arquivo: etiqueta com o título e o furo por onde se puxa.
+  function frenteDeCaixa(g, L, A, d) {
+    var m = L * .1, y = A * .13, h = A * .4, corpo = L * .125;
+    g.fillStyle = d.fundo; g.fillRect(0, 0, L, A);
+    g.fillStyle = '#fbfaf5'; g.fillRect(m, y, L - 2 * m, h);
+    g.fillStyle = d.cor; g.fillRect(m, y, L - 2 * m, A * .022);
+    g.textBaseline = 'alphabetic'; g.fillStyle = '#12263a';
+    do { g.font = '600 ' + corpo + 'px "Source Serif 4",Georgia,serif'; corpo *= .95; } while (g.measureText(d.titulo).width > L - 3 * m);
+    g.fillText(d.titulo, m * 1.5, y + A * .13);
+    g.font = '500 ' + L * .062 + 'px "Plex",sans-serif'; g.fillStyle = '#4b6072'; g.fillText(d.sub, m * 1.5, y + A * .19);
+    g.fillStyle = '#b9c6d0'; [.25, .3, .35].forEach(function (v, i) { g.fillRect(m * 1.5, y + A * v, (L - 3 * m) * [1, .86, .55][i], A * .009); });
+    g.fillStyle = '#021521'; g.beginPath(); g.arc(L / 2, A * .74, L * .11, 0, 6.2832); g.fill();
+    g.strokeStyle = '#ffffff30'; g.lineWidth = L * .012; g.stroke();
+  }
+
   /* Página desenhada: título legível, texto em traços, tabela, gráfico, calendário ou código. */
   function pagina(g, L, A, d) {
+    if (d.tipo === 'caixa') { frenteDeCaixa(g, L, A, d); return; }
     var m = L * .1, cor = d.cor || '#1e3a7b', y = A * .085, i, j, x;
     var fundo = d.fundo || '#fbfaf5', tinta = d.tinta || '#1d2a3a', traco = d.traco || '#a9b2bb';
     var sem = 1; for (i = 0; i < d.titulo.length; i++) sem = (sem * 31 + d.titulo.charCodeAt(i)) % 9973;

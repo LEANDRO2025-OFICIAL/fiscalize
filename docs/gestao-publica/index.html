@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LS Gestão Pública: materiais, bens, frota, protocolo e apoio fiscal da prefeitura</title>
+<meta name="description" content="O LS Gestão Pública reúne o dia a dia da prefeitura: almoxarifado, patrimônio, frota, inventário, protocolo, ouvidoria e apoio fiscal. Pronto para piloto.">
+<meta property="og:title" content="LS Gestão Pública">
+<meta property="og:description" content="A prefeitura no dia a dia, num só lugar.">
+<meta property="og:image" content="inicio.webp">
+<meta name="theme-color" content="#04253d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../site/fontes/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site/site.css">
+<link rel="stylesheet" href="../site/menu.css">
+<link rel="stylesheet" href="../site/abertura.css">
+<link rel="stylesheet" href="gestao.css">
+<script src="../site/endereco.js" defer></script>
+<script src="../site/cena3d.js" defer></script>
+<script src="cena-tema.js" defer></script>
+<script src="../site/abertura.js" defer></script>
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="int">
+    <a class="marca" href="#">LS Gestão Pública</a>
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="menu" aria-label="Principal">
+      <a class="lk" href="#minuto">O que é</a>
+      <a class="lk" href="#dia">Um dia</a>
+      <a class="lk" href="#areas">Áreas</a>
+      <a class="lk" href="#seguranca">Segurança</a>
+      <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20LS%20Gest%C3%A3o%20P%C3%BAblica">Pedir demonstração</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="palco3d" aria-label="Apresentação">
+  <div class="palco3d-fixo">
+    <canvas class="palco3d-tela" aria-hidden="true"></canvas>
+    <div class="fala fala-abre">
+      <p class="cena-publico">Para prefeituras e suas secretarias</p>
+      <h1>A prefeitura no dia a dia, num só lugar.</h1>
+      <p>O LS Gestão Pública cuida do que a prefeitura tem, do que ela usa e do que o cidadão pede: estoque, bens, frota, protocolo e apoio fiscal.</p>
+      <div class="cena-acoes"><a href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20LS%20Gest%C3%A3o%20P%C3%BAblica">Pedir demonstração</a><a href="#dia">Acompanhar um dia</a></div>
+    </div>
+    <div class="fala">
+      <h2>Cada secretaria guarda a sua parte.</h2>
+      <p>O estoque está num caderno, a plaqueta numa planilha, o pedido do morador num papel. Quando alguém pergunta, começa a procura.</p>
+    </div>
+    <div class="fala">
+      <h2>Aqui, tudo tem lugar e responsável.</h2>
+      <p>Cada material tem saldo, cada bem tem guarda, cada veículo tem histórico. A resposta sai na hora em que a pergunta chega.</p>
+    </div>
+    <div class="fala">
+      <h2>O pedido do cidadão entra na fila com prazo.</h2>
+      <p>Balcão e página pública caem na mesma lista. O setor certo recebe, e o que está para vencer aparece primeiro.</p>
+    </div>
+    <div class="fala">
+      <h2>E o próximo servidor encontra tudo no lugar.</h2>
+      <p>O histórico fica com a prefeitura, e não com quem saiu do cargo.</p>
+      <div class="cena-acoes"><a href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20LS%20Gest%C3%A3o%20P%C3%BAblica">Pedir demonstração</a><a href="#areas">Ver as áreas</a></div>
+    </div>
+  </div>
+</section>
+
+  <section class="bloco minuto sobe" id="minuto">
+    <div class="int">
+      <h2>O LS Gestão Pública em um minuto</h2>
+      <dl class="respostas">
+        <div>
+          <dt>O que é</dt>
+          <dd class="grande">O sistema em que as secretarias pedem, registram e respondem, com a mesma informação para todas.</dd>
+        </div>
+        <div>
+          <dt>Para quem</dt>
+          <dd>Almoxarifado, patrimônio, garagem, protocolo, ouvidoria, finanças e gabinete. Escolas e postos de saúde pedem pelo mesmo sistema.</dd>
+        </div>
+        <div>
+          <dt>O que muda na rotina</dt>
+          <dd>
+            <ul class="muda">
+              <li class="muda-topo"><span>Hoje</span><span>Com o LS Gestão Pública</span></li>
+              <li><span>Ligar para o almoxarifado e perguntar se tem</span><strong>O pedido entra com número, e o saldo está à vista</strong></li>
+              <li><span>Achar um lote vencido na prateleira</span><strong>O aviso aparece antes da data</strong></li>
+              <li><span>Perder o prazo de resposta ao cidadão</span><strong>O que vence primeiro fica no topo</strong></li>
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>O que não faz hoje</dt>
+          <dd>
+            <ul class="nao">
+              <li>Não substitui a contabilidade, a folha nem o sistema de tributos do município.</li>
+              <li>Não rastreia veículo por satélite.</li>
+              <li>Não assina nem publica. Relatórios e termos saem como minuta, para uma pessoa conferir.</li>
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>Em que ponto está</dt>
+          <dd>Pronto para piloto. Buscamos prefeituras que queiram começar por uma área e dizer o que falta.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="dia" id="dia">
+    <div class="int">
+      <h2>Um dia na prefeitura</h2>
+      <p class="lead">Sete momentos comuns, com o que o sistema faz em cada um. Exemplo fictício.</p>
+      <div class="dia-quadro">
+        <div class="relogio" aria-hidden="true">
+          <svg viewBox="0 0 200 200" fill="none" focusable="false">
+            <circle cx="100" cy="100" r="94"/>
+            <g class="tracos"><path d="M100 14v10" transform="rotate(0 100 100)"/><path d="M100 14v5" transform="rotate(30 100 100)"/><path d="M100 14v5" transform="rotate(60 100 100)"/><path d="M100 14v10" transform="rotate(90 100 100)"/><path d="M100 14v5" transform="rotate(120 100 100)"/><path d="M100 14v5" transform="rotate(150 100 100)"/><path d="M100 14v10" transform="rotate(180 100 100)"/><path d="M100 14v5" transform="rotate(210 100 100)"/><path d="M100 14v5" transform="rotate(240 100 100)"/><path d="M100 14v10" transform="rotate(270 100 100)"/><path d="M100 14v5" transform="rotate(300 100 100)"/><path d="M100 14v5" transform="rotate(330 100 100)"/></g>
+            <path class="ponteiro ponteiro-hora" d="M100 108V54"/>
+            <path class="ponteiro ponteiro-minuto" d="M100 112V32"/>
+            <circle class="eixo" cx="100" cy="100" r="5"/>
+          </svg>
+          <p class="relogio-hora">07:10</p>
+        </div>
+        <ol class="horas">
+        <li class="hora" data-hora="07:10">
+          <p class="quando"><time datetime="07:10">07:10</time> Garagem</p>
+          <h3>A ambulância sai para buscar um paciente.</h3>
+          <p>O motorista fica registrado com o medidor de saída, o de chegada e quem autorizou a viagem. Se a revisão estiver vencida, o aviso já está na tela.</p>
+          <ul class="pronto" aria-label="O que fica registrado"><li>Histórico do veículo</li><li>Consumo médio</li></ul>
+        </li>
+        <li class="hora" data-hora="08:20">
+          <p class="quando"><time datetime="08:20">08:20</time> Escola</p>
+          <h3>Falta papel para as provas.</h3>
+          <p>A escola pede pelo sistema. O almoxarifado entrega, e a baixa sai do estoque com o número do pedido e o custo médio.</p>
+          <ul class="pronto" aria-label="O que fica registrado"><li>Requisição numerada</li><li>Saldo atualizado</li></ul>
+        </li>
+        <li class="hora" data-hora="09:45">
+          <p class="quando"><time datetime="09:45">09:45</time> Calçada</p>
+          <h3>Um morador vê o poste apagado.</h3>
+          <p>Ele abre o pedido na página pública da prefeitura, sem criar conta, e recebe número e código para acompanhar.</p>
+          <ul class="pronto" aria-label="O que fica registrado"><li>Protocolo com prazo</li><li>Encaminhamento ao setor</li></ul>
+        </li>
+        <li class="hora" data-hora="11:00">
+          <p class="quando"><time datetime="11:00">11:00</time> Posto de saúde</p>
+          <h3>Um lote de remédio está perto de vencer.</h3>
+          <p>O lote aparece na lista de atenção antes da data, com o local e o saldo, a tempo de usar ou remanejar.</p>
+          <ul class="pronto" aria-label="O que fica registrado"><li>Validade por lote</li><li>Saldo por local</li></ul>
+        </li>
+        <li class="hora" data-hora="14:15">
+          <p class="quando"><time datetime="14:15">14:15</time> Patrimônio</p>
+          <h3>Chega um equipamento novo.</h3>
+          <p>O bem recebe plaqueta, local e responsável pela guarda. A depreciação passa a ser calculada mês a mês.</p>
+          <ul class="pronto" aria-label="O que fica registrado"><li>Minuta do termo de responsabilidade</li><li>Depreciação do mês</li></ul>
+        </li>
+        <li class="hora" data-hora="15:30">
+          <p class="quando"><time datetime="15:30">15:30</time> Finanças</p>
+          <h3>Dá para reajustar a folha?</h3>
+          <p>O simulador mostra o efeito do reajuste no limite de despesa com pessoal antes de o projeto de lei ir para a câmara.</p>
+          <ul class="pronto" aria-label="O que fica registrado"><li>Percentual depois do reajuste</li><li>Distância até o limite</li></ul>
+        </li>
+        <li class="hora" data-hora="17:00">
+          <p class="quando"><time datetime="17:00">17:00</time> Gabinete</p>
+          <h3>O que ficou para amanhã?</h3>
+          <p>A tela inicial reúne protocolos com prazo curto, pedidos abertos, materiais abaixo do mínimo e veículos com revisão vencida.</p>
+          <ul class="pronto" aria-label="O que fica registrado"><li>Lista do que precisa de atenção</li></ul>
+        </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco telas" id="telas">
+    <div class="int">
+      <h2>É assim por dentro</h2>
+      <div class="janela assenta" data-rola>
+        <div class="barra"><span>Tela inicial, com dados fictícios</span></div>
+        <img src="inicio.webp" width="1800" height="1125" alt="Tela inicial do LS Gestão Pública com protocolos abertos, valor em estoque, bens e veículos ativos, a lista do que precisa de atenção e atalhos para as tarefas do dia" loading="lazy">
+      </div>
+      <div class="tela-dupla">
+        <div><h3>O estoque mostra o que há, onde está e o que falta comprar.</h3><p>O material abaixo do mínimo aparece marcado, e o valor em estoque segue o custo médio das compras.</p></div>
+        <div class="figura"><img src="estoque.webp" width="1400" height="875" alt="Almoxarifado com valor em estoque, materiais abaixo do mínimo e a lista com saldo, mínimo, custo médio e valor, com dados fictícios" loading="lazy"></div>
+      </div>
+      <div class="tela-dupla">
+        <div><h3>Todo pedido tem número, setor e prazo.</h3><p>O que chegou pela página pública e o que foi registrado no balcão ficam juntos. Denúncia só abre para a administração e o controle interno.</p></div>
+        <div class="figura"><img src="protocolo.webp" width="1400" height="875" alt="Protocolo e ouvidoria com pedidos abertos, tipo, assunto, setor e prazo de cada um, com dados fictícios" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco produtos areas" id="areas">
+    <div class="int">
+      <h2>O que cada área encontra</h2>
+      <p class="lead">A prefeitura liga só as áreas que vai usar. O que ainda não existe está dito como tal.</p>
+      <table>
+        <thead><tr><th scope="col">Área</th><th scope="col">O que faz</th><th scope="col">Situação</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Almoxarifado</th><td>Saldo por local, requisição das secretarias, lote, validade e custo médio.</td><td><b class="pronta">Funciona hoje</b></td></tr>
+          <tr><th scope="row">Patrimônio</th><td>Plaqueta, local, responsável, transferência, depreciação e importação por planilha.</td><td><b class="pronta">Funciona hoje</b></td></tr>
+          <tr><th scope="row">Frota</th><td>Abastecimento, viagem, manutenção, multa, consumo e prazos de cada veículo.</td><td><b class="pronta">Funciona hoje</b></td></tr>
+          <tr><th scope="row">Inventário</th><td>Compara a contagem em campo com o registro contábil e lista as diferenças.</td><td><b class="pronta">Funciona hoje</b></td></tr>
+          <tr><th scope="row">Protocolo e ouvidoria</th><td>Balcão e página pública, com prazo, encaminhamento, resposta e anexos.</td><td><b class="pronta">Funciona hoje</b></td></tr>
+          <tr><th scope="row">Apoio fiscal</th><td>Simulador de folha, caixa no fim do mandato, precatórios e conferência da nota de serviço.</td><td><b class="pronta">Funciona hoje</b></td></tr>
+          <tr><th scope="row">Licitações e contratos</th><td>Do plano anual à prestação de contas.</td><td><b class="vizinha">No <a href="../">CicloGov</a></b>, com o mesmo login</td></tr>
+          <tr><th scope="row">Contabilidade, folha e tributos</th><td>Seguem no sistema que o município já usa.</td><td><b class="fora">Ainda não faz</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloco" id="seguranca">
+    <div class="int">
+      <h2>Cada prefeitura vê só o que é seu</h2>
+      <p class="lead">A separação é feita no próprio banco de dados, que recusa ler ou gravar registros de outro órgão.</p>
+      <div class="seg">
+        <div><h3>Dados separados</h3><p>A regra vale nas tabelas de cada órgão (Row-Level Security do PostgreSQL) e passa por testes automáticos de vazamento.</p></div>
+        <div><h3>Funções separadas</h3><p>A secretaria pede, e só quem cuida do almoxarifado atende ou recusa. Cada pessoa faz o que o seu papel permite.</p></div>
+        <div><h3>Histórico conferível</h3><p>Cada registro fica preso ao anterior. Alterar um registro antigo quebra a sequência, e a verificação mostra onde.</p></div>
+        <div><h3>Dados pessoais</h3><p>A identidade de quem se manifesta fica restrita a quem trata o pedido, como pede a LGPD.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco fundador" id="fundador" aria-labelledby="titulo-fundador">
+    <div class="int">
+      <div class="perfil">
+        <h2 id="titulo-fundador">Feito por quem já esteve dos dois lados da licitação</h2>
+        <p class="dois-lados">No órgão que compra e na empresa que vende.</p>
+        <p class="lead">A LS AGI Brasil foi fundada por Leandro Santos, especialista em contratação pública, com nove anos de atuação na área.</p>
+      </div>
+      <figure class="retrato">
+        <div class="foto">
+          <div class="recorte">
+            <img src="../assets/img/fundador-400.webp" srcset="../assets/img/fundador-400.webp 400w, ../assets/img/fundador-800.webp 800w" sizes="(max-width: 600px) 82vw, (max-width: 900px) 400px, (max-width: 1360px) 34vw, 464px" alt="Leandro Santos, fundador da LS AGI Brasil, de terno azul-marinho e braços cruzados em um escritório" width="400" height="600" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </figure>
+      <div class="trajetoria">
+        <dl>
+          <dt>Na administração pública</dt>
+          <dd>Funções de pregoeiro, agente de contratação, presidente de comissão de licitação e coordenador de compras e cotações. Contratações e suprimento na esfera federal, em unidade militar de suprimento, e depois em prefeituras e consórcios intermunicipais, com certames consorciados de grande porte, como gestão de frota e usina de asfalto. Elaboração de estudos técnicos preliminares, termos de referência e editais.</dd>
+        </dl>
+        <p class="acervo">
+          <strong>R$ <span class="contagem">69,1</span> mi</strong>
+          <span>de relevância na área pública, em <span class="contagem">39</span> processos licitatórios do acervo</span>
+        </p>
+        <p class="fonte">Valores levantados pelo fundador. O detalhamento é apresentado em reunião.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco final">
+    <div class="int caixa">
+      <div>
+        <h2>Comece por uma secretaria</h2>
+        <p class="lead">Mostramos o sistema com dados fictícios e combinamos por qual área a sua prefeitura quer começar.</p>
+      </div>
+      <div class="acoes">
+        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Demonstra%C3%A7%C3%A3o%20do%20LS%20Gest%C3%A3o%20P%C3%BAblica"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2M8 17h2"/></svg>Pedir demonstração</a>
+        <a class="btn btn-sec" href="../">Conhecer o CicloGov</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="int">
+    <span><span class="assinatura">LS Gestão Pública</span>, da LS AGI Brasil. © LS AGI Brasil. Todos os direitos reservados. É proibido copiar textos, telas ou código sem autorização escrita.</span>
+    <span>Contato: <a href="mailto:lslicitacoes22@gmail.com">lslicitacoes22@gmail.com</a></span>
+  </div>
+</footer>
+
+<script src="../assets/vendor/gsap.min.js" defer></script>
+<script src="../assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="../site/menu.js" defer></script>
+<script src="../site/movimento.js" defer></script>
+<script src="relogio.js" defer></script>
+</body>
+</html>

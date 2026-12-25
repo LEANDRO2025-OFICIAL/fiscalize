@@ -117,7 +117,7 @@
     });
   }
 
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 660px)', girarEtapas);
+  if (document.getElementById('etapas')) gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 660px)', girarEtapas);
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', function () {
     raiz.classList.add('mov');
     var blocos = document.querySelectorAll(

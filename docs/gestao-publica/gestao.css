@@ -1,0 +1,46 @@
+/* LS Gestão Pública: o azul mais claro do produto sobre a mesma base da vitrine do CicloGov. */
+:root { --marinho: #063150; --azul: #0369a1; --cena-fundo: #04253d; --cena-texto: #cfe3f1; --cena-acento: #8fd6fb; }
+.topo .marca { white-space: nowrap; font-size: clamp(1.45rem, 2.2vw, 1.95rem); }
+.dois-lados, .acervo strong, html.mov strong .contagem span { color: #a6dcf5; }
+
+/* Um dia: relógio preso ao lado, momentos correndo */
+.dia { background: var(--marinho); color: white; padding-block: var(--espaco); }
+.dia p { color: #cfe3f1; }
+.relogio { display: none; }
+.horas { list-style: none; margin: clamp(36px, 5vw, 72px) 0 0; padding: 0; }
+.hora { padding-block: clamp(30px, 4vw, 48px); border-top: 1px solid #1c5479; }
+.hora .quando { color: #8fd6fb; font-weight: 600; }
+.hora time { margin-right: .6em; font-variant-numeric: tabular-nums; }
+.hora h3 { margin-block: 10px 14px; font-size: clamp(1.6rem, 2.8vw, 2.7rem); line-height: 1.1; }
+.hora h3 + p { max-width: 38em; font-size: clamp(1rem, 1.2vw, 1.15rem); }
+.pronto { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 20px 0 0; padding: 0; }
+.pronto li { padding: 6px 14px; border: 1px solid #3f7ea6; border-radius: 6px; font-size: .95rem; font-weight: 500; }
+@media (min-width: 960px) {
+  .com-relogio { display: grid; grid-template-columns: minmax(280px, 4fr) 7fr; gap: var(--gutter); }
+  .com-relogio .relogio { display: block; position: sticky; top: calc(50vh - min(17vw, 210px)); height: max-content; margin-top: 12vh; }
+  .com-relogio .horas { margin: 0; }
+  .com-relogio .hora { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; border: 0; opacity: .35; }
+  .com-relogio .hora.ativa { opacity: 1; }
+}
+.relogio svg { display: block; width: min(100%, 360px); margin-inline: auto; stroke: #3f7ea6; stroke-width: 2; }
+.tracos { stroke: #8fd6fb; }
+.ponteiro { stroke: white; stroke-width: 5; stroke-linecap: round; transform-origin: 100px 100px; }
+.ponteiro-minuto { stroke: #5cc8f8; stroke-width: 3; }
+.eixo { fill: white; stroke: none; }
+.dia .relogio-hora { margin-top: 18px; text-align: center; color: white; font: 600 clamp(2.4rem, 4vw, 3.6rem)/1 var(--serifa); font-variant-numeric: lining-nums tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .ponteiro { transition: transform .9s cubic-bezier(.3, .9, .3, 1); }
+  .com-relogio .hora { transition: opacity .35s; }
+}
+
+/* Áreas e situação de cada uma */
+.areas thead th:nth-child(2) { width: 42%; }
+.areas b { font-weight: 600; }
+.areas .pronta { color: #1d6b46; }
+.areas .vizinha { color: var(--azul); }
+.areas .fora { color: #8a4b12; }
+
+@media (max-width: 700px) {
+  .muda strong::before { content: "Com o LS Gestão Pública: "; }
+  .areas tr:not(.grupo) td:first-child::before, .areas tr td:first-of-type::before { content: none !important; }
+}
