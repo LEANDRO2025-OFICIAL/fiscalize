@@ -6,4 +6,4 @@ Este repositório contém somente a vitrine estática publicada no GitHub Pages 
 
 Página publicada: https://leandro2025-oficial.github.io/fiscalize/
 
-Contato comercial: lslicitacoes22@gmail.com
+Contato comercial: orgaos@lsagi.com.br
