@@ -1,4 +1,4 @@
-// Conferência local da trilha: o arquivo nunca sai do navegador. Motor: verificar-trilha.wasm (Rust).
+// Conferência local da trilha: o arquivo nunca sai do navegador.
 "use strict";
 (() => {
   const saida = document.getElementById("resultado");
